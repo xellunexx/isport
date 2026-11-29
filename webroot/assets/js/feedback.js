@@ -30,12 +30,12 @@
   if (!document.querySelector('link[href*="concepts.css"]')) {
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";
-    sheet.href = "/assets/css/concepts.css?v=20261129m11";
+    sheet.href = "/assets/css/concepts.css?v=20261129m14";
     document.head.appendChild(sheet);
   }
   if (concept === "monograph" && !document.querySelector('script[src*="monograph.js"]')) {
     const shell = document.createElement("script");
-    shell.src = "/assets/js/monograph.js?v=20261129m11";
+    shell.src = "/assets/js/monograph.js?v=20261129m14";
     shell.defer = true;
     document.head.appendChild(shell);
   }
