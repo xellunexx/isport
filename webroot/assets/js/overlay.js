@@ -213,8 +213,9 @@ window.ICO = (function () {
     </section>` : "";
     const html = `<!doctype html><html lang="${isBg ? "bg" : "en"}"><head><meta charset="utf-8">
       <title>${isBg ? "Инфра Концепт — Проектна спецификация" : "Infraconcept — Project Specification"} (${refNo})</title>
+      <link rel="stylesheet" href="${base}assets/css/fonts.css">
       <style>
-        *{box-sizing:border-box} body{margin:0;padding:36px 44px;font:13px/1.5 Inter,system-ui,sans-serif;color:#151515;background:#fff}
+        *{box-sizing:border-box} body{margin:0;padding:36px 44px;font:13px/1.5 "Inter","Sofia Sans",system-ui,sans-serif;color:#151515;background:#fff}
         header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:18px;border-bottom:2px solid #151515}
         header img{height:34px;object-fit:contain}
         .meta{text-align:right;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.08em}
