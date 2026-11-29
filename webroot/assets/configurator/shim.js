@@ -79,7 +79,7 @@
   };
 
   let rendered=false;
-  function openConfigurator(event){
+  function openConfigurator(event, presetSport){
     event?.preventDefault();
     event?.stopImmediatePropagation();
     const overlay=document.getElementById('cfg');
@@ -91,8 +91,19 @@
       rendered=true;
       root.SportsView.render(mount);
     }
-    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+    requestAnimationFrame(()=>{
+      window.dispatchEvent(new Event('resize'));
+      if(presetSport){
+        const pick=()=>{
+          const btn=mount.querySelector(`[data-sp-sport="${presetSport}"]`);
+          if(btn){btn.click();return;}
+          setTimeout(pick,120);
+        };
+        setTimeout(pick,80);
+      }
+    });
   }
+  root.openSportsConfigurator=presetSport=>openConfigurator(null,presetSport);
   function closeConfigurator(){
     const overlay=document.getElementById('cfg');
     if(overlay)overlay.hidden=true;
@@ -101,6 +112,11 @@
   function bind(){
     const hero=document.getElementById('diyOpenHero');
     if(hero)hero.addEventListener('click',openConfigurator,true);
+    document.addEventListener('click',event=>{
+      const t=event.target.closest('[data-open-cfg]');
+      if(!t)return;
+      openConfigurator(event,t.dataset.openCfg||'');
+    },true);
     const overlay=document.getElementById('cfg');
     overlay?.addEventListener('click',event=>{
       if(event.target.closest('[data-close]'))closeConfigurator();
@@ -108,6 +124,11 @@
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&!document.getElementById('cfg')?.hidden)closeConfigurator();
     });
+    // Support deep-linking straight into 3D Configurator via #cfg or #cfg=<sport> (e.g. from product.html)
+    const m=/^#cfg(?:=([a-z0-9_]+))?$/i.exec(location.hash||'');
+    if(m){
+      setTimeout(()=>openConfigurator(null,m[1]||''),350);
+    }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);
   else bind();

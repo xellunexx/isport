@@ -1941,7 +1941,7 @@ function mount(el, config, opts) {
 
   let renderer = null;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   } catch (_) { return null; }
   if (!renderer) return null;
   /* software rasterizer (SwiftShader/llvmpipe/basic render) -> force the

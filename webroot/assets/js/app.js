@@ -131,10 +131,10 @@
 
   /* ---------- infraconcept.bg landing sections in the new design system ---------- */
   const HOME_CATS = [
-    { id: "play",     img: "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp" },
-    { id: "sport",    img: "img/fac/sinya-lekoatleticheska-pista_1.webp" },
+    { id: "play",     img: "img/fac/hotel-voya-beach_1.webp" },
+    { id: "sport",    img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
     { id: "park",     img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
-    { id: "flooring", img: "img/fac/samorazlivna-kauchukova-nastilka-v-uchilishte-v-krumovgrad_1.webp" },
+    { id: "flooring", img: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp" },
   ];
   function renderHomeCats() {
     const el = $("#homeCatsGrid");
@@ -340,6 +340,18 @@
       [...new Set(rows.map(r => r.brand).filter(Boolean))].sort().forEach(v => brandSel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc((IC_BRANDS[v] || {}).name || v)}</option>`));
       [citySel, typeSel, brandSel].forEach(s => s.addEventListener("change", renderHomeMap));
       const open = e => {
+        const cl = e.target.closest("[data-map-cluster]");
+        if (cl) {
+          citySel.value = citySel.value === cl.dataset.mapCluster ? "" : cl.dataset.mapCluster;
+          renderHomeMap();
+          return;
+        }
+        const rst = e.target.closest("[data-map-reset]");
+        if (rst) {
+          citySel.value = ""; typeSel.value = ""; brandSel.value = "";
+          renderHomeMap();
+          return;
+        }
         const b = e.target.closest("[data-map-project]");
         if (b && window.ICO && ICO.projectView) ICO.projectView(Number(b.dataset.mapProject));
       };
@@ -349,22 +361,34 @@
     const shown = rows.filter(r => (!citySel.value || r.city[0] === citySel.value) && (!typeSel.value || r.type === typeSel.value) && (!brandSel.value || r.brand === brandSel.value));
     const M = window.IC_BGMAP;
     const desc = $("#homeMapDesc");
-    if (desc) desc.textContent = `${shown.length} от ${rows.length} реализирани обекта в България. Изберете маркер, за да разгледате проекта.`;
+    if (desc) desc.textContent = `${shown.length} от ${rows.length} реализирани обекта в България. Изберете град или маркер, за да разгледате проектите.`;
     if (!M) { canvas.innerHTML = ""; }
     else {
-      const offsets = {};
+      // Smart city clustering: cities with >=2 projects render as clean architectural numeral cluster badges;
+      // single-project cities render as direct project pins.
+      const byCity = new Map();
+      shown.forEach(r => {
+        const k = r.city[0];
+        if (!byCity.has(k)) byCity.set(k, { city: r.city, items: [] });
+        byCity.get(k).items.push(r);
+      });
       canvas.style.aspectRatio = `${M.W} / ${M.H}`;
-      canvas.innerHTML = `<svg class="bg-map-shape" viewBox="0 0 ${M.W} ${M.H}" preserveAspectRatio="none" aria-hidden="true"><path d="${M.d}"/></svg>` + shown.map(r => {
-        // several projects in one city fan out on a small golden-angle spiral around its true position
-        const key = r.city[0], n = offsets[key] || 0; offsets[key] = n + 1;
-        const [x, y] = M.project(r.city[2], r.city[3]);
-        const rad = n ? 1.15 * Math.sqrt(n) : 0, ang = n * 2.39996;
-        const px = Math.min(96, Math.max(4, x + rad * Math.cos(ang)));
-        const py = Math.min(94, Math.max(6, y + rad * Math.sin(ang) * (M.W / M.H)));
-        return `<button class="home-map-pin" data-map-project="${r.i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.f.t)} (${esc(r.city[0])})"><span>${esc(r.f.t)}<small>${esc(r.city[0])}</small></span></button>`;
+      canvas.innerHTML = `<svg class="bg-map-shape" viewBox="0 0 ${M.W} ${M.H}" preserveAspectRatio="none" aria-hidden="true"><path d="${M.d}"/></svg>` + [...byCity.values()].map(({ city, items }) => {
+        const [x, y] = M.project(city[2], city[3]);
+        const px = Math.min(95, Math.max(5, x));
+        const py = Math.min(93, Math.max(7, y));
+        if (items.length === 1) {
+          const r = items[0];
+          return `<button class="home-map-pin" data-map-project="${r.i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.f.t)} (${esc(city[0])})"><span>${esc(r.f.t)}<small>${esc(city[0])}</small></span></button>`;
+        }
+        const active = citySel.value === city[0] ? " is-active" : "";
+        const sz = items.length >= 10 ? " is-lg" : items.length >= 4 ? " is-md" : "";
+        return `<button class="home-map-pin home-map-cluster${sz}${active}" data-map-cluster="${esc(city[0])}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(city[0])}: ${items.length} проекта"><b>${items.length}</b><span>${esc(city[0])}<small>${items.length} реализирани обекта · кликни за списък</small></span></button>`;
       }).join("");
     }
-    list.innerHTML = shown.map(r => `<button data-map-project="${r.i}"><img src="${esc(r.f.img)}" alt="" loading="lazy"><span><b>${esc(r.f.t)}</b><small>${esc(r.city[0])} · ${esc(MAP_TYPES[r.type] || r.type)}${r.brand && IC_BRANDS[r.brand] ? ` · ${esc(IC_BRANDS[r.brand].name)}` : ""}</small></span><i>→</i></button>`).join("") || "<p class=\"home-map-empty\">Няма проекти за избраните филтри.</p>";
+    const hasFilter = !!(citySel.value || typeSel.value || brandSel.value);
+    const bar = hasFilter ? `<div class="home-map-listbar"><span><b>${esc(citySel.value || "Филтрирани обекти")}</b> · ${shown.length}</span><button type="button" data-map-reset>← Всички (${rows.length})</button></div>` : "";
+    list.innerHTML = bar + (shown.map(r => `<button data-map-project="${r.i}"><img src="${esc(r.f.img)}" alt="" loading="lazy"><span><b>${esc(r.f.t)}</b><small>${esc(r.city[0])} · ${esc(MAP_TYPES[r.type] || r.type)}${r.brand && IC_BRANDS[r.brand] ? ` · ${esc(IC_BRANDS[r.brand].name)}` : ""}</small></span><i>→</i></button>`).join("") || "<p class=\"home-map-empty\">Няма проекти за избраните филтри.</p>");
   }
 
   /* audiences (target-grupi) — personas = visible SYSTEM recommendations, not silent user filters */
@@ -390,10 +414,10 @@
   }
   /* division photography shared with the catalogue hero cards */
   const AUD_DIV_IMG = {
-    play:     "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp",
-    sport:    "img/fac/sinya-lekoatleticheska-pista_1.webp",
+    play:     "img/fac/hotel-voya-beach_1.webp",
+    sport:    "img/fac/sportno-igrishte-ou-hristo-botev_1.webp",
     park:     "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp",
-    flooring: "img/fac/samorazlivna-kauchukova-nastilka-v-uchilishte-v-krumovgrad_1.webp",
+    flooring: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp",
   };
   const audName = slug => ICT("au_" + slug.replace("detski-gradini", "detski"));
   function renderAudiences() {

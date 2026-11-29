@@ -175,30 +175,133 @@ window.ICO = (function () {
     const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"] [data-act="add"]`);
     if (card) card.classList.toggle("added", tray.has(id));
   }
+  function readCfgBrief() {
+    try { return JSON.parse(sessionStorage.getItem("ic-cfg-brief") || "null"); } catch (_) { return null; }
+  }
+  function printSpecBrief() {
+    const brief = readCfgBrief();
+    if (!tray.size && !brief) return;
+    const isBg = IC.state.lang === "bg";
+    const name = ($("#trayName") && $("#trayName").value.trim()) || "";
+    const email = ($("#trayEmail") && $("#trayEmail").value.trim()) || "";
+    const msg = ($("#trayMsg") && $("#trayMsg").value.trim()) || "";
+    const today = new Date().toLocaleDateString(isBg ? "bg-BG" : "en-GB");
+    const refNo = "IC-" + new Date().toISOString().slice(2, 10).replace(/-/g, "");
+    const base = location.origin + "/";
+    const rows = [...tray.entries()].map(([id, qty], idx) => {
+      const p = IC.byId.get(id); if (!p) return "";
+      const b = (IC_BRANDS[p.brand] || {}).name || p.brand || "";
+      const img = p.img && p.img[0] ? `<img src="${base}${esc(p.img[0])}" alt="">` : "";
+      const dims = (p.sp && p.sp.d) || "—";
+      const zone = (p.sp && p.sp.z) || "—";
+      const fall = (p.sp && p.sp.f) || "—";
+      return `<tr>
+        <td class="num">${String(idx + 1).padStart(2, "0")}</td>
+        <td class="thumb">${img}</td>
+        <td><b>${esc(window.ICG ? ICG.displayName(p) : p.n)}</b><div class="sub">${esc([p.code, b, p.sname].filter(Boolean).join(" · "))}</div></td>
+        <td>${esc(dims)}</td><td>${esc(zone)}</td><td>${esc(fall)}</td>
+        <td class="qty">${qty}</td>
+      </tr>`;
+    }).join("");
+    const cfgBlock = brief ? `<section class="cfg-sec">
+      <h2>${isBg ? "Конфигурация на пространство (Направи си сам · 3D)" : "3D Space Configuration"}</h2>
+      <p class="cfg-head">${esc(brief.heading || "")}</p>
+      <div class="cfg-grid">
+        ${brief.shot ? `<img class="cfg-shot" src="${brief.shot}" alt="3D">` : ""}
+        <ul>${(brief.lines || []).map(l => `<li>${esc(l.replace(/^•\s*/, ""))}</li>`).join("")}</ul>
+      </div>
+    </section>` : "";
+    const html = `<!doctype html><html lang="${isBg ? "bg" : "en"}"><head><meta charset="utf-8">
+      <title>${isBg ? "Инфра Концепт — Проектна спецификация" : "Infraconcept — Project Specification"} (${refNo})</title>
+      <style>
+        *{box-sizing:border-box} body{margin:0;padding:36px 44px;font:13px/1.5 Inter,system-ui,sans-serif;color:#151515;background:#fff}
+        header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:18px;border-bottom:2px solid #151515}
+        header img{height:34px;object-fit:contain}
+        .meta{text-align:right;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.08em}
+        .meta b{display:block;color:#151515;font-size:13px;letter-spacing:0;text-transform:none}
+        h1{font-size:26px;font-weight:600;letter-spacing:-.04em;margin:24px 0 6px}
+        .lead{color:#555;margin:0 0 20px;max-width:72ch}
+        .client{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 0;border-top:1px solid #d9d9d5;border-bottom:1px solid #d9d9d5;margin-bottom:24px;font-size:12px}
+        .client span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#777}
+        h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid #151515}
+        .cfg-head{font-size:15px;font-weight:600;margin:0 0 12px}
+        .cfg-grid{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+        .cfg-shot{width:100%;border:1px solid #d9d9d5}
+        .cfg-grid ul{margin:0;padding-left:16px;columns:2;gap:18px}
+        .cfg-grid li{margin-bottom:4px}
+        table{width:100%;border-collapse:collapse;margin-top:8px}
+        th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#666;padding:8px 6px;border-bottom:1px solid #151515}
+        td{padding:10px 6px;border-bottom:1px solid #d9d9d5;vertical-align:middle}
+        td.num{color:#777;width:28px} td.thumb{width:56px} td.thumb img{width:48px;height:40px;object-fit:contain;background:#f4f4f1}
+        td.qty{text-align:right;font-weight:700;width:44px}
+        .sub{font-size:11px;color:#666;margin-top:2px}
+        .notes{margin-top:20px;padding:14px;border:1px solid #d9d9d5;background:#f9f9f7;white-space:pre-wrap;font-size:12px}
+        footer{margin-top:32px;padding-top:14px;border-top:1px solid #151515;display:flex;justify-content:space-between;font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.08em}
+        @media print{body{padding:14mm} .no-print{display:none}}
+      </style></head><body>
+      <header>
+        <img src="${base}img/logo-infraconcept.png" alt="Инфра Концепт ООД">
+        <div class="meta"><b>${isBg ? "Проектна спецификация" : "Project Specification"}</b>${refNo} · ${esc(today)}</div>
+      </header>
+      <h1>${isBg ? "Списък за запитване и проектиране" : "Project Inquiry & Equipment Schedule"}</h1>
+      <p class="lead">${isBg ? "Подготвено чрез онлайн каталога на Инфра Концепт ООД — официален дистрибутор на 10 европейски производителя." : "Prepared via Infraconcept Ltd. — official distributor of 10 European manufacturers."}</p>
+      ${(name || email) ? `<div class="client"><div><span>${isBg ? "Контакт" : "Contact"}</span><b>${esc(name || "—")}</b></div><div><span>${isBg ? "Имейл" : "Email"}</span><b>${esc(email || "—")}</b></div></div>` : ""}
+      ${cfgBlock}
+      ${rows ? `<h2>${isBg ? `Избрани продукти (${tray.size})` : `Selected products (${tray.size})`}</h2>
+      <table><thead><tr><th>#</th><th></th><th>${isBg ? "Продукт / Код" : "Product / Code"}</th><th>${isBg ? "Размери" : "Dimensions"}</th><th>${isBg ? "Зона" : "Zone"}</th><th>${isBg ? "Падане" : "Fall"}</th><th style="text-align:right">${isBg ? "Бр." : "Qty"}</th></tr></thead><tbody>${rows}</tbody></table>` : ""}
+      ${msg ? `<div class="notes"><b>${isBg ? "Бележки към проекта:" : "Project notes:"}</b>\n${esc(msg)}</div>` : ""}
+      <footer><span>ISO 9001 · ISO 14001 · ISO 45001 · БДС EN 1176 / EN 1177</span><span>office@infraconcept.bg · +359 894 445 492 · infraconcept.bg</span></footer>
+      <script>window.onload=function(){setTimeout(function(){window.print();},250);};</script>
+    </body></html>`;
+    const w = window.open("", "_blank");
+    if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+  }
   function renderTray() {
     const list = $("#trayList"); if (!list) return;
     const isBg = IC.state.lang === "bg";
+    const brief = readCfgBrief();
+    const hasAny = tray.size > 0 || !!brief;
     let summary = list.parentElement.querySelector(".tray-summary");
     if (!summary) {
       summary = document.createElement("div");
       summary.className = "tray-summary";
       list.before(summary);
     }
+    const actionsWrap = document.querySelector(".tray-actions");
+    if (actionsWrap && !$("#trayPdf")) {
+      const pdfBtn = document.createElement("button");
+      pdfBtn.className = "btn ghost";
+      pdfBtn.id = "trayPdf";
+      pdfBtn.type = "button";
+      pdfBtn.addEventListener("click", printSpecBrief);
+      const sendBtn = $("#traySend");
+      if (sendBtn) sendBtn.after(pdfBtn); else actionsWrap.prepend(pdfBtn);
+    }
+    const pdfEl = $("#trayPdf");
+    if (pdfEl) {
+      pdfEl.textContent = isBg ? "PDF спецификация" : "PDF spec brief";
+      pdfEl.disabled = !hasAny;
+    }
     const totalQty = [...tray.values()].reduce((sum, qty) => sum + qty, 0);
     summary.innerHTML = `<span><b>${tray.size}</b> ${isBg ? "избрани продукта" : "selected products"}</span><span><b>${totalQty}</b> ${isBg ? "общо броя" : "total units"}</span>`;
-    summary.hidden = tray.size === 0;
+    summary.hidden = !hasAny;
     ["#traySend", "#trayExport", "#trayCopy", "#trayClear"].forEach(sel => {
-      const action = $(sel); if (action) action.disabled = tray.size === 0;
+      const action = $(sel); if (action) action.disabled = !hasAny;
     });
-    if (!tray.size) {
-      list.innerHTML = `<div class="tray-empty"><b>${esc(T("tray_empty"))}</b><span>${isBg ? "Добавете продукт от каталога, за да подготвите запитване." : "Add a catalog product to prepare an inquiry."}</span><a href="catalog.html">${isBg ? "Към каталога" : "Open catalog"} →</a></div>`;
+    const cfgCard = brief ? `<div class="tray-cfg-card">
+      ${brief.shot ? `<img src="${brief.shot}" alt="3D">` : ""}
+      <div><small>${isBg ? "3D конфигурация" : "3D configuration"}</small><b>${esc(brief.heading || "")}</b><span>${(brief.lines || []).length} ${isBg ? "параметъра" : "items"}</span></div>
+      <button type="button" class="ti-x" id="trayClearCfg" aria-label="×">×</button>
+    </div>` : "";
+    if (!hasAny) {
+      list.innerHTML = `<div class="tray-empty"><b>${esc(T("tray_empty"))}</b><span>${isBg ? "Добавете продукт от каталога или проектирайте пространство в „Направи си сам“." : "Add a catalog product or configure a space in the 3D builder."}</span><a href="catalog.html">${isBg ? "Към каталога" : "Open catalog"} →</a></div>`;
       return;
     }
     list.innerHTML = `<div class="tray-progress" aria-label="${isBg ? "Стъпки за запитване" : "Inquiry steps"}">
       <span class="done"><i>1</i>${isBg ? "Продукти" : "Products"}</span>
       <span><i>2</i>${isBg ? "Контакт" : "Contact"}</span>
-      <span><i>3</i>${isBg ? "Имейл" : "Email"}</span>
-    </div>` + [...tray.entries()].map(([id, qty]) => {
+      <span><i>3</i>${isBg ? "Имейл / PDF" : "Email / PDF"}</span>
+    </div>` + cfgCard + [...tray.entries()].map(([id, qty]) => {
       const p = IC.byId.get(id); if (!p) return "";
       return `<div class="tray-item">
         <a class="ti-product" href="product.html?p=${encodeURIComponent(id)}" aria-label="${esc(p.n)}">
@@ -208,6 +311,8 @@ window.ICO = (function () {
         <span class="ti-qty"><button data-qty="-1" data-qid="${esc(id)}" aria-label="-">−</button><b>${qty}</b><button data-qty="1" data-qid="${esc(id)}" aria-label="+">+</button></span></span>
         <button class="ti-x" data-rm="${esc(id)}" aria-label="${esc(T("remove_one"))}">×</button></div>`;
     }).join("");
+    const clrCfg = $("#trayClearCfg");
+    if (clrCfg) clrCfg.addEventListener("click", () => { try { sessionStorage.removeItem("ic-cfg-brief"); } catch (_) {} renderTray(); });
   }
   const trayLines = withQty => [...tray.entries()].map(([id, qty]) => {
     const p = IC.byId.get(id);
@@ -219,11 +324,13 @@ window.ICO = (function () {
     return `${who ? who + "\n\n" : ""}${msg ? msg + "\n\n" : ""}Запитване / Inquiry (${tray.size}):\n${trayLines(true).join("\n")}`;
   }
   function exportTray() {
-    if (!tray.size) return;
+    const brief = readCfgBrief();
+    if (!tray.size && !brief) return;
     const spec = {
       generated: new Date().toISOString().slice(0, 19),
       locale: IC.state.lang,
       contact: { name: $("#trayName").value, email: $("#trayEmail").value, message: $("#trayMsg").value },
+      configuration3d: brief ? { heading: brief.heading, lines: brief.lines } : null,
       items: [...tray.entries()].map(([id, qty]) => {
         const p = IC.byId.get(id) || {};
         return { id, name: p.n, code: p.code || "", brand: (IC_BRANDS[p.brand] || {}).name || p.brand, series: p.sname || "", qty };
@@ -237,7 +344,7 @@ window.ICO = (function () {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   async function copyTray() {
-    if (!tray.size) return;
+    if (!tray.size && !readCfgBrief()) return;
     const txt = trayText();
     try { await navigator.clipboard.writeText(txt); }
     catch (e) {
@@ -248,8 +355,8 @@ window.ICO = (function () {
     btn.textContent = T("copied"); setTimeout(() => btn.textContent = old, 1600);
   }
   function sendTray() {
-    if (!tray.size) return;
-    const subject = encodeURIComponent(`Запитване от сайта / Inquiry (${tray.size})`);
+    if (!tray.size && !readCfgBrief()) return;
+    const subject = encodeURIComponent(`Запитване от сайта / Inquiry (${tray.size || "3D"})`);
     const body = encodeURIComponent(trayText());
     location.href = `mailto:office@infraconcept.bg?subject=${subject}&body=${body}`;
   }

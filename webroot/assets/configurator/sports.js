@@ -1022,25 +1022,34 @@ function renderTotal(){
   return `<div class="sp-summary-head">${esc(heading)}</div>
     <div id="spTotalPanel">${html}</div>
     <div class="sp-totalbar">
-      <div class="sp-totalactions"><button class="btn accent" id="spInquiry" ${inquiryCount?'':'disabled'}>${t('sports.inquiryCta')}</button><button class="btn" id="spSave" ${S.sport?'':'disabled'}>${t('sports.save')}</button><button class="btn" id="spNew">${t('sports.newCta')}</button><button class="btn ghost" id="spExport" ${S.sport?'':'disabled'}>${t('sports.exportJson')}</button></div>
-      <p class="sp-inquiry-note">${t(inquiryCount?'sports.inquiryNote':'sports.inquiryEmpty')}</p>
+      <div class="sp-totalactions"><button class="btn accent" id="spInquiry" ${S.sport?'':'disabled'}>${t('sports.inquiryCta')}</button><button class="btn" id="spSave" ${S.sport?'':'disabled'}>${t('sports.save')}</button><button class="btn" id="spNew">${t('sports.newCta')}</button><button class="btn ghost" id="spExport" ${S.sport?'':'disabled'}>${t('sports.exportJson')}</button></div>
+      <p class="sp-inquiry-note">${t(S.sport?'sports.inquiryNote':'sports.inquiryEmpty')}</p>
     </div>`;
 }
 function handoffInquiry(){
+  if(!S.sport)return;
   const equipment=activeEquipment();
-  if(!equipment.length||!window.IC?.state?.tray)return;
-  for(const item of equipment){
-    const id=String(item.id),qty=Math.max(1,toQty(item.qty));
-    if(!window.IC.state.tray.has(id))window.IC.trayAdd(id,qty);
-    else{
-      const delta=Math.max(0,qty-(window.IC.state.tray.get(id)||0));
-      if(delta)window.IC.trayQty(id,delta);
+  if(window.IC?.state?.tray){
+    for(const item of equipment){
+      const id=String(item.id),qty=Math.max(1,toQty(item.qty));
+      if(!window.IC.state.tray.has(id))window.IC.trayAdd(id,qty);
+      else{
+        const delta=Math.max(0,qty-(window.IC.state.tray.get(id)||0));
+        if(delta)window.IC.trayQty(id,delta);
+      }
     }
   }
   const lines=summaryRows().map(row=>`• ${row.label}: ${row.value}${row.unit?' '+row.unit:''}`);
   const heading=[S.sport&&sportLabel(S.sport),toNum(S.dims.l)>0&&toNum(S.dims.w)>0&&`${n2txt(S.dims.l)} × ${n2txt(S.dims.w)} m`,S.surface&&surfaceName(S.surface)].filter(Boolean).join(' · ');
+  const summaryText=[t('sports.title'),heading,...lines].filter(Boolean).join('\n');
+  try{
+    const cv=document.querySelector('#cfgRoot canvas');
+    let shot='';
+    if(cv&&cv.width>0&&cv.height>0){try{shot=cv.toDataURL('image/jpeg',0.82);}catch(_){}}
+    sessionStorage.setItem('ic-cfg-brief',JSON.stringify({heading,lines,shot,created:new Date().toISOString()}));
+  }catch(_){}
   const message=document.getElementById('trayMsg');
-  if(message)message.value=[t('sports.title'),heading,...lines].filter(Boolean).join('\n');
+  if(message)message.value=summaryText;
   document.querySelector('#cfg [data-close]')?.click();
   document.getElementById('trayBtn')?.click();
 }

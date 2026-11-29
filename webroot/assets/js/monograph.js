@@ -254,6 +254,172 @@
     frame();
   }
 
+  /* ---------- 5. instant architectural command-bar search ("/" or header icon or Ctrl/Cmd+K) ---------- */
+  function commandSearch() {
+    if (document.getElementById("cmdSearch")) return;
+    let dataLoading = null;
+    const ensureData = () => {
+      if (window.IC_DATA && window.IC_BRANDS) return Promise.resolve();
+      if (!dataLoading) {
+        const jobs = [];
+        if (!window.IC_DATA) jobs.push(loadScript("/data/catalog.js?v=" + V));
+        if (!window.IC_BRANDS) jobs.push(loadScript("/data/brands.js?v=" + V));
+        dataLoading = Promise.all(jobs);
+      }
+      return dataLoading;
+    };
+    const el = document.createElement("div");
+    el.className = "cmd-search";
+    el.id = "cmdSearch";
+    el.hidden = true;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Търсене");
+    el.innerHTML = `<div class="cmd-backdrop" data-cmd-close></div>
+      <div class="cmd-box">
+        <form class="cmd-form" id="cmdForm">
+          ${ICON_SEARCH}
+          <input id="cmdInput" type="search" autocomplete="off" spellcheck="false" placeholder="Търсете продукт, код (напр. J38450), серия, производител или проект…">
+          <kbd class="cmd-kbd">ESC</kbd>
+          <button type="button" class="cmd-x" data-cmd-close aria-label="Затвори">×</button>
+        </form>
+        <div class="cmd-body" id="cmdBody"></div>
+      </div>`;
+    document.body.appendChild(el);
+    const inp = el.querySelector("#cmdInput");
+    const body = el.querySelector("#cmdBody");
+    const norm = s => String(s || "").toLowerCase();
+
+    function renderResults(raw) {
+      const q = norm(raw).trim();
+      const L = lang();
+      if (!q) {
+        const cfgHref = document.getElementById("cfg") ? "#cfg" : "/index.html#cfg";
+        body.innerHTML = `<div class="cmd-empty-grid">
+          <div>
+            <span class="cmd-lbl">${L === "en" ? "Universes" : "Направления"}</span>
+            <div class="cmd-quick">
+              <a href="/catalog.html#/c?cat=play">${L === "en" ? "Play" : "Игра"}</a>
+              <a href="/catalog.html#/c?cat=sport">${L === "en" ? "Sport" : "Спорт"}</a>
+              <a href="/catalog.html#/c?cat=park">${L === "en" ? "Park" : "Парк"}</a>
+              <a href="/catalog.html#/c?cat=flooring">${L === "en" ? "Flooring" : "Настилки"}</a>
+            </div>
+          </div>
+          <div>
+            <span class="cmd-lbl">${L === "en" ? "Popular queries" : "Популярни търсения"}</span>
+            <div class="cmd-quick">
+              <button type="button" data-cmd-fill="Robinia">Robinia</button>
+              <button type="button" data-cmd-fill="Diabolo">Diabolo</button>
+              <button type="button" data-cmd-fill="пейка">Пейка</button>
+              <button type="button" data-cmd-fill="люлка">Люлка</button>
+              <button type="button" data-cmd-fill="Corkeen">Corkeen</button>
+              <button type="button" data-cmd-fill="фитнес">Фитнес</button>
+            </div>
+          </div>
+          <div>
+            <span class="cmd-lbl">${L === "en" ? "Interactive 3D Studio" : "Интерактивно 3D студио"}</span>
+            <a class="cmd-studio-cta" href="${cfgHref}" data-open-cfg="open_park"><b>${L === "en" ? "Design Your Own — 3D Configurator" : "Направи си сам — 3D Конфигуратор"}</b><span>${L === "en" ? "Plan courts, parks & 623 real 3D models live →" : "Планирайте игрище или парк с 623 реални 3D модела →"}</span></a>
+          </div>
+        </div>`;
+        return;
+      }
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matchAll = hay => tokens.every(tk => hay.includes(tk));
+      const prods = ((window.IC_DATA && IC_DATA.products) || []).filter(p => {
+        const b = (window.IC_BRANDS && IC_BRANDS[p.brand] && IC_BRANDS[p.brand].name) || p.brand || "";
+        const hay = norm(`${p.n} ${p.code || ""} ${b} ${p.sname || ""} ${p.series || ""} ${p.purp || ""}`);
+        return matchAll(hay);
+      });
+      const serMap = new Map();
+      prods.forEach(p => {
+        if (p.series && p.sname && !serMap.has(p.series)) serMap.set(p.series, { slug: p.series, name: p.sname, n: 0 });
+        if (p.series && serMap.has(p.series)) serMap.get(p.series).n++;
+      });
+      const brands = Object.entries(window.IC_BRANDS || {}).filter(([slug, b]) => matchAll(norm(`${slug} ${b.name} ${b.country} ${b.d && b.d.bg}`))).slice(0, 4);
+      const projs = ((window.IC_DATA && IC_DATA.facilities) || []).map((f, i) => ({ f, i })).filter(({ f }) => matchAll(norm(`${f.t} ${f.loc || ""}`))).slice(0, 4);
+      const series = [...serMap.values()].slice(0, 5);
+
+      if (!prods.length && !brands.length && !projs.length) {
+        body.innerHTML = `<p class="cmd-none">${L === "en" ? "No matches for" : "Няма резултати за"} „${esc(raw)}“.</p>`;
+        return;
+      }
+      body.innerHTML = `<div class="cmd-cols">
+        <div class="cmd-col-main">
+          <div class="cmd-head-row"><span class="cmd-lbl">${L === "en" ? "Products" : "Продукти"} (${prods.length})</span>
+            ${prods.length ? `<a class="cmd-all" href="/catalog.html#/c?q=${encodeURIComponent(raw.trim())}">${L === "en" ? "View all in catalog →" : "Всички в каталога →"}</a>` : ""}
+          </div>
+          <div class="cmd-prod-list">${prods.slice(0, 6).map(p => {
+            const b = (window.IC_BRANDS && IC_BRANDS[p.brand] && IC_BRANDS[p.brand].name) || p.brand || "";
+            const rawImg = (p.img && p.img[0]) || "";
+            const src = rawImg ? (rawImg.startsWith("/") ? rawImg : "/" + rawImg) : "";
+            return `<a class="cmd-prod" href="/product.html?p=${encodeURIComponent(p.id)}">
+              ${src ? `<img src="${esc(src)}" alt="" decoding="async">` : `<span class="cmd-prod-ph"></span>`}
+              <span><b>${esc(p.n)}</b><small>${esc([p.code, b, p.sp && p.sp.d].filter(Boolean).join(" · "))}</small></span>
+              <i>→</i>
+            </a>`;
+          }).join("")}</div>
+        </div>
+        <div class="cmd-col-side">
+          ${series.length ? `<span class="cmd-lbl">${L === "en" ? "Series" : "Серии"}</span>
+            <div class="cmd-side-list">${series.map(s => `<a href="/catalog.html#/c?series=${encodeURIComponent(s.slug)}"><span>${esc(s.name)}</span><i>${s.n}</i></a>`).join("")}</div>` : ""}
+          ${brands.length ? `<span class="cmd-lbl">${L === "en" ? "Manufacturers" : "Производители"}</span>
+            <div class="cmd-side-list">${brands.map(([slug, b]) => `<a href="/brand/${esc(slug)}/"><span>${esc(b.name)}</span><i>${esc(b.country)}</i></a>`).join("")}</div>` : ""}
+          ${projs.length ? `<span class="cmd-lbl">${L === "en" ? "Projects" : "Реализирани проекти"}</span>
+            <div class="cmd-side-list">${projs.map(({ f, i }) => `<a href="/projects.html" data-cmd-proj="${i}"><span>${esc(f.t)}</span><i>→</i></a>`).join("")}</div>` : ""}
+        </div>
+      </div>`;
+    }
+
+    const close = () => { el.hidden = true; document.body.style.overflow = ""; };
+    const open = () => {
+      el.hidden = false;
+      document.body.style.overflow = "hidden";
+      renderResults(inp.value);
+      inp.focus();
+      inp.select();
+      ensureData().then(() => { if (!el.hidden) renderResults(inp.value); });
+    };
+    el.addEventListener("click", e => {
+      if (e.target.closest("[data-cmd-close]")) { close(); return; }
+      const fill = e.target.closest("[data-cmd-fill]");
+      if (fill) { inp.value = fill.dataset.cmdFill; renderResults(inp.value); inp.focus(); return; }
+      const proj = e.target.closest("[data-cmd-proj]");
+      if (proj && window.ICO && ICO.projectView && document.getElementById("projModal")) {
+        e.preventDefault(); close(); ICO.projectView(Number(proj.dataset.cmdProj)); return;
+      }
+      if (e.target.closest("a[data-open-cfg]")) { close(); return; }
+      if (e.target.closest("a")) close();
+    });
+    el.querySelector("#cmdForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const first = body.querySelector(".cmd-prod");
+      const q = inp.value.trim();
+      close();
+      if (first) location.assign(first.getAttribute("href"));
+      else if (q) location.assign("/catalog.html#/c?q=" + encodeURIComponent(q));
+    });
+    let deb = 0;
+    inp.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => renderResults(inp.value), 90); });
+
+    // Intercept header search button + "/" + Ctrl/Cmd+K everywhere under monograph
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("#hdrSearch, .hdr-search");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      open();
+    }, true);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !el.hidden) { close(); return; }
+      const typing = /input|textarea|select/i.test((document.activeElement && document.activeElement.tagName) || "");
+      if ((e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        open();
+      }
+    }, true);
+  }
+
   ready(() => {
     staticHeader();
     bindHeaderControls();
@@ -262,6 +428,7 @@
     if (!window.IC_MENU) tasks.push(loadScript("/data/menu.js?v=" + V));
     if (!window.IC_BRANDS) tasks.push(loadScript("/data/brands.js?v=" + V));
     Promise.all(tasks).then(megaMenu);
+    commandSearch();
     motion();
   });
 })();

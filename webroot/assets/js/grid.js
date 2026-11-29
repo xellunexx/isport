@@ -115,10 +115,10 @@ window.ICG = (function () {
        cat only  → series cards (name + count + honest desc line)
      Any committed facet (series/purp/age/zone/mat/brand/q/rec) → product grid. */
   const DIVS = [ /* same curated division photography as the fullscreen chooser */
-    { id: "play",     img: "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp" },
-    { id: "sport",    img: "img/fac/sinya-lekoatleticheska-pista_1.webp" },
+    { id: "play",     img: "img/fac/hotel-voya-beach_1.webp" },
+    { id: "sport",    img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
     { id: "park",     img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
-    { id: "flooring", img: "img/fac/samorazlivna-kauchukova-nastilka-v-uchilishte-v-krumovgrad_1.webp" },
+    { id: "flooring", img: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp" },
   ];
   const SERIES_CAP = 18;
 
