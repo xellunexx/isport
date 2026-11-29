@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инфра Концепт — Проекти</title>
+<meta name="description" content="Реализирани проекти на Инфра Концепт — детски площадки, спортни зони, паркове и настилки от 2008 г. насам.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M9 23V9h4v14zm10 0V9h4v14z' fill='%23101214'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/main.css?v=20261202mobile2">
+<link rel="stylesheet" href="assets/css/feedback-ui.css?v=20261015fb3">
+<link rel="stylesheet" href="assets/css/concepts.css?v=20261129m5">
+<script>try{var __c=new URLSearchParams(location.search).get("concept");document.documentElement.dataset.concept=["heritage","precision","kinetic","monograph"].includes(__c)?__c:"monograph";}catch(e){}</script>
+<script>try{var __p=JSON.parse(localStorage.getItem("ic-admin")||"{}");document.documentElement.dataset.theme=__p.theme==="custom"?"light":(__p.theme||"light");}catch(e){}</script>
+<script src="/assets/js/intro.js?v=20261202intro5"></script>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="hdr" id="hdr">
+  <a class="logo" href="index.html" aria-label="Infraconcept">
+    <img class="logo-img" src="img/logo-infraconcept.png" alt="Инфра Концепт ООД">
+  </a>
+  <nav class="hdr-nav" id="hdrNav" aria-label="Sections">
+    <a href="catalog.html" data-navk="menu_catalog">Каталог</a>
+    <a href="index.html#aud" data-navk="menu_aud">За Кого</a>
+    <a href="projects.html" class="on" data-navk="menu_projects">Проекти</a>
+    <a href="uslugi.html" data-navk="menu_services">Услуги</a>
+    <a href="index.html#brands" data-navk="menu_brands">Марки</a>
+    <a href="about.html" data-navk="menu_about">За нас</a>
+    <a href="blog.html" data-navk="menu_blog">Блог</a>
+    <a href="news.html" data-navk="menu_news">Новини</a>
+    <a href="index.html#contacts" data-navk="menu_contacts">Контакти</a>
+  </nav>
+  <div class="hdr-right">
+    <button class="tray-btn" id="trayBtn" aria-label="Inquiry">
+      <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><path d="M3.5 4h2.2l2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.5-1.1l1.6-5.5H6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19" r="1.4" fill="currentColor"/></svg>
+      <span class="tray-count" id="trayCount" hidden>0</span>
+    </button>
+    <div class="lang-sw" id="langSw" role="group" aria-label="Language"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ══════════ PAGE HERO ══════════ -->
+  <section class="pg-hero">
+    <p class="pg-kicker" id="pgKicker">Инфра Концепт</p>
+    <h1 id="pgT">Реализирани <em>проекти</em></h1>
+    <p class="pg-sub" id="pgD"></p>
+  </section>
+
+  <!-- ══════════ FILTER BAR ══════════ -->
+  <div class="pg-bar">
+    <div id="pgFacets" style="display:contents"></div>
+    <label style="display:inline-flex;align-items:center;gap:.4rem">
+      <span id="pgSortLbl" style="color:var(--faint);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase">Сортиране</span>
+      <select class="pg-sel" id="pgSort"></select>
+    </label>
+    <button class="pg-clear" id="pgClear" type="button" hidden>Изчисти всички</button>
+    <span class="pg-count" id="pgCount"></span>
+  </div>
+
+  <!-- ══════════ MASONRY GRID ══════════ -->
+  <div class="pg-grid" id="pgGrid" aria-live="polite"></div>
+  <div class="pg-empty" id="pgEmpty" hidden>
+    <p id="pgEmptyT" style="font-size:1.15rem;color:var(--dim);margin-bottom:.2rem"></p>
+    <p id="pgEmptyD"></p>
+    <button class="btn solid" id="pgEmptyReset" type="button">Нулирай</button>
+  </div>
+  <button class="btn ghost pg-more" id="pgMore" type="button" hidden>Покажи още</button>
+
+  <footer class="pg-foot"><span id="footNote"></span></footer>
+</main>
+
+<!-- ══════════ PROJECT MODAL ══════════ -->
+<div class="qv" id="projModal" hidden>
+  <div class="qv-backdrop" data-close></div>
+  <div class="qv-box" role="dialog" aria-modal="true" aria-label="Project">
+    <button class="qv-x" data-close aria-label="Close">×</button>
+    <div class="qv-media"><img id="projImg" alt=""><div class="qv-thumbs" id="projThumbs"></div></div>
+    <div class="qv-body">
+      <h3 id="projTitle"></h3>
+      <p class="qv-code" id="projLoc"></p>
+      <div class="qv-actions" style="flex-wrap:wrap">
+        <button class="btn solid" id="projWant"></button>
+        <button class="btn ghost" id="projType"></button>
+        <a class="btn ghost" id="projGo" href="#" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ INQUIRY DRAWER ══════════ -->
+<div class="tray" id="tray" hidden>
+  <div class="tray-backdrop" data-close></div>
+  <aside class="tray-box" role="dialog" aria-modal="true" aria-label="Inquiry">
+    <div class="tray-head"><h3 id="trayT">Запитване</h3><button class="tray-x" data-close aria-label="Close">×</button></div>
+    <div class="tray-list" id="trayList"></div>
+    <div class="tray-form">
+      <input id="trayName" placeholder="Име" autocomplete="name">
+      <input id="trayEmail" placeholder="Имейл" type="email" autocomplete="email">
+      <textarea id="trayMsg" placeholder="Съобщение" rows="3"></textarea>
+      <p class="tray-note" id="trayNote"></p>
+      <div class="tray-actions">
+        <button class="btn solid" id="traySend">Подготви имейл</button>
+        <button class="btn ghost" id="trayExport">Изтегли JSON</button>
+        <button class="btn ghost" id="trayCopy">Копирай списъка</button>
+        <button class="btn ghost" id="trayClear">Изчисти</button>
+        <a class="btn ghost" href="tel:+359894445492" id="trayCall">+359 894 445 492</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="boot-note" id="bootNote" hidden>
+  <span>Зареждането се забави — проверете връзката. / Loading is slow — check connection.</span>
+  <button type="button" onclick="location.reload()">Опитайте отново / Retry</button>
+</div>
+<noscript><div style="padding:2rem;font-family:sans-serif">Този каталог изисква JavaScript. / This catalog requires JavaScript.</div></noscript>
+
+<script>
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this;
+  };
+}
+window.__bootWatch = setTimeout(function () {
+  if (!window.appReady) { var n = document.getElementById("bootNote"); if (n) n.hidden = false; }
+}, 7000);
+</script>
+
+<script src="data/catalog.js?v=202608311232"></script>
+<script src="data/i18n.js?v=20261103gb7"></script>
+<script src="data/project-tags.js?v=20260930feedback1"></script>
+<script src="data/content.js?v=20261103c1"></script>
+<script src="assets/js/content.js?v=20261103c1"></script>
+<script src="assets/js/store.js?v=20261129diy1"></script>
+<script src="data/brands.js?v=20261031tr3"></script>
+<script src="assets/js/footer.js?v=20261109fb1"></script>
+<script src="assets/js/overlay.js?v=20261129ux1"></script>
+<script src="assets/js/live.js?v=202608311232"></script>
+<script src="assets/js/admin.js?v=202608311232"></script>
+<script src="assets/js/feedback.js?v=20261203c6"></script>
+<script src="assets/js/projects.js?v=20261017pg1"></script>
+</body>
+</html>

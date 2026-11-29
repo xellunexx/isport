@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="323" viewBox="0 0 504 323" role="img" aria-labelledby="title desc">
+  <title id="title">Infraconcept playground logo</title>
+  <desc id="desc">Three liquid forms settle into a circular playground emblem and the InfraConcept wordmark.</desc>
+  <defs>
+    <linearGradient id="green" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#68bd00"/><stop offset=".55" stop-color="#9edb00"/><stop offset="1" stop-color="#d8f49b"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#91eaff"/><stop offset=".5" stop-color="#12b6e9"/><stop offset="1" stop-color="#007fc3"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6895ba"/><stop offset=".48" stop-color="#245781"/><stop offset="1" stop-color="#12365f"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc628"/><stop offset="1" stop-color="#f37919"/>
+    </linearGradient>
+    <filter id="liquid" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".009 .013" numOctaves="2" seed="9" result="noise">
+        <animate attributeName="baseFrequency" values=".009 .013;.012 .009;.009 .013" dur="3.78s" repeatCount="1" fill="freeze"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="B">
+        <animate attributeName="scale" values="6;4;0;0" keyTimes="0;.22;.46;1" dur="3.78s" repeatCount="1" fill="freeze"/>
+      </feDisplacementMap>
+    </filter>
+    <clipPath id="emblemClip"><circle cx="252" cy="123" r="108"/></clipPath>
+  </defs>
+
+  <!-- The three supplied blades flow, tighten, and settle into the emblem ring. -->
+  <g class="orbit" filter="url(#liquid)">
+    <animateTransform attributeName="transform" type="rotate" dur="3.3s" repeatCount="1" fill="freeze"
+      values="0 252 123;300 252 123;360 252 123;360 252 123" keyTimes="0;.28;.42;1"
+      calcMode="spline" keySplines=".2 .75 .25 1;.2 .75 .25 1;0 0 1 1"/>
+    <path fill="url(#green)" d="M145 124C121 91 137 49 179 26C225 1 290 8 337 38C357 51 371 65 380 80C344 59 307 52 270 57C214 64 171 87 145 124Z">
+      <animate attributeName="d" dur="3.78s" repeatCount="1" fill="freeze" calcMode="spline"
+        keyTimes="0;.4;1" keySplines=".22 .8 .32 1;0 0 1 1"
+        values="M145 124C121 91 137 49 179 26C225 1 290 8 337 38C357 51 371 65 380 80C344 59 307 52 270 57C214 64 171 87 145 124Z;
+                M137 119C130 71 166 29 216 16C269 3 324 20 357 57C324 34 282 25 243 33C190 43 152 75 137 119Z;
+                M137 119C130 71 166 29 216 16C269 3 324 20 357 57C324 34 282 25 243 33C190 43 152 75 137 119Z"/>
+    </path>
+    <path fill="url(#cyan)" d="M285 48C329 49 367 78 385 117C404 158 397 204 371 235C359 250 345 260 328 266C348 241 357 212 353 183C347 126 321 78 285 48Z">
+      <animate attributeName="d" dur="3.78s" repeatCount="1" fill="freeze" calcMode="spline"
+        keyTimes="0;.4;1" keySplines=".22 .8 .32 1;0 0 1 1"
+        values="M285 48C329 49 367 78 385 117C404 158 397 204 371 235C359 250 345 260 328 266C348 241 357 212 353 183C347 126 321 78 285 48Z;
+                M294 42C337 59 366 98 370 142C375 188 354 228 320 250C340 223 347 192 340 160C330 108 311 68 294 42Z;
+                M294 42C337 59 366 98 370 142C375 188 354 228 320 250C340 223 347 192 340 160C330 108 311 68 294 42Z"/>
+    </path>
+    <path fill="url(#navy)" d="M123 112C112 151 123 193 151 224C183 260 231 278 275 269C296 265 313 257 329 246C299 256 268 255 238 245C182 227 142 181 123 112Z">
+      <animate attributeName="d" dur="3.78s" repeatCount="1" fill="freeze" calcMode="spline"
+        keyTimes="0;.4;1" keySplines=".22 .8 .32 1;0 0 1 1"
+        values="M123 112C112 151 123 193 151 224C183 260 231 278 275 269C296 265 313 257 329 246C299 256 268 255 238 245C182 227 142 181 123 112Z;
+                M134 110C126 148 139 187 166 216C198 250 244 264 286 251C304 246 319 238 332 227C300 242 268 241 237 230C185 212 149 170 134 110Z;
+                M134 110C126 148 139 187 166 216C198 250 244 264 286 251C304 246 319 238 332 227C300 242 268 241 237 230C185 212 149 170 134 110Z"/>
+    </path>
+  </g>
+
+  <!-- The moving blades become terrain; the playground is drawn from that shared ground. -->
+  <g class="scene" clip-path="url(#emblemClip)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.3;.52;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+    <g class="terrain" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.24;.44;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+      <path fill="url(#green)" d="M137 203C183 174 235 172 282 194C245 191 215 202 181 224Z"/>
+      <path fill="url(#navy)" d="M136 219C181 206 225 211 265 238C214 245 169 237 136 219Z"/>
+      <path fill="url(#cyan)" d="M213 225C254 202 302 202 349 218C309 223 277 236 250 252Z"/>
+      <path fill="url(#orange)" d="M294 224C323 210 350 211 372 219C354 234 333 242 309 246Z"/>
+    </g>
+
+    <g class="draw" fill="none" stroke="#12365f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.38;.6;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+      <!-- climbing net -->
+      <path d="M151 181L166 137L189 181M157 164H184M162 148L181 178M184 145L158 179"/>
+      <!-- tower, bridge, slide and swings -->
+      <path d="M195 181V105H235V181M194 119H236M214 105V181M235 143C254 143 250 178 275 178C291 178 294 155 294 143M295 143H329M303 143V181M329 143V181M307 143L315 181M324 143L316 181"/>
+    </g>
+    <g class="fills" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.43;.62;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+      <path fill="#9edb00" stroke="#12365f" stroke-width="3" d="M189 105L215 84L241 105Z"/>
+      <circle cx="215" cy="132" r="10" fill="#9edb00" stroke="#12365f" stroke-width="3"/>
+      <path fill="#12b6e9" stroke="#12365f" stroke-width="3" d="M235 143C253 143 250 175 275 175C285 175 290 163 294 151L294 165C288 184 278 190 264 188C242 184 244 157 235 157Z"/>
+    </g>
+
+    <g class="nature" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.5;.68;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+      <path d="M293 181V116M322 181V104" fill="none" stroke="#12365f" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#79c600">
+        <circle cx="281" cy="113" r="15"/><circle cx="299" cy="105" r="18"/><circle cx="313" cy="118" r="16"/>
+        <circle cx="310" cy="93" r="18"/><circle cx="329" cy="96" r="20"/><circle cx="340" cy="116" r="17"/>
+      </g>
+    </g>
+
+    <g class="bench" stroke="#12365f" stroke-width="3" stroke-linejoin="round" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.55;.72;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+      <path fill="#ff9a28" d="M179 193H230V207H179Z"/><path fill="#ffd13b" d="M175 181H234V194H175Z"/>
+      <path d="M184 207L180 219M225 207L230 219" fill="none"/>
+    </g>
+  </g>
+
+  <g class="wordmark" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.7;.86;1" dur="3.3s" repeatCount="1" fill="freeze"/>
+    <animateTransform attributeName="transform" type="translate" values="0 14;0 14;0 0;0 0" keyTimes="0;.7;.86;1"
+      dur="3.3s" repeatCount="1" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .8 .2 1;0 0 1 1"/>
+    <text x="96" y="296" fill="#12365f" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="800" letter-spacing="-2">InfraConcept</text>
+    <path d="M98 308H175" stroke="#83ce00" stroke-width="4"/><path d="M181 308H244" stroke="#11b6e9" stroke-width="4"/>
+    <path d="M250 308H311" stroke="#f08a20" stroke-width="4"/><path d="M317 308H399" stroke="#12365f" stroke-width="4"/>
+  </g>
+
+</svg>

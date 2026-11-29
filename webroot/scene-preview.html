@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected site — illustrative preview</title>
+<style>html,body,#scene{margin:0;width:100%;height:100%;overflow:hidden}body{font:13px system-ui;background:#cbd9df}#scene{position:relative}.note{position:fixed;left:16px;top:16px;z-index:30;background:#f8f6efdd;padding:9px 13px;border-radius:8px;max-width:260px;pointer-events:none;color:#38463e}.note strong{display:block;margin-bottom:3px}@media(max-width:600px){.note{top:auto;bottom:48px;font-size:11px}}</style>
+<script type="importmap">{"imports":{"three":"/assets/configurator/vendor/three.module.js"}}</script>
+<div id="scene"></div><div class="note"><strong>Connected site</strong>Illustrative surroundings · arrival at 12 m</div>
+<script type="module">
+import '/assets/configurator/sports-scene3d.js?v=district-preview-1';
+window.previewErrors=[];
+window.addEventListener('error',e=>previewErrors.push(e.message));
+window.previewConfig={sport:'street_workout',dims:{l:15,w:10},surface:'tartan',equipment:[],extras:{benches:0}};
+window.sceneHandle=SportsScene3D.mount(document.querySelector('#scene'),previewConfig,{onPinDrop(){}});
+window.previewReady=!!sceneHandle;
+</script>
+</html>

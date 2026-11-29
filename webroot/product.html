@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инфра Концепт — Продукт</title>
+<meta name="description" content="Продукт от каталога на Инфра Концепт — спецификации, материали и сходни продукти.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M9 23V9h4v14zm10 0V9h4v14z' fill='%23101214'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/main.css?v=20261202mobile2">
+<link rel="stylesheet" href="assets/css/feedback-ui.css?v=20261015fb3">
+<link rel="stylesheet" href="assets/css/concepts.css?v=20261129m5">
+<script>try{var __c=new URLSearchParams(location.search).get("concept");document.documentElement.dataset.concept=["heritage","precision","kinetic","monograph"].includes(__c)?__c:"monograph";}catch(e){}</script>
+<script>try{var __p=JSON.parse(localStorage.getItem("ic-admin")||"{}");document.documentElement.dataset.theme=__p.theme==="custom"?"light":(__p.theme||"light");}catch(e){}</script>
+<script src="/assets/js/intro.js?v=20261202intro5"></script>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <a class="logo" href="index.html" aria-label="Infraconcept">
+    <img class="logo-img" src="img/logo-infraconcept.png" alt="Инфра Концепт ООД">
+  </a>
+  <nav class="hdr-nav" id="hdrNav" aria-label="Sections">
+    <a href="catalog.html">Каталог</a>
+    <a href="index.html#aud">За Кого</a>
+    <a href="projects.html">Проекти</a>
+    <a href="uslugi.html">Услуги</a>
+    <a href="index.html#brands">Марки</a>
+    <a href="about.html">За нас</a>
+    <a href="blog.html">Блог</a>
+    <a href="news.html">Новини</a>
+    <a href="index.html#contacts">Контакти</a>
+  </nav>
+  <div class="hdr-right">
+    <button class="tray-btn" id="trayBtn" aria-label="Inquiry">
+      <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><path d="M3.5 4h2.2l2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.5-1.1l1.6-5.5H6.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19" r="1.4" fill="currentColor"/></svg>
+      <span class="tray-count" id="trayCount" hidden>0</span>
+    </button>
+    <div class="lang-sw" id="langSw" role="group" aria-label="Language"></div>
+  </div>
+</header>
+
+<main>
+  <div id="pd" class="pd-wrap"></div>
+  <footer class="pg-foot"><span id="footNote"></span></footer>
+</main>
+
+<!-- ══════════ INQUIRY DRAWER ══════════ -->
+<div class="tray" id="tray" hidden>
+  <div class="tray-backdrop" data-close></div>
+  <aside class="tray-box" role="dialog" aria-modal="true" aria-label="Inquiry">
+    <div class="tray-head"><h3 id="trayT">Запитване</h3><button class="tray-x" data-close aria-label="Close">×</button></div>
+    <div class="tray-list" id="trayList"></div>
+    <div class="tray-form">
+      <input id="trayName" placeholder="Име" autocomplete="name">
+      <input id="trayEmail" placeholder="Имейл" type="email" autocomplete="email">
+      <textarea id="trayMsg" placeholder="Съобщение" rows="3"></textarea>
+      <p class="tray-note" id="trayNote"></p>
+      <div class="tray-actions">
+        <button class="btn solid" id="traySend">Подготви имейл</button>
+        <button class="btn ghost" id="trayExport">Изтегли JSON</button>
+        <button class="btn ghost" id="trayCopy">Копирай списъка</button>
+        <button class="btn ghost" id="trayClear">Изчисти</button>
+        <a class="btn ghost" href="tel:+359894445492" id="trayCall">+359 894 445 492</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="boot-note" id="bootNote" hidden>
+  <span>Зареждането се забави — проверете връзката. / Loading is slow — check connection.</span>
+  <button type="button" onclick="location.reload()">Опитайте отново / Retry</button>
+</div>
+<noscript><div style="padding:2rem;font-family:sans-serif">Този сайт изисква JavaScript. / This site requires JavaScript.</div></noscript>
+
+<script>
+window.__bootWatch = setTimeout(function () {
+  if (!window.appReady) { var n = document.getElementById("bootNote"); if (n) n.hidden = false; }
+}, 7000);
+</script>
+
+<script src="data/catalog.js?v=202608311232"></script>
+<script src="data/i18n.js?v=20261103gb7"></script>
+<script src="data/brands.js?v=20261031tr3"></script>
+<script src="data/content.js?v=20261103c1"></script>
+<script src="assets/js/content.js?v=20261103c1"></script>
+<script src="assets/js/store.js?v=20261129diy1"></script>
+<script src="assets/js/footer.js?v=20261109fb1"></script>
+<script src="assets/js/overlay.js?v=20261129ux1"></script>
+<script src="assets/js/admin.js?v=202608311232"></script>
+<script src="assets/js/feedback.js?v=20261203c6"></script>
+<script src="assets/js/product.js?v=20261017cat1"></script>
+</body>
+</html>

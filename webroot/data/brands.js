@@ -1,0 +1,23 @@
+// Brand reference data (logo, origin, blurb bg/en — other languages fall back to en).
+window.IC_BRANDS = {
+  proludic:  {name:"Proludic",        country:"FR", est:1988,
+    d:{bg:"Френски производител с над 35 години опит и над 1 200 продукта за всички възрасти, сертифицирани от TÜV по стандартите EN 1176, EN 1177, EN 15312 и EN 16630.", en:"French manufacturer with 35+ years of experience and 1,200+ products for all ages, TÜV certified to EN 1176, EN 1177, EN 15312 and EN 16630."}},
+  vinci:     {name:"Vinci Play",      country:"PL", est:1992,
+    d:{bg:"Водещ европейски производител на детски и фитнес съоръжения в над 50 държави, сертифицирани по EN 1176 от TÜV Rheinland и произведени при устойчиви практики.", en:"Leading European manufacturer of playground and fitness equipment across 50+ countries, TÜV Rheinland certified to EN 1176."}},
+  fulco:     {name:"Fulco",           country:"PL", est:1994,
+    d:{bg:"Водещ полски производител на урбанистично обзавеждане и смарт решения за градската среда от архитектурен бетон, неръждаема стомана и дърво.", en:"Leading Polish manufacturer of urban furniture and smart city solutions in architectural concrete, stainless steel and timber."}},
+  "3dprogram":{name:"3D Program",     country:"BG", est:2010,
+    d:{bg:"Ръчно изработени в ЕС 3D каучукови елементи и 2D графики, сертифицирани по EN 1176, EN 71 и REACH, които превръщат всяка площадка във вдъхновяващо място.", en:"Hand-crafted 3D EPDM rubber figures and 2D graphics certified to EN 1176, EN 71 and REACH for inspiring play spaces."}},
+  polfisan:  {name:"Polfisan",        country:"TR", est:1997,
+    d:{bg:"От семеен цех през 1997 г. до международен производител на детски и спортни съоръжения с над 25 години опит, сертифицирани материали и вдъхновяващ дизайн.", en:"Founded in 1997, now an international play and sports manufacturer with 25+ years of certified quality and inspiring design."}},
+  hbh:       {name:"Hard Body Hang",  country:"PL", est:2012,
+    d:{bg:"Водещ производител на стрийт фитнес съоръжения и боулдъринг стени на открито, тествани с професионални атлети и сертифицирани по TÜV SÜD.", en:"Leading manufacturer of street workout rigs and outdoor bouldering walls, athlete-tested and TÜV SÜD certified."}},
+  innoflex:  {name:"Innoflex",        country:"BG", est:2015, own:true,
+    d:{bg:"INNOFLEX е производствената марка на Инфра Концепт за каучукови плочи от рециклиран SBR каучук с висока издръжливост, безопасност и устойчивост на атмосферни влияния, произведени в България.", en:"INNOFLEX is Infraconcept's manufacturing brand for recycled-SBR rubber tiles with high durability and impact safety, made in Bulgaria."}},
+  corkeen:   {name:"Corkeen",         country:"PT", est:2019,
+    d:{bg:"Иновативна настилка за детски площадки от естествен корк на световния лидер Amorim — 100% органичен материал без микропластмаси и с отрицателен въглероден отпечатък.", en:"Innovative playground surfacing made from 100% natural cork by Amorim — microplastic-free with a carbon-negative footprint."}},
+  epoxy:     {name:"Epoxy",           country:"BG", est:2012, own:true,
+    d:{bg:"Марка на Инфра Концепт за индустриални и декоративни подови настилки — цялостно решение от проектиране до изпълнение на епоксидни и полиуретанови системи.", en:"Infraconcept's specialist division for industrial and decorative epoxy and polyurethane flooring systems, from design to turnkey execution."}},
+  infra:     {name:"Инфра Концепт",   country:"BG", est:2008, own:true,
+    d:{bg:"Собствени решения — InfraPLAY системи, специализиран монтаж, сертифициране и строителен надзор от идея до ключ.", en:"In-house solutions — InfraPLAY systems, certified installation and turnkey construction supervision."}},
+};

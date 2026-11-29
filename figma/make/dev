@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${PORT:?PORT must be set by the Figma Make supervisor}"
+export IC_HOST="0.0.0.0"
+export IC_PORT="$PORT"
+
+exec node server.js

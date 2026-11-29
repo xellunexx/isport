@@ -1,0 +1,217 @@
+.cfg{
+  --bg:#f2efe7;--bg2:#faf8f3;--panel:#fff;--panel2:#f4f1e8;--ink:#22241d;--dim:#615c4f;--faint:#98937f;
+  --line:rgba(34,36,29,.12);--line2:rgba(34,36,29,.22);--acc:#f05e0e;--acc2:#c9480a;--acc-grad:linear-gradient(120deg,#f05e0e,#ff9440);
+  --ok:#2e8b4f;--backd:rgba(30,26,18,.56);--fb:"Inter",system-ui,sans-serif;--fd:"Sofia Sans","Inter",sans-serif;
+  --n-000:var(--panel);--n-050:var(--bg2);--n-100:var(--panel2);--n-150:var(--line);
+  --n-200:var(--line2);--n-250:var(--line2);--n-300:var(--faint);--n-400:var(--dim);
+  --n-500:var(--dim);--n-600:var(--dim);--n-700:var(--ink);--n-800:var(--ink);--n-900:var(--ink);
+  --a-050:color-mix(in srgb,var(--acc) 8%,var(--panel));--a-100:color-mix(in srgb,var(--acc) 12%,var(--panel));
+  --a-200:color-mix(in srgb,var(--acc) 25%,var(--panel));--a-300:color-mix(in srgb,var(--acc) 42%,var(--panel));
+  --a-500:var(--acc);--a-600:var(--acc2);--ok-100:color-mix(in srgb,var(--ok) 12%,var(--panel));--ok-500:var(--ok);
+  --warn-100:color-mix(in srgb,var(--acc) 10%,var(--panel));--warn-500:var(--acc2);--warn-line:color-mix(in srgb,var(--acc) 45%,var(--line));--bad-100:color-mix(in srgb,#bd3428 10%,var(--panel));--bad-500:#bd3428;
+  --r-xl:20px;--r-pill:999px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;
+  --e1:var(--sh1);--hairline:1px solid var(--line);--hairline-soft:1px solid var(--line);
+  --muted:var(--dim);--sans:var(--fb);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-micro:.68rem;--fs-caption:.78rem;--fs-small:.86rem;--fs-body:1rem;--fs-lead:1.06rem;--fs-head:1.45rem;--fs-display:1.8rem;
+  --wt-medium:600;--wt-semibold:700;--wt-bold:800;--lh-body:1.5;--lh-snug:1.25;
+  --track-caps:.06em;--track-kicker:.1em;--dur-fast:.16s;--ease:cubic-bezier(.2,.7,.2,1);
+  --focus-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent);
+  position:fixed;inset:0;z-index:100;display:block;
+}
+.cfg[hidden]{display:none}
+.cfg-backdrop{position:fixed;inset:0;background:var(--backd);backdrop-filter:blur(7px)}
+.cfg-box{
+  position:absolute;inset:1.5vh 1.5vw;z-index:1;min-height:0;overflow:hidden;
+  border:1px solid var(--line2);border-radius:20px;background:var(--bg2);
+  box-shadow:var(--sh2);font-family:var(--fb);color:var(--ink);
+}
+.cfg>.qv-x{position:fixed;top:calc(1.5vh - 8px);right:calc(1.5vw - 8px);z-index:1002;width:36px;height:36px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);font-size:1.5rem;line-height:1;cursor:pointer}
+.cfg-box>#cfgRoot{min-height:100%}
+.cfg .page-inner{max-width:none;padding:16px 20px 20px}
+.cfg .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:12px}
+.cfg .page-title{font-family:var(--fd);font-size:clamp(1.55rem,2vw,2.15rem);line-height:1;font-weight:800;text-transform:uppercase}
+.cfg .page-sub,.cfg .section-meta{color:var(--dim)}
+.cfg .page-sub{max-width:1050px;margin-top:8px;font-size:.9rem;line-height:1.35}
+.cfg .eyebrow,.cfg .card-eyebrow{color:var(--acc2)}
+.cfg .btn.accent{background:var(--acc-grad);color:#14100a;border-color:transparent;box-shadow:var(--sh1)}
+.cfg .btn{border-color:var(--line2);border-radius:99px}
+.cfg .btn:hover{border-color:var(--acc)}
+.cfg .sp-locked-note{margin:0 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--line2));border-radius:10px;background:color-mix(in srgb,var(--acc) 9%,var(--panel));color:var(--dim);font-size:.86rem;line-height:1.45}
+
+/* The configurator is part of the selected site concept, not a separate app. */
+html[data-concept] .cfg{
+  --bg:var(--cfg-bg,var(--bg));--bg2:var(--cfg-bg2,var(--bg2));--panel:var(--cfg-panel,var(--panel));
+  --panel2:var(--cfg-panel2,var(--panel2));--ink:var(--cfg-ink,var(--ink));--dim:var(--cfg-dim,var(--dim));
+  --faint:var(--cfg-faint,var(--faint));--line:var(--cfg-line,var(--line));--line2:var(--cfg-line2,var(--line2));
+  --acc:var(--cfg-acc,var(--acc));--acc2:var(--cfg-acc2,var(--acc2));--acc-grad:var(--cfg-grad,var(--acc-grad));
+  --ok:var(--cfg-ok,var(--ok));--backd:var(--cfg-backd,var(--backd));
+}
+html[data-concept="heritage"] .cfg{
+  --cfg-bg:#e9dfce;--cfg-bg2:#f3eee4;--cfg-panel:#fbf8f1;--cfg-panel2:#eee6d9;
+  --cfg-ink:#19352a;--cfg-dim:#645f50;--cfg-faint:#938b79;--cfg-line:rgba(25,53,42,.14);
+  --cfg-line2:rgba(25,53,42,.26);--cfg-acc:#b94b2e;--cfg-acc2:#8c3523;
+  --cfg-grad:linear-gradient(120deg,#b94b2e,#dc7b54);--cfg-backd:rgba(21,40,32,.66);
+  --r-xl:3px;--r-lg:3px;--r-md:3px;--r-sm:2px;
+}
+html[data-concept="precision"] .cfg{
+  --cfg-bg:#071522;--cfg-bg2:#0a1d2e;--cfg-panel:#0e2638;--cfg-panel2:#122d41;
+  --cfg-ink:#edf8f6;--cfg-dim:#a6bbb9;--cfg-faint:#718b8c;--cfg-line:rgba(116,211,201,.14);
+  --cfg-line2:rgba(116,211,201,.3);--cfg-acc:#50d4c7;--cfg-acc2:#79e5da;
+  --cfg-grad:linear-gradient(120deg,#50d4c7,#8de5bc);--cfg-ok:#8de5bc;--cfg-backd:rgba(0,7,14,.84);
+  --r-xl:12px;--r-lg:10px;--r-md:8px;--r-sm:5px;
+}
+html[data-concept="kinetic"] .cfg{
+  --cfg-bg:#e7e3d8;--cfg-bg2:#f5f3ed;--cfg-panel:#fffdf7;--cfg-panel2:#eeeae0;
+  --cfg-ink:#121212;--cfg-dim:#55524b;--cfg-faint:#858078;--cfg-line:rgba(18,18,18,.2);
+  --cfg-line2:rgba(18,18,18,.72);--cfg-acc:#ff4f00;--cfg-acc2:#d93c00;
+  --cfg-grad:linear-gradient(120deg,#ff4f00,#ff8a00);--cfg-backd:rgba(18,18,18,.72);
+  --r-xl:22px;--r-lg:16px;--r-md:12px;--r-sm:8px;
+}
+.cfg #cfgRoot{height:100%}
+.cfg .sp-page{height:100%;display:flex;flex-direction:column;min-height:0}
+.cfg .page-head{flex:none;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cfg .sp-wrap{flex:1;min-height:0;grid-template-columns:minmax(320px,32fr) minmax(0,68fr);gap:20px}
+.cfg .sp-config{height:100%;overflow:auto;padding:2px 10px 28px 2px;scrollbar-color:var(--line2) transparent}
+.cfg .sp-steps{position:static;z-index:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.cfg .sp-steps::-webkit-scrollbar{display:none}
+.cfg .sp-viewer{top:0;height:100%;min-height:0}
+.cfg .sp-viewer-head{padding:7px 12px}
+.cfg .sp-scene-host{margin:8px}
+.cfg .sp-card{background:var(--panel);padding:clamp(16px,2vw,24px)}
+.cfg .sp-saved{border-radius:var(--r-sm)}
+.cfg .sp-viewer,.cfg .sp-scene-host,.cfg .sp-card,.cfg .sp-qc,.cfg .sp-swl,.cfg .sp-ecard{
+  transition:background .24s ease,border-color .24s ease,box-shadow .24s ease,color .24s ease;
+}
+html[data-concept="heritage"] .cfg-box{border-radius:2px}
+html[data-concept="heritage"] .cfg .page-title{text-transform:none;letter-spacing:-.035em}
+html[data-concept="heritage"] .cfg .sp-card,
+html[data-concept="heritage"] .cfg .sp-viewer,
+html[data-concept="heritage"] .cfg .sp-scene-host{border-radius:2px;box-shadow:none}
+html[data-concept="heritage"] .cfg .sp-card{border-top:3px solid var(--acc)}
+html[data-concept="heritage"] .cfg .sp-steps{border-radius:2px;background:color-mix(in srgb,var(--bg2) 92%,transparent)}
+html[data-concept="heritage"] .cfg .sp-qgrid-sport .sp-qc{
+  min-height:128px;border-radius:2px;border:1px solid var(--line2);border-top:3px solid var(--ink);
+  background:var(--panel);box-shadow:none;padding:16px;
+}
+html[data-concept="heritage"] .cfg .sp-qgrid-sport .sp-qc:hover{border-top-color:var(--acc)}
+html[data-concept="heritage"] .cfg .sp-qgrid-sport .sp-qc.active{
+  background:#19352a;border-color:#19352a;border-top-color:var(--acc);box-shadow:none;
+}
+html[data-concept="heritage"] .cfg .sp-qgrid-sport .sp-qc.active .sp-qc-name,
+html[data-concept="heritage"] .cfg .sp-qgrid-sport .sp-qc.active .sp-qc-meta,
+html[data-concept="heritage"] .cfg .sp-qgrid-sport .sp-qc.active .sp-qc-range{color:#f3eee4}
+html[data-concept="precision"] .cfg-box{
+  background-color:var(--bg2);
+  background-image:linear-gradient(rgba(80,212,199,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(80,212,199,.035) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+html[data-concept="precision"] .cfg .sp-viewer,
+html[data-concept="precision"] .cfg .sp-scene-host{background:linear-gradient(155deg,#102f43,#081a2b)}
+html[data-concept="precision"] .cfg .sp-card{box-shadow:0 18px 48px rgba(0,5,12,.28)}
+html[data-concept="precision"] .cfg .sp-badge{background:#50d4c7;color:#071522}
+html[data-concept="precision"] .cfg .sp-steps{background:rgba(7,21,34,.88)}
+html[data-concept="precision"] .cfg .sp-qgrid-sport .sp-qc{
+  min-height:128px;border-color:rgba(80,212,199,.3);
+  background:linear-gradient(145deg,#102b3e,#0b2031);box-shadow:inset 0 1px rgba(255,255,255,.04);
+}
+html[data-concept="precision"] .cfg .sp-qgrid-sport .sp-qc::before{
+  content:"";position:absolute;left:0;top:18px;bottom:18px;width:2px;background:#50d4c7;opacity:.45;
+}
+html[data-concept="precision"] .cfg .sp-qgrid-sport .sp-qc.active{
+  border-color:#50d4c7;background:linear-gradient(145deg,rgba(80,212,199,.18),#0b2031);
+  box-shadow:0 0 0 1px #50d4c7,0 14px 38px rgba(0,5,12,.3);
+}
+html[data-concept="kinetic"] .cfg-box{border:2px solid #121212;box-shadow:10px 10px 0 #121212}
+html[data-concept="kinetic"] .cfg .sp-card{border:2px solid #121212;box-shadow:5px 5px 0 #121212}
+html[data-concept="kinetic"] .cfg .sp-viewer{
+  border:2px solid #121212;background:#fffdf7;box-shadow:none;
+}
+html[data-concept="kinetic"] .cfg .sp-scene-host{
+  border:1px solid #121212;background:#f0eee7;box-shadow:none;
+}
+html[data-concept="kinetic"] .cfg .sp-steps{border:2px solid #121212;background:#f5e94f}
+html[data-concept="kinetic"] .cfg .sp-st.active{background:#ff4f00;color:#fff;box-shadow:none}
+html[data-concept="kinetic"] .cfg .sp-st.active .sp-st-no{background:#121212}
+html[data-concept="kinetic"] .cfg .sp-badge{background:#121212;border:2px solid #121212}
+html[data-concept="kinetic"] .cfg .btn{border-width:2px;font-weight:850}
+html[data-concept="kinetic"] .cfg .btn.accent{border:2px solid #121212;box-shadow:3px 3px 0 #121212;color:#fff}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport{gap:16px}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc{
+  min-height:148px;justify-content:flex-end;gap:5px;overflow:hidden;
+  border:2px solid #121212;border-radius:16px;background:#fffdf7;
+  box-shadow:4px 4px 0 #121212;padding:18px;
+}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc:nth-child(3n+2){background:#f5e94f}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc:nth-child(3n+3){background:#f0eee7}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc:hover{
+  transform:translate(-2px,-2px);border-color:#121212;box-shadow:7px 7px 0 #121212;
+}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc.active{
+  border-color:#121212;background:#ff4f00;box-shadow:7px 7px 0 #121212;
+}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc-ic{
+  position:absolute;right:14px;top:14px;width:50px;height:50px;display:grid;place-items:center;
+  border:2px solid #121212;border-radius:12px;background:#fffdf7;color:#121212;
+}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc-ic svg{width:32px;height:32px}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc-name{
+  max-width:calc(100% - 36px);font-size:1.12rem;font-weight:900;letter-spacing:-.025em;
+}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc.active .sp-qc-name,
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc.active .sp-qc-meta,
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc.active .sp-qc-range{color:#fff}
+html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc.active::after{
+  top:14px;right:14px;width:50px;height:50px;border:2px solid #121212;border-radius:12px;
+  background:#f5e94f;color:#121212;font-size:18px;box-shadow:none;
+}
+html[data-concept] .cfg .sp3d-toolbar{
+  left:auto;right:10px;max-width:calc(100% - 20px);width:auto;gap:5px;padding:0;
+  flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;
+  border:0;border-radius:0;background:transparent;backdrop-filter:none;
+}
+html[data-concept] .cfg .sp3d-toolbar::-webkit-scrollbar{display:none}
+html[data-concept] .cfg .sp3d-btn{
+  border:1px solid var(--line2);border-radius:var(--r-sm);
+  background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);
+  box-shadow:0 3px 10px rgba(10,20,24,.14);backdrop-filter:blur(10px);white-space:nowrap;padding:5px 8px;
+}
+html[data-concept] .cfg .sp3d-surround{flex:0 0 auto;flex-basis:auto;min-height:0}
+html[data-concept] .cfg .sp3d-btn:hover{border-color:var(--acc);color:var(--acc2)}
+html[data-concept] .cfg .sp3d-btn.active{
+  border-color:var(--acc);background:var(--acc);color:#fff;
+}
+html[data-concept] .cfg .sp3d-surround-title{
+  border:1px solid var(--line2);border-radius:var(--r-sm);
+  background:var(--panel);color:var(--ink);font-weight:750;
+}
+html[data-concept="precision"] .cfg .sp3d-btn.active{color:#071522}
+html[data-concept="kinetic"] .cfg .sp3d-toolbar{border:0;background:transparent}
+html[data-concept="kinetic"] .cfg .sp3d-btn{border:1px solid #121212;border-radius:8px}
+html[data-concept="kinetic"] .cfg .sp3d-btn.active{background:#ff4f00;color:#fff}
+html[data-concept="kinetic"] .cfg .sp3d-surround-title{border-color:#121212;background:#f5e94f;color:#121212}
+@media(max-width:1099px){
+  .cfg-box{inset:0;border-radius:0;overflow:auto}
+  .cfg>.qv-x{top:10px;right:auto;left:12px}
+  .cfg .page-inner{padding:58px 16px 28px}
+  .cfg #cfgRoot,.cfg .sp-page{height:auto;min-height:100%}
+  .cfg .sp-config{height:auto;overflow:visible;padding-right:0}
+  .cfg .sp-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .cfg .sp-config{order:-1;width:100%}
+  .cfg .sp-viewer{width:100%;height:min(58vh,560px);min-height:390px}
+  html[data-concept="kinetic"] .cfg-box{box-shadow:none}
+}
+@media(max-width:620px){
+  .cfg .page-head{display:grid;gap:14px}
+  .cfg .page-title{font-size:1.65rem}
+  .cfg .sp-strip{display:grid;grid-template-columns:1fr auto;width:100%}
+  .cfg .sp-saved{min-width:0;width:100%}
+  .cfg .sp-steps{border-radius:var(--r-md);scrollbar-width:none}
+  .cfg .sp-st-name{display:none}
+  .cfg .sp-st{padding:7px 10px}
+  .cfg .sp-viewer{height:46vh;min-height:320px}
+  .cfg .sp-card{padding:15px}
+  html[data-concept] .cfg .sp3d-toolbar{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none}
+  html[data-concept] .cfg .sp3d-surround{flex-basis:auto;flex:none}
+  html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc{min-height:138px;padding:14px}
+}

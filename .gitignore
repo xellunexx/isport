@@ -1,0 +1,7 @@
+logs/
+feedback/operator-token.txt
+feedback/messages.jsonl
+webroot/img/mdl
+*.tmp
+.DS_Store
+Thumbs.db

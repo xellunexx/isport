@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# This application uses only Node.js built-ins and has no packages to install.
+exit 0

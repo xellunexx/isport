@@ -1,0 +1,940 @@
+/* app.js — bootstrap: i18n runtime, hero, sections, deck/grid wiring, shortcuts. */
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const { t: I18N } = window.IC_I18N;
+  window.ICT = function (key) {
+    const lang = IC.state.lang;
+    return (I18N[lang] && I18N[lang][key]) || I18N.bg[key] || key;
+  };
+
+  const CAT = () => !!document.getElementById("grid");
+  const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+
+  /* ---------- static chrome text ---------- */
+  function applyI18n() {
+    const T = ICT;
+    document.documentElement.lang = IC.state.lang;
+    document.title = `${T("site")} — ${T($("#heroTitle") ? "promise" : "menu_catalog")}`;
+    if ($("#heroTitle")) {
+      const mono = document.documentElement.dataset.concept === "monograph";
+      const subP = T("promise").split(". ");
+      $("#heroTitle").innerHTML = mono
+        ? (IC.state.lang === "bg" ? "Пространства за игра,<br>спорт и градски живот." : "Spaces for play,<br>sport and civic life.")
+        : esc(subP[0] || "") + ".<br><em>" + esc(subP.slice(1).join(". ") || "") + "</em>";
+      set("#heroSub", T("promise_sub"));
+      $("#heroKicker").textContent = IC.state.lang === "bg" ? "Инфра Концепт — пространства за игра, спорт и отдих, от 2008" : T("site") + " — spaces for play, sport and leisure, since 2008";
+    }
+    if (CAT()) {
+      set("#deckTitle", T("menu_catalog"));
+      // (Филтри drawer button retired — flat filters are always visible)
+      const si = $("#searchInput"); if (si) si.placeholder = T("search_ph");
+      set("#sortLbl", T("sort"));
+      const ss = $("#sortSel"); if (ss) ["rel", "name", "brand"].forEach(v => { const o = ss.querySelector(`option[value=${v}]`); if (o) o.textContent = T("sort_" + v); });
+      set("#emptyT", T("no_results")); set("#emptyD", T("no_results_hint")); set("#emptyReset", T("reset"));
+    }
+    if ($("#howT")) {
+      $("#howT").textContent = T("how_t");
+      for (const i of [1, 2, 3]) { $("#how" + i + "T").textContent = T("how" + i + "_t"); $("#how" + i + "D").textContent = T("how" + i + "_d"); }
+    }
+    set("#audT", T("menu_aud")); set("#audD", T("au_d"));
+    set("#brandsT", T("brands_t")); set("#brandsD", T("brands_d"));
+    const isBg = IC.state.lang === "bg";
+    set("#brandsKicker", T("site") + " · " + T("menu_brands"));
+    set("#homeCatsK", T("menu_catalog"));
+    set("#homeCatsT", T("home_cats_t"));
+    set("#homeCatsD", T("cat_hero_d"));
+    set("#homeProjK", T("home_proj_k"));
+    set("#homeProjT", T("home_proj_t"));
+    set("#homeProjD", T("proj_d"));
+    set("#homeProjAll", (isBg ? "Всички проекти" : T("menu_projects")) + " →");
+    set("#homeAboutK", T("cert") + " · 2008");
+    set("#aboutT", T("about_t")); set("#aboutD", T("about_d"));
+    set("#homeAboutCta", T("menu_about") + " →");
+    if (!isBg) {
+      set("#hc1", "Quality management"); set("#hc2", "Environmental management");
+      set("#hc3", "Occupational health & safety"); set("#hc4", "Bulgarian Chamber of Builders");
+    } else {
+      set("#hc1", "Управление на качеството"); set("#hc2", "Управление на околната среда");
+      set("#hc3", "Здраве и безопасност при работа"); set("#hc4", "Камара на строителите в България");
+    }
+    const monoNews = document.documentElement.dataset.concept === "monograph" && window.IC_NEWS && IC_NEWS.length;
+    set("#homeNewsK", monoNews ? (isBg ? "Фирмени новини" : "Company news") : T("menu_blog"));
+    set("#homeNewsAll", (isBg ? "Всички новини" : (monoNews ? T("menu_news") : T("menu_blog"))) + " →");
+    const hna = $("#homeNewsAll");
+    if (hna && monoNews) hna.setAttribute("href", "news.html");
+    set("#contactsT", T("contacts_t"));
+    set("#trayT", T("tray_title")); set("#trayNote", T("tray_note"));
+    set("#traySend", T("send")); set("#trayCopy", T("copy"));
+    const exb = $("#trayExport"); if (exb) exb.textContent = T("export_json");
+    const tn = $("#trayName"), te = $("#trayEmail"), tm = $("#trayMsg");
+    if (tn) tn.placeholder = T("fname"); if (te) te.placeholder = T("femail"); if (tm) tm.placeholder = T("fmsg");
+    const lb = document.querySelector(".live-btn-t"); if (lb) lb.textContent = T("live_btn");
+    const diyh = $("#diyOpenHero"); if (diyh) diyh.textContent = T("diy_btn");
+    const admB = $("#adminBtn"); if (admB) admB.title = T("admin_t");
+    const trCl = $("#trayClear"); if (trCl) trCl.textContent = T("tray_clear");
+    const emptLast = $("#emptyLast"); if (emptLast) emptLast.textContent = T("empty_remove_last");
+    const ht = $("#heroTrust"); if (ht) ht.textContent = T("trust_line");
+    const cb = $("#chatBtn"); if (cb) { cb.title = (window.IC_ASSIST ? IC_ASSIST.name : "Площадко"); const cn = $("#chatName"); if (cn && window.IC_ASSIST) cn.textContent = IC_ASSIST.name; const ci = $("#chatInput"); if (ci) ci.placeholder = T("menu_catalog") + " · " + (window.IC_ASSIST ? IC_ASSIST.name : "") + "…"; }
+    set("#footNote", T("foot_note"));
+    const em = $("#empty"); if (em) em.hidden = true;
+    buildNav();
+    if ($("#heroStats")) heroStats();
+    if ($("#homeCatsGrid")) renderHomeCats();
+    if ($("#audGrid")) { renderAudiences(); const m = location.hash.match(/^#aud\/([a-z0-9-]+)/); if (m) renderAudView(m[1]); }
+    if ($("#homeProjGrid")) renderHomeProjects();
+    if ($("#homeSeriesGrid")) renderHomeSeries();
+    if ($("#homeMapCanvas")) renderHomeMap();
+    if ($("#homeProof")) renderHomeProof();
+    if ($("#brandsGrid")) renderBrands();
+    if ($("#homeNewsGrid")) renderHomeNews();
+    if ($("#contactsGrid")) renderContacts();
+    syncHomeHub();
+    // lang pills state
+    document.querySelectorAll("#langSw button").forEach(b => b.classList.toggle("on", b.dataset.lang === IC.state.lang));
+  }
+
+  function buildNav() {
+    const nav = $("#hdrNav");
+    const mono = document.documentElement.dataset.concept === "monograph";
+    const isHome = !!$("#hero");
+    const toHome = h => isHome ? h : "index.html" + h;
+    const links = mono
+      ? [
+          ["catalog.html#/c?cat=play", ICT("cat_play")],
+          ["catalog.html#/c?cat=sport", ICT("cat_sport")],
+          ["catalog.html#/c?cat=park", ICT("cat_park")],
+          ["catalog.html#/c?cat=flooring", ICT("cat_flooring")],
+          [toHome("#brands"), IC.state.lang === "bg" ? "Производители" : ICT("menu_brands")],
+          [toHome("#aud"), ICT("menu_aud")],
+          ["projects.html", ICT("menu_projects")],
+          ["uslugi.html", ICT("menu_services")],
+          ["news.html", ICT("menu_news")],
+          ["blog.html", ICT("menu_blog")],
+          ["about.html", ICT("menu_about")],
+          [toHome("#contacts"), ICT("menu_contacts")],
+        ]
+      : [["catalog.html", ICT("menu_catalog")], [toHome("#aud"), ICT("menu_aud")], ["projects.html", ICT("menu_projects")], ["uslugi.html", ICT("menu_services")], [toHome("#brands"), ICT("menu_brands")], ["about.html", ICT("menu_about")], ["blog.html", ICT("menu_blog")], ["news.html", ICT("menu_news")], [toHome("#contacts"), ICT("menu_contacts")]];
+    nav.innerHTML = links.map(([h, label]) => `<a href="${h}"${h[0] === "#" ? ` data-nav="${h.slice(1)}"` : ""}>${esc(label)}</a>`).join("");
+  }
+
+  function heroStats() {
+    const P = IC.products.length;
+    const brands = Object.keys(IC_BRANDS).length;
+    const series = new Set(IC.products.map(p => p.series).filter(Boolean)).size;
+    $("#heroStats").innerHTML = [
+      [P.toLocaleString(IC.state.lang), "stat_products"],
+      [brands, "stat_brands"], [series, "stat_series"], ["17+", "stat_years"],
+    ].map(([v, k]) => `<div class="st"><b>${esc(String(v))}</b><span>${esc(ICT(k))}</span></div>`).join("");
+  }
+
+  /* ---------- infraconcept.bg landing sections in the new design system ---------- */
+  const HOME_CATS = [
+    { id: "play",     img: "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp" },
+    { id: "sport",    img: "img/fac/sinya-lekoatleticheska-pista_1.webp" },
+    { id: "park",     img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
+    { id: "flooring", img: "img/fac/samorazlivna-kauchukova-nastilka-v-uchilishte-v-krumovgrad_1.webp" },
+  ];
+  function renderHomeCats() {
+    const el = $("#homeCatsGrid");
+    if (!el) return;
+    el.innerHTML = HOME_CATS.map(c => {
+      const n = IC.countFor("cat", c.id);
+      // one-line sub-list: the universe's four largest real sub-categories
+      const purps = new Map();
+      IC.products.forEach(p => { if (p.cat === c.id) purps.set(p.purp, (purps.get(p.purp) || 0) + 1); });
+      const sub = [...purps.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => ICT("p_" + id)).join(" · ");
+      return `<button type="button" class="ab-do-card home-cat-card" data-home-cat="${c.id}">
+        <img src="${esc(c.img)}" alt="${esc(ICT("cat_" + c.id))}" decoding="async">
+        <span class="pg-scrim" aria-hidden="true"></span>
+        <span class="home-cat-cnt">${n} ${esc(ICT("results"))}</span>
+        <span class="ab-do-cap"><b>${esc(ICT("cat_" + c.id))}</b><span>${esc(ICT("catd_" + c.id))}</span><small class="home-cat-sub">${esc(sub)}</small><i>→</i></span>
+      </button>`;
+    }).join("");
+    if (!el.__bound) {
+      el.__bound = true;
+      el.addEventListener("click", e => {
+        const b = e.target.closest("[data-home-cat]");
+        if (b) location.assign("catalog.html#/c?cat=" + encodeURIComponent(b.dataset.homeCat));
+      });
+    }
+  }
+  function renderHomeProjects() {
+    const el = $("#homeProjGrid");
+    if (!el) return;
+    const facs = (IC_DATA.facilities || []).map((f, i) => ({ f, i })).filter(x => x.f.img).slice(0, 6);
+    el.innerHTML = facs.map(({ f, i }) => `
+      <button type="button" class="pg-card home-proj-card" data-proj="${i}" aria-label="${esc(f.t)}">
+        <img src="${esc(f.img)}" alt="${esc(f.t)}" loading="lazy" decoding="async">
+        <span class="pg-scrim" aria-hidden="true"></span>
+        <span class="pg-cap"><span class="pg-name">${esc(f.t)}</span>${f.loc ? `<span class="pg-loc">${esc(f.loc)}</span>` : ""}</span>
+      </button>`).join("");
+    if (!el.__bound) {
+      el.__bound = true;
+      el.addEventListener("click", e => {
+        const b = e.target.closest("[data-proj]");
+        if (b && window.ICO && ICO.projectView) ICO.projectView(parseInt(b.dataset.proj, 10));
+      });
+    }
+  }
+  const NEWS_CATS_BG = { other: "Други", projects: "Нови обекти", products: "Нови продукти", partners: "Партньорства", events: "Събития" };
+  const NEWS_CATS_EN = { other: "News", projects: "Projects", products: "Products", partners: "Partnerships", events: "Events" };
+  function fmtIsoDate(d) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ""));
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d || "");
+  }
+  function renderHomeNews() {
+    const el = $("#homeNewsGrid");
+    if (!el) return;
+    const mono = document.documentElement.dataset.concept === "monograph";
+    if (mono && window.IC_NEWS && IC_NEWS.length) {
+      const catMap = IC.state.lang === "bg" ? NEWS_CATS_BG : NEWS_CATS_EN;
+      const items = IC_NEWS.slice(0, 3);
+      el.innerHTML = items.map(n => `
+        <a class="blog-card" href="${esc(n.link || "news.html")}" ${n.link && /^https?:/.test(n.link) ? 'target="_blank" rel="noopener"' : ""}>
+          ${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.t)}" loading="lazy" decoding="async">` : ""}
+          <div class="bc-body">
+            <span class="bc-meta">${esc(fmtIsoDate(n.d))}${n.cat && catMap[n.cat] ? ` · ${esc(catMap[n.cat])}` : ""}</span>
+            <span class="bc-title">${esc(n.t)}</span>
+          </div>
+        </a>`).join("");
+      return;
+    }
+    const posts = (window.IC_POSTS || []).slice(0, 3);
+    el.innerHTML = posts.map(p => `
+      <a class="blog-card" href="${esc(p.link)}" target="_blank" rel="noopener">
+        ${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : ""}
+        <div class="bc-body">
+          <span class="bc-meta">${esc(p.date)}</span>
+          <span class="bc-title">${esc(p.title)}</span>
+          ${p.excerpt ? `<span class="bc-exc">${esc(p.excerpt)}…</span>` : ""}
+        </div>
+      </a>`).join("");
+  }
+
+  function renderHomeSeries() {
+    const el = $("#homeSeriesGrid");
+    if (!el) return;
+    const groups = new Map();
+    IC.products.filter(p => p.img && p.img[0] && (p.sname || p.series)).forEach(p => {
+      const key = p.sname || p.series;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    });
+    const mono = document.documentElement.dataset.concept === "monograph";
+    const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+    let picks;
+    if (mono) {
+      // Iconic named series first (clean short editorial titles like Solo, Robinia, Kanopé, Diabolo, Climboo, Пейки Fulco)
+      const isGeneric = name => /^сери[яи]\s/i.test(name) || /[mм]ногофункционални/i.test(name);
+      const named = sorted.filter(([name]) => !isGeneric(name));
+      const byBrand = new Map();
+      named.forEach(([name, list]) => {
+        const b = list[0].brand;
+        if (!byBrand.has(b)) byBrand.set(b, [name, list]);
+      });
+      picks = [...byBrand.values()];
+      for (const entry of named) {
+        if (picks.length >= 6) break;
+        if (!picks.some(([n]) => n === entry[0])) picks.push(entry);
+      }
+      picks = picks.slice(0, 6);
+    } else {
+      const byBrand = new Map();
+      sorted.forEach(([name, list]) => {
+        const brand = list[0].brand;
+        if (!byBrand.has(brand)) byBrand.set(brand, [name, list]);
+      });
+      picks = [...byBrand.values()].slice(0, 3);
+    }
+    const isBg = IC.state.lang === "bg";
+    el.innerHTML = picks.map(([name, products]) => {
+      const p = products[0], brand = IC_BRANDS[p.brand] || {};
+      let story;
+      if (mono) {
+        // facts only — derived from the series' own products, no invented copy
+        const ages = products.filter(x => x.age).map(x => x.age);
+        const lo = ages.length ? Math.min(...ages.map(a => a[0])) : null, hi = ages.length ? Math.max(...ages.map(a => a[1])) : null;
+        const count = list => { const m = new Map(); list.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k); };
+        const purps = count(products.map(x => x.purp)).slice(0, 3).map(id => ICT("p_" + id));
+        const mats = count(products.flatMap(x => x.mats || [])).slice(0, 3).map(id => ICT("mat_" + id));
+        const ageUnit = String(ICT("age_years")).replace(/\.+$/, "");
+        story = [
+          purps.length ? purps.join(", ") + "." : "",
+          lo != null ? `${ICT("ageLbl")}: ${lo}${hi >= 99 ? "+" : "–" + hi} ${ageUnit}.` : "",
+          mats.length ? `${mats.join(", ")}.` : "",
+        ].filter(Boolean).join(" ");
+      } else {
+        story = (brand.d && (brand.d[IC.state.lang] || brand.d.bg || brand.d.en)) || "";
+      }
+      const claim = mono ? `${brand.name || p.brand} · ${ICT("cat_" + p.cat)} · ${products.length} ${ICT("results")}` : ICT("cat_" + p.cat);
+      const ctaLbl = isBg ? "Разгледай серията →" : "Explore series →";
+      return `<a class="home-series-card" href="catalog.html#/c?series=${encodeURIComponent(p.series || "")}">
+        <span class="home-series-media"><img src="${esc(p.img[0])}" alt="${esc(name)}" loading="lazy" decoding="async"></span>
+        <span class="home-series-copy"><small>${mono ? esc(brand.name || p.brand) : `${esc(brand.name || p.brand)} · ${products.length} ${esc(ICT("results"))}`}</small>
+        <b>${esc(name)}</b><em>${esc(claim)}</em><p>${esc(story)}</p><i>${ctaLbl}</i></span>
+      </a>`;
+    }).join("");
+  }
+
+  // [label, matcher on project location/title/url-path, latitude, longitude] — real city coordinates,
+  // projected by data/bg-map.js (Natural Earth outline) so pins and border share one frame.
+  const MAP_CITIES = [
+    ["Бургас", /бургас|меден рудник|burgas/i, 42.504, 27.462],
+    ["София", /софия|green district|175|слънчеви лъчи/i, 42.698, 23.322],
+    ["Поморие", /поморие|санаториум/i, 42.563, 27.641],
+    ["Ямбол", /ямбол/i, 42.484, 26.503],
+    ["Пловдив", /пловдив|първомай|катуница|поповица/i, 42.135, 24.745],
+    ["Монтана", /монтана|медковец/i, 43.409, 23.225],
+    ["Русе", /русе/i, 43.856, 25.971],
+    ["Несебър", /несебър|свети влас|оризаре|барсело/i, 42.659, 27.736],
+    ["Пазарджик", /пазарджик|звънчиево/i, 42.193, 24.333],
+    ["Айтос", /айтос|сунгурларе|люляково/i, 42.700, 27.250],
+    ["Исперих", /исперих/i, 43.717, 26.826],
+    ["Крумовград", /крумовград/i, 41.471, 25.655],
+    ["Могилово", /могилово/i, 42.270, 25.330],
+    ["Шумен", /шумен|боян/i, 43.516, 26.890],
+  ];
+  /* proof strip — every number comes from data, never typed into the page */
+  const FOUNDED = 2008;
+  function renderHomeProof() {
+    const years = new Date().getFullYear() - FOUNDED;
+    const products = IC.products.length;
+    const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    set("#proofYears", String(years));
+    set("#proofYearsL", IC.state.lang === "bg" ? `години · от ${FOUNDED}` : `years · since ${FOUNDED}`);
+    set("#proofProjects", String((IC_DATA.facilities || []).length));
+    set("#proofProducts", `${String(Math.floor(products / 100) * 100).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}+`);
+  }
+  const MAP_TYPES = { play: "Игра", sport: "Спорт", park: "Парк", urban: "Градска среда", other: "Други" };
+  let homeMapBound = false;
+  function detectProjectBrand(f) {
+    const urlPath = (f.url || "").replace(/^https?:\/\/[^/]+/, "");
+    const hay = `${f.t || ""} ${f.loc || ""} ${urlPath}`.toLowerCase();
+    if (/proludic/.test(hay)) return "proludic";
+    if (/vinci/.test(hay)) return "vinci";
+    if (/fulco/.test(hay)) return "fulco";
+    if (/3dprogram|3d\s|3д\s|3d-rubber/.test(hay)) return "3dprogram";
+    if (/polfisan/.test(hay)) return "polfisan";
+    if (/hard body|hbh/.test(hay)) return "hbh";
+    if (/innoflex/.test(hay)) return "innoflex";
+    if (/corkeen/.test(hay)) return "corkeen";
+    if (/epoxy|епоксид|полиуретан|\bpu\b|poliurea/.test(hay)) return "epoxy";
+    if (/инфра концепт|infraplay/.test(hay)) return "infra";
+    return "";
+  }
+  function renderHomeMap() {
+    const canvas = $("#homeMapCanvas"), list = $("#homeMapList");
+    if (!canvas || !list) return;
+    const tags = window.IC_PROJECT_TAGS || {};
+    const rows = (IC_DATA.facilities || []).map((f, i) => {
+      const urlPath = (f.url || "").replace(/^https?:\/\/[^/]+/, "");
+      const city = MAP_CITIES.find(([, re]) => re.test(`${f.loc || ""} ${f.t || ""} ${urlPath}`));
+      return { f, i, city, type: (tags[i] || ["other"])[0], brand: detectProjectBrand(f) };
+    }).filter(r => r.city);
+    const citySel = $("#mapCity"), typeSel = $("#mapType"), brandSel = $("#mapBrand");
+    if (!homeMapBound) {
+      [...new Set(rows.map(r => r.city[0]))].sort((a, b) => a.localeCompare(b, "bg")).forEach(v => citySel.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
+      [...new Set(rows.map(r => r.type))].sort().forEach(v => typeSel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(MAP_TYPES[v] || v)}</option>`));
+      [...new Set(rows.map(r => r.brand).filter(Boolean))].sort().forEach(v => brandSel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc((IC_BRANDS[v] || {}).name || v)}</option>`));
+      [citySel, typeSel, brandSel].forEach(s => s.addEventListener("change", renderHomeMap));
+      const open = e => {
+        const b = e.target.closest("[data-map-project]");
+        if (b && window.ICO && ICO.projectView) ICO.projectView(Number(b.dataset.mapProject));
+      };
+      canvas.addEventListener("click", open); list.addEventListener("click", open);
+      homeMapBound = true;
+    }
+    const shown = rows.filter(r => (!citySel.value || r.city[0] === citySel.value) && (!typeSel.value || r.type === typeSel.value) && (!brandSel.value || r.brand === brandSel.value));
+    const M = window.IC_BGMAP;
+    const desc = $("#homeMapDesc");
+    if (desc) desc.textContent = `${shown.length} от ${rows.length} реализирани обекта в България. Изберете маркер, за да разгледате проекта.`;
+    if (!M) { canvas.innerHTML = ""; }
+    else {
+      const offsets = {};
+      canvas.style.aspectRatio = `${M.W} / ${M.H}`;
+      canvas.innerHTML = `<svg class="bg-map-shape" viewBox="0 0 ${M.W} ${M.H}" preserveAspectRatio="none" aria-hidden="true"><path d="${M.d}"/></svg>` + shown.map(r => {
+        // several projects in one city fan out on a small golden-angle spiral around its true position
+        const key = r.city[0], n = offsets[key] || 0; offsets[key] = n + 1;
+        const [x, y] = M.project(r.city[2], r.city[3]);
+        const rad = n ? 1.15 * Math.sqrt(n) : 0, ang = n * 2.39996;
+        const px = Math.min(96, Math.max(4, x + rad * Math.cos(ang)));
+        const py = Math.min(94, Math.max(6, y + rad * Math.sin(ang) * (M.W / M.H)));
+        return `<button class="home-map-pin" data-map-project="${r.i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.f.t)} (${esc(r.city[0])})"><span>${esc(r.f.t)}<small>${esc(r.city[0])}</small></span></button>`;
+      }).join("");
+    }
+    list.innerHTML = shown.map(r => `<button data-map-project="${r.i}"><img src="${esc(r.f.img)}" alt="" loading="lazy"><span><b>${esc(r.f.t)}</b><small>${esc(r.city[0])} · ${esc(MAP_TYPES[r.type] || r.type)}${r.brand && IC_BRANDS[r.brand] ? ` · ${esc(IC_BRANDS[r.brand].name)}` : ""}</small></span><i>→</i></button>`).join("") || "<p class=\"home-map-empty\">Няма проекти за избраните филтри.</p>";
+  }
+
+  /* audiences (target-grupi) — personas = visible SYSTEM recommendations, not silent user filters */
+  const PERSONAS = {
+    "uchilishta":     { cat: "play",     ages: ["a7", "a12"], labelKey: "au_uchilishta" },
+    "detski-gradini": { cat: "play",     ages: ["a0", "a3"], labelKey: "au_detski" },
+    "hoteli":         { cat: "park",     purps: ["benches", "tables_p", "picnic", "planters"], labelKey: "au_hoteli" },
+    "obshtini":       { cat: null,       labelKey: "au_obshtini" },
+    "stroiteli":      { cat: "flooring", labelKey: "au_stroiteli" },
+    "arhitekti":      { cat: "park",     purps: ["benches", "planters", "smart", "bike"], labelKey: "au_arhitekti" },
+  };
+  /* sector subdivisions — each chip narrows the same sector preset to one division */
+  const SUBS = {
+    "uchilishta":     ["play", "sport", "flooring"],
+    "detski-gradini": ["play", "flooring"],
+    "hoteli":         ["park", "play", "sport"],
+    "obshtini":       ["play", "sport", "park", "flooring"],
+    "stroiteli":      ["flooring", "park", "play"],
+    "arhitekti":      ["park", "play", "sport", "flooring"],
+  };
+  function audUrl(slug, cat) {
+    return "catalog.html#/c?rec=" + encodeURIComponent(slug) + (cat ? "&cat=" + cat : "");
+  }
+  /* division photography shared with the catalogue hero cards */
+  const AUD_DIV_IMG = {
+    play:     "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp",
+    sport:    "img/fac/sinya-lekoatleticheska-pista_1.webp",
+    park:     "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp",
+    flooring: "img/fac/samorazlivna-kauchukova-nastilka-v-uchilishte-v-krumovgrad_1.webp",
+  };
+  const audName = slug => ICT("au_" + slug.replace("detski-gradini", "detski"));
+  function renderAudiences() {
+    const el = $("#audGrid");
+    if (!el) return;
+    el.innerHTML = (IC_DATA.targets || []).map(tg => `
+      <a class="au-card" href="#aud/${esc(tg.slug)}">
+        ${tg.imgs[0] ? `<img src="${esc(tg.imgs[0])}" alt="${esc(tg.title)}" loading="lazy" decoding="async">` : ""}
+        <div class="ab"><span class="anm">${esc(audName(tg.slug))}</span>
+        <span class="act">${esc(ICT("see_more"))} →</span></div>
+      </a>`).join("");
+  }
+  /* Per-audience detail view — uslugi.html anatomy: sticky side column
+     (scrollspy title + section pills + talk CTA) beside svc-sec sections.
+     Rendered inside the #aud hub; hash #aud/<slug> deep-links straight to it. */
+  function renderAudView(slug) {
+    const view = $("#audView"), home = $("#audHome");
+    const tg = (IC_DATA.targets || []).find(t => t.slug === slug);
+    if (!view || !home || !tg) return false;
+    if (view.__spy) { view.__spy.disconnect(); view.__spy = null; }
+    const divs = SUBS[slug] || [];
+    const tags = window.IC_PROJECT_TAGS || {};
+    const cases = (IC_DATA.facilities || [])
+      .map((f, i) => ({ f, tg: tags[i] || [] }))
+      .filter(r => r.tg.some(t => divs.includes(t)))
+      .slice(0, 4);
+    const stripLoc = loc => loc || "";
+    const secs = [{
+      id: "audv-s1", key: "aud_intro_t",
+      html: `
+      <section class="svc-sec audv-sec" id="audv-s1">
+        <div class="svc-pillrow"><span class="svc-pill">${esc(ICT("aud_intro_t"))}</span></div>
+        <div class="svc-lead audv-paras">${(tg.paras || []).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+        <div class="audv-mosaic">
+          ${tg.imgs.slice(1).map((im, i) => `<img src="${esc(im)}" alt="" loading="lazy" class="audv-m${i}">`).join("")}
+        </div>
+      </section>`,
+    }];
+    if (divs.length) secs.push({
+      id: "audv-s2", key: "aud_divs_t",
+      html: `
+      <section class="svc-sec audv-sec" id="audv-s2">
+        <div class="svc-pillrow"><span class="svc-pill">${esc(ICT("aud_divs_t"))}</span></div>
+        <div class="svc-cards">
+          ${divs.map(cat => `
+            <a class="svcc" href="${esc(audUrl(slug, cat))}">
+              <img src="${esc(AUD_DIV_IMG[cat] || "")}" alt="${esc(ICT("cat_" + cat))}" loading="lazy">
+              <span class="svcc-cap">${esc(ICT("cat_" + cat))}</span>
+            </a>`).join("")}
+        </div>
+        <a class="svc-go" href="${esc(audUrl(slug))}">${divs.reduce((s, c) => s + IC.countFor("cat", c), 0)} ${esc(ICT("results"))} →</a>
+      </section>`,
+    });
+    if (cases.length) secs.push({
+      id: "audv-s3", key: "aud_cases_t",
+      html: `
+      <section class="svc-sec audv-sec" id="audv-s3">
+        <div class="svc-pillrow"><span class="svc-pill">${esc(ICT("aud_cases_t"))}</span></div>
+        <div class="svc-cards">
+          ${cases.map(r => `
+            <a class="svcc" href="projects.html">
+              <img src="${esc(r.f.img)}" alt="${esc(r.f.t)}" loading="lazy">
+              <span class="svcc-cap">${esc(r.f.t)}${r.f.loc ? ` · ${esc(stripLoc(r.f.loc))}` : ""}</span>
+            </a>`).join("")}
+        </div>
+      </section>`,
+    });
+    secs.push({
+      id: "audv-s4", key: "aud_cta_t",
+      html: `
+      <section class="svc-sec audv-sec" id="audv-s4">
+        <div class="svc-pillrow"><span class="svc-pill">${esc(ICT("aud_cta_t"))}</span></div>
+        <div class="audv-cta">
+          <a class="btn solid" href="#contacts">${esc(ICT("aud_cta_b"))} →</a>
+        </div>
+      </section>`,
+    });
+    view.innerHTML = `
+      <div class="audv-hero">
+        <img src="${esc(tg.imgs[0] || "")}" alt="${esc(tg.title)}">
+        <div class="audv-hero-ov">
+          <a class="audv-back" href="#aud">← ${esc(ICT("aud_back"))}</a>
+          <span class="pg-kicker">${esc(ICT("aud_kicker"))}</span>
+          <h2 class="audv-t">${esc(audName(slug))}</h2>
+        </div>
+      </div>
+      <div class="svc-wrap audv-wrap">
+        <aside class="svc-side">
+          <h2 class="svc-side-t" id="audvSideT">${esc(ICT(secs[0].key))}</h2>
+          <nav class="svc-navcard" aria-label="${esc(audName(slug))}">
+            <b>${esc(audName(slug))}</b>
+            ${secs.map((s, i) => `<a href="#${s.id}" class="${i === 0 ? "on" : ""}">${esc(ICT(s.key))}</a>`).join("")}
+            <a class="svc-talk" href="#contacts">${esc(ICT("aud_cta_b"))} →</a>
+          </nav>
+        </aside>
+        <div class="svc-main">
+          ${secs.map(s => s.html).join("")}
+        </div>
+      </div>`;
+    /* pill clicks must not touch location.hash — bindNav would treat any
+       #audv-* hash as a hub reset. Scroll in place instead (uslugi.js model). */
+    if (!view.__navBound) {
+      view.__navBound = true;
+      view.addEventListener("click", e => {
+        const a = e.target.closest(".svc-navcard a[href^='#audv-']");
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        const t = document.getElementById(a.getAttribute("href").slice(1));
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    const title = $("#audvSideT"), links = [...view.querySelectorAll(".svc-navcard a[href^='#audv-']")];
+    const spySecs = [...view.querySelectorAll(".audv-sec")];
+    const spy = ("IntersectionObserver" in window && title && links.length) ? new IntersectionObserver(es => {
+      es.forEach(en => {
+        if (!en.isIntersecting) return;
+        links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
+        const link = links.find(a => a.getAttribute("href") === "#" + en.target.id);
+        if (link) title.textContent = link.textContent;
+      });
+    }, { rootMargin: "-30% 0px -55% 0px" }) : null;
+    if (spy) { spySecs.forEach(s => spy.observe(s)); view.__spy = spy; }
+    view.hidden = false; home.hidden = true;
+    return true;
+  }
+  function closeAudView() {
+    const view = $("#audView"), home = $("#audHome");
+    if (view && view.__spy) { view.__spy.disconnect(); view.__spy = null; }
+    if (view) view.hidden = true;
+    if (home) home.hidden = false;
+  }
+  /* Fallback category/purpose deep-links for specialist surfacing/fitness brands whose SKUs live under division facets */
+  const BRAND_FALLBACK = {
+    hbh:      { href: "catalog.html#/c?cat=sport&purp=street.walls", labelKey: "cat_sport" },
+    innoflex: { href: "catalog.html#/c?cat=flooring&purp=tiles",     labelKey: "p_tiles" },
+    corkeen:  { href: "catalog.html#/c?cat=flooring&purp=cork",      labelKey: "p_cork" },
+    epoxy:    { href: "catalog.html#/c?cat=flooring&purp=epoxy.pu",  labelKey: "p_epoxy" },
+  };
+  function renderBrands() {
+    const el = $("#brandsGrid");
+    if (!el) return;
+    if (document.documentElement.dataset.concept === "monograph") {
+      // Infraconcept as official distributor of its 10 brands/manufacturers.
+      // Each logo opens its own brand page (/brand/<slug>/).
+      const dist = IC_BRANDS.infra || {};
+      const makers = Object.entries(IC_BRANDS);
+      const isBg = IC.state.lang === "bg";
+      const distD = isBg
+        ? "Инфра Концепт е официален дистрибутор и партньор за България на 10 утвърдени производители на съоръжения за игра, спорт, градско обзавеждане и специализирани настилки."
+        : "Infraconcept is the official distributor and partner in Bulgaria for 10 established manufacturers of play, sport, urban furniture, and specialist surfacing.";
+      el.classList.add("brands-mono");
+      el.innerHTML = `<div class="brands-dist">
+          <img class="brands-dist-logo" src="img/logo-infraconcept.png" alt="${esc(dist.name || "Инфра Концепт")}">
+          <div class="brands-dist-copy">
+            <p class="pg-kicker">${isBg ? `Официален дистрибутор · от ${esc(String(dist.est || 2008))}` : `Official distributor · since ${esc(String(dist.est || 2008))}`}</p>
+            <b>${isBg ? `10 производители в едно портфолио` : `10 manufacturers in one portfolio`}</b>
+            <p>${esc(distD)}</p>
+          </div>
+          <a class="brands-dist-link" href="about.html">${isBg ? "За Инфра Концепт →" : "About Infraconcept →"}</a>
+        </div>
+        <div class="brands-wall">${makers.map(([slug, b]) => {
+          const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
+          return `<a class="brand-tile" href="/brand/${esc(slug)}/" aria-label="${esc(b.name)}">
+            <span class="bh-logo"><img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()"></span>
+            <span class="bname">${esc(b.name)}</span>
+            <span class="bmeta">${esc(b.country)} · ${esc(String(b.est))}${n ? ` · ${n} ${esc(ICT("results"))}` : ""}</span>
+          </a>`;
+        }).join("")}</div>`;
+      return;
+    }
+    el.classList.remove("brands-mono");
+    el.innerHTML = Object.entries(IC_BRANDS).map(([slug, b]) => {
+      const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
+      const desc = (b.d && (b.d[IC.state.lang] || b.d.en)) || "";
+      const fb = n === 0 ? BRAND_FALLBACK[slug] : null;
+      const countLbl = n > 0 ? `${n} ${ICT("results")}` : (fb ? ICT(fb.labelKey) : "");
+      return `<button type="button" class="brand-tile brand-hub-card" data-brand="${esc(slug)}">
+        <div class="bh-top">
+          <div class="bh-logo"><img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()"></div>
+          <span class="bmeta">${esc(b.country)} · ${esc(String(b.est))}</span>
+        </div>
+        <div class="bh-bd">
+          <span class="bname">${esc(b.name)}</span>
+          <p class="bdesc">${esc(desc)}</p>
+          <div class="bh-foot">
+            <span class="bcount">${esc(countLbl)}</span>
+            <span class="cta">${esc(ICT("brand_cta"))} →</span>
+          </div>
+        </div></button>`;
+    }).join("");
+    if (!el.__bound) {
+      el.__bound = true;
+      el.addEventListener("click", e => {
+        const t = e.target.closest("[data-brand]");
+        if (!t) return;
+        const slug = t.dataset.brand;
+        const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
+        const fb = n === 0 ? BRAND_FALLBACK[slug] : null;
+        location.assign(fb ? fb.href : "catalog.html#/c?brand=" + encodeURIComponent(slug));
+      });
+    }
+  }
+  function renderContacts() {
+    const T = ICT;
+    const dept = (lbl, person, tel, mail) => `<div class="c-dept"><div class="lbl">${esc(lbl)}</div>
+      ${person ? `<p class="c-name">${esc(person)}</p>` : ""}
+      <a href="tel:${tel.replace(/\s/g, "")}">${esc(tel)}</a>
+      <a class="c-mail" href="mailto:${mail}">${esc(mail)}</a></div>`;
+    $("#contactsGrid").innerHTML = `
+      <div class="contact-card c-office">
+        <h3>${esc(T("office_bg"))}</h3>
+        <p class="c-addr">${esc(T("office_bg_addr"))}</p>
+        ${dept(T("dept_admin"), "", "+359 894 445 492", "office@infraconcept.bg")}
+        ${dept(T("dept_marketing"), "", "+359 894 445 495", "marketing@infraconcept.bg")}
+        ${dept(T("office_bgsouth"), T("person_south"), "+359 894 445 490", "georgi.georgiev@infraconcept.bg")}
+      </div>
+      <div class="contact-card c-office">
+        <h3>${esc(T("office_vn"))}</h3>
+        <p class="c-addr">${esc(T("office_varna_addr"))}</p>
+        ${dept(T("office_varna"), T("person_north"), "+359 894 445 491", "georgi.petrov@infraconcept.bg")}
+      </div>
+      <div class="contact-card c-form">
+        <div class="lbl">${esc(T("form_title"))}</div>
+        <input id="cFormName" placeholder="${esc(T("fname"))}" autocomplete="name">
+        <input id="cFormEmail" placeholder="${esc(T("femail"))}" type="email" autocomplete="email">
+        <textarea id="cFormMsg" placeholder="${esc(T("fmsg"))}" rows="3"></textarea>
+        <button class="btn solid" id="cFormSend">${esc(T("send"))}</button>
+      </div>
+      <div class="contact-card c-soc">
+        <div class="lbl">${esc(T("follow_us"))}</div>
+        <a href="https://www.facebook.com/infraconcept.bg/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/infraconceptltd.3/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.linkedin.com/company/infraconcept-ltd/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.youtube.com/@infraconceptltd.5038" target="_blank" rel="noopener">YouTube</a>
+      </div>`;
+    $("#cFormSend").addEventListener("click", () => {
+      const name = $("#cFormName").value.trim(), mail = $("#cFormEmail").value.trim(), msg = $("#cFormMsg").value.trim();
+      const body = [msg, "", name, mail].join("\n");
+      location.href = `mailto:office@infraconcept.bg?subject=${encodeURIComponent("Запитване от сайта" + (name ? ` — ${name}` : ""))}&body=${encodeURIComponent(body)}`;
+    });
+  }
+
+  /* ---------- hero reel: photo fallback behind the hero video ---------- */
+  const REEL = [
+    "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp",
+    "img/fac/detska-ploshtadka-ot-proludic-france-v-burgas-zh-k-lazu_1.webp",
+    "img/fac/detska-ploshtadka-hotel-voya-biych-rizort_1.webp",
+    "img/fac/detska-ploshtadka-v-parka-na-burgaskiya-kvartal-slaveykov_1.webp",
+    "img/fac/3d-rubber-playground-figure-installation_1.webp",
+    "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp",
+  ];
+  function heroReel() {
+    const el = $("#heroReel"), hero = $("#hero");
+    if (!el || !hero) return;
+    el.innerHTML = REEL.map(src => `<div class="hero-reel-slide" style="background-image:url('${src}')"></div>`).join("");
+    const slides = [...el.querySelectorAll(".hero-reel-slide")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let i = 0;
+    slides[0].classList.add("on");
+    setInterval(() => {
+      if (document.hidden || hero.hidden || reduced.matches) return;
+      slides[i].classList.remove("on");
+      i = (i + 1) % slides.length;
+      slides[i].classList.add("on");
+    }, 6500);
+  }
+
+  /* ---------- hero canvas: drifting material granules ---------- */
+  function heroCanvas() {
+    const cv = $("#heroCanvas"), ctx = cv.getContext("2d");
+    const COLORS = ["#ff7a1a", "#e0563f", "#d9a05b", "#8d8a80", "#9aa4ae", "#5da267", "#ffb054"];
+    let W, H, parts = [], raf = 0;
+    const DPR = Math.min(devicePixelRatio || 1, 2);
+    function resize() {
+      W = cv.width = cv.offsetWidth * DPR; H = cv.height = cv.offsetHeight * DPR;
+      const n = Math.min(110, Math.max(34, Math.round(W * H / (26000 * DPR * DPR))));
+      parts = Array.from({ length: n }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: (1.1 + Math.random() * 2.6) * DPR,
+        vx: (Math.random() - .5) * .16 * DPR, vy: (.05 + Math.random() * .28) * DPR,
+        ph: Math.random() * 6.28, sw: .3 + Math.random() * .8,
+        c: COLORS[(Math.random() * COLORS.length) | 0], a: .12 + Math.random() * .3,
+      }));
+    }
+    let t = 0;
+    function frame() {
+      t += .016;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.x += p.vx + Math.sin(t * p.sw + p.ph) * .12 * DPR; p.y += p.vy;
+        if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+        if (p.x > W + 10) p.x = -10; if (p.x < -10) p.x = W + 10;
+        ctx.globalAlpha = p.a;
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.roundRect(p.x, p.y, p.r * 2.1, p.r * 1.5, p.r * .5); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+    resize(); addEventListener("resize", resize);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let hideCtl = (window.ICA && ICA.prefs) ? !ICA.prefs.particles : false;
+    function play() {
+      cancelAnimationFrame(raf);
+      const show = !reduced.matches && !document.hidden && !hideCtl;
+      cv.style.display = hideCtl ? "none" : "";
+      if (show) raf = requestAnimationFrame(frame);
+      else if (!hideCtl) { // reduced/hidden -> draw single static frame
+        ctx.clearRect(0, 0, W, H);
+        for (const p of parts) { ctx.globalAlpha = p.a; ctx.fillStyle = p.c; ctx.beginPath(); ctx.roundRect(p.x, p.y, p.r * 2.1, p.r * 1.5, p.r * .5); ctx.fill(); }
+      }
+    }
+    reduced.addEventListener("change", play);
+    document.addEventListener("visibilitychange", play);
+    play();
+    return { setParticles(on) { hideCtl = !on; play(); } };
+  }
+
+  /* ---------- language switcher ---------- */
+  function buildLang() {
+    const sw = $("#langSw");
+    sw.innerHTML = IC_I18N.langs.map(l => `<button data-lang="${l.id}" title="${esc(l.name)}">${esc(l.short)}</button>`).join("");
+    const narrow = () => matchMedia("(max-width:1100px)").matches;
+    sw.addEventListener("click", e => {
+      const b = e.target.closest("[data-lang]"); if (!b) return;
+      if (narrow() && !sw.classList.contains("more-menu")) { sw.classList.add("more-menu"); return; }
+      IC.setLang(b.dataset.lang);
+      sw.classList.remove("more-menu");
+    });
+    document.addEventListener("click", e => { if (!e.target.closest("#langSw")) sw.classList.remove("more-menu"); });
+  }
+
+  /* ---------- search ---------- */
+  function bindSearch() {
+    const inp = $("#searchInput"), x = $("#searchX"), hs = $("#hdrSearch");
+    if (!inp) { // catalog moved to catalog.html — header search routes there
+      if (hs) hs.addEventListener("click", () => location.assign("catalog.html"));
+      return;
+    }
+    let deb = 0;
+    inp.addEventListener("input", () => {
+      clearTimeout(deb);
+      deb = setTimeout(() => { IC.setQ(inp.value); x.hidden = !inp.value; }, 160);
+    });
+    if (x) x.addEventListener("click", () => { inp.value = ""; x.hidden = true; IC.setQ(""); inp.focus(); });
+    const searchTarget = () => // bare catalogue shows the Dubai hero — its input is the live search
+      (document.body.classList.contains("cat-bare") && $("#heroQ")) || inp;
+    if (hs) hs.addEventListener("click", () => {
+      const cat = $("#catalog"); if (cat) cat.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => searchTarget().focus(), 450);
+    });
+  }
+
+  function bindSort() {
+    const sel = $("#sortSel");
+    if (!sel) return;
+    sel.innerHTML = `<option value="rel"></option><option value="name"></option><option value="brand"></option>`;
+    sel.addEventListener("change", () => IC.setSort(sel.value));
+  }
+
+  /* Long-page nav: deterministic landing regardless of engine.
+     Native anchors can drift (lazy image reflow + smooth flight + 24k px), so we:
+     1) set the hash natively (history + accessibility preserved),
+     2) compute the target with the CURRENTLY-MEASURED sticky chrome (header + deck),
+     3) instant-land, then ONE poller re-aims after the browser settles (fonts/images). */
+  window.__navJumping = 0;
+  function stickyChromeH() {
+    const h = document.getElementById("hdr");
+    const d = document.getElementById("deckWrap");
+    return (h ? h.offsetHeight : 0) + (d ? d.offsetHeight : 0) + 14;
+  }
+  function aimAt(el) {
+    const y = el.getBoundingClientRect().top + window.scrollY - stickyChromeH();
+    window.scrollTo(0, Math.max(0, y));
+  }
+  function jumpTo(hash) {
+    const el = document.querySelector(hash);
+    if (!el) return;
+    window.__navJumping = Date.now() + 3600;
+    aimAt(el);
+    let lastY = -1, stable = 0, aims = 0;
+    const t0 = Date.now();
+    (function settle() {
+      const y = window.scrollY;
+      const targetTop = el.getBoundingClientRect().top - stickyChromeH();
+      if (Math.abs(targetTop) > 24 && aims < 4) { aimAt(el); aims++; }
+      if (Math.abs(y - lastY) < 2) stable++; else stable = 0;
+      lastY = y;
+      if (stable >= 3 || Date.now() - t0 > 5000) { aimAt(el); return; }
+      setTimeout(settle, 120);
+    })();
+  }
+  /* Home hubs (#aud = "За Кого", #brands = "Марки"):
+     - On default landing page (#top / ""), all landing sections are visible.
+     - When navigating to #aud or #brands, isolate ONLY that hub without the hero
+       video; the header logo/nav (#top) remains the way back to the landing. */
+  function syncHomeHub(hashOverride) {
+    const hero = $("#hero"), aud = $("#aud"), brands = $("#brands"), contacts = $("#contacts");
+    if (!hero || !aud || !brands) return false;
+    const raw = typeof hashOverride === "string" ? hashOverride : location.hash;
+    const mono = document.documentElement.dataset.concept === "monograph";
+    const hub = raw === "#aud" || raw.startsWith("#aud/") ? "aud" : (!mono && raw === "#brands") ? "brands" : "";
+    const vid = hero.querySelector(".hero-video");
+    const homeOnly = [$("#homeCats"), $("#homeSeries"), $("#homeProj"), $("#homeMap"), $("#homeAbout"), $("#homeProof"), $("#homeProcess"), $("#homeNews"), $("#homeDownloads"), contacts];
+    if (hub) {
+      if (hub === "aud") {
+        const m = raw.match(/^#aud\/([a-z0-9-]+)/);
+        if (!m || !renderAudView(m[1])) closeAudView();
+      }
+      document.body.dataset.homeHub = hub;
+      hero.hidden = true;
+      if (vid && !vid.paused) { try { vid.pause(); } catch (e) {} }
+      homeOnly.forEach(s => { if (s) s.hidden = true; });
+      aud.hidden = hub !== "aud";
+      brands.hidden = hub !== "brands";
+      document.querySelectorAll("#hdrNav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + hub));
+      window.scrollTo(0, 0);
+      return true;
+    }
+    delete document.body.dataset.homeHub;
+    hero.hidden = false;
+    if (vid && vid.paused) { try { vid.play().catch(() => {}); } catch (e) {} }
+    homeOnly.forEach(s => { if (s) s.hidden = false; });
+    aud.hidden = false;
+    brands.hidden = false;
+    closeAudView();
+    document.querySelectorAll("#hdrNav a").forEach(a => a.classList.toggle("on", raw === "#contacts" && a.getAttribute("href") === "#contacts"));
+    return false;
+  }
+
+  function bindNav() {
+    /* mobile: ≤1100px the inline nav is hidden; #burger drops it as a panel.
+       closes on nav pick, outside tap, Esc — same lifecycle as the chooser window. */
+    const burger = $("#burger");
+    if (burger) {
+      const navOpen = on => document.body.classList.toggle("nav-open", on);
+      burger.addEventListener("click", e => {
+        e.stopPropagation();
+        navOpen(!document.body.classList.contains("nav-open"));
+      });
+      document.addEventListener("click", e => {
+        if (document.body.classList.contains("nav-open") && !e.target.closest("#burger")) navOpen(false);
+      });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") navOpen(false); });
+    }
+    document.addEventListener("click", e => {
+      const a = e.target.closest("a[href*='#']");
+      if (!a) return;
+      const rawHref = a.getAttribute("href") || "";
+      const isHomeSelf = !!$("#hero") && /^(index\.html)?#(aud(\/[a-z0-9-]+)?|proj|brands|about|contacts|catalog|top)$/.test(rawHref);
+      const isHashOnly = /^#(aud(\/[a-z0-9-]+)?|proj|brands|about|contacts|catalog|top)$/.test(rawHref);
+      if (!isHomeSelf && !isHashOnly) return;
+      const h = "#" + rawHref.split("#")[1];
+      e.preventDefault();
+      try { history.pushState(null, "", h === "#top" ? location.pathname : h); } catch (e2) {}
+      if ($("#hero")) {
+        if (syncHomeHub(h)) return;
+        if (h === "#top") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      }
+      jumpTo(h);
+    });
+    window.addEventListener("hashchange", () => {
+      if ($("#hero")) {
+        if (!syncHomeHub() && location.hash === "#contacts") jumpTo("#contacts");
+      }
+    });
+    // на живо header button: mode + land on the board
+    const lb = $("#liveBtn");
+    if (lb) lb.addEventListener("click", () => jumpTo("#catalog"));
+  }
+  function bindKeys() {
+    document.addEventListener("keydown", e => {
+      if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        if ($("#searchInput")) {
+          jumpTo("#catalog");
+          setTimeout(() => ((document.body.classList.contains("cat-bare") && $("#heroQ")) || $("#searchInput")).focus(), 350);
+        }
+        else location.assign("catalog.html");
+      }
+    });
+    const tt = $("#toTop"); if (tt) tt.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    IC.loadHash();
+    // deep-link: restore persona recommendation from ?rec=slug (labels live here)
+    try {
+      const rm = location.hash.match(/[?&]rec=([a-z-]+)/);
+      if (rm && PERSONAS[rm[1]]) {
+        const pr = PERSONAS[rm[1]];
+        IC.state.rec = { slug: rm[1], labelKey: pr.labelKey || "", ages: pr.ages || [], purps: pr.purps || [] };
+      }
+    } catch (e) {}
+    buildLang();
+    if (CAT()) { if (window.ICF) ICF.bind(); if (window.ICG) ICG.bind(); if (window.ICH) ICH.bind(); }
+    ICO.bind();
+    if (window.ICL) ICL.bind();
+    if (window.ICA) ICA.bind();
+    if (window.ICD) ICD.bind();
+    if (window.ICC) ICC.bind();
+    bindSearch(); bindSort(); bindKeys(); bindNav();
+    const isMono = document.documentElement.dataset.concept === "monograph";
+    if ($("#heroReel") && !isMono) heroReel();
+    if ($("#heroCanvas") && !isMono) window.__heroCtl = heroCanvas();
+    applyI18n();
+    if (CAT()) {
+      // initial search box reflects hash
+      if (IC.state.q) { $("#searchInput").value = IC.state.q; $("#searchX").hidden = false; }
+      const ss = $("#sortSel"); if (ss) ss.value = IC.state.sort;
+    }
+
+    IC.on(what => {
+      if (what === "lang") { applyI18n(); if (window.ICA) ICA.apply(); }
+      if (CAT()) { if (window.ICF) ICF.render(); if (window.ICG) ICG.render(); }
+    });
+    if (CAT()) { ICF.render(); ICG.render(); }
+    // catalog state lives on catalog.html — foreign #/c|#/p hashes route there
+    if (!CAT() && /^#\//.test(location.hash)) location.replace("catalog.html" + location.hash);
+    // deep-link: /#/p/<id> → dedicated product page
+    const pm = location.hash.match(/^#\/p\/([^?#]+)/);
+    if (pm && CAT()) location.replace("product.html?p=" + encodeURIComponent(decodeURIComponent(pm[1])));
+    /* deep-link: #/c?… filtered landing — no auto-scroll: the deck is already
+       pinned at the top and jumping would bury #resHead under the sticky deck */
+    // track sticky deck height so scroll-margin keeps products visible below it
+    const deckWrap = $("#deckWrap");
+    if (!deckWrap) { window.appReady = true; clearTimeout(window.__bootWatch); const bn2 = document.getElementById("bootNote"); if (bn2) bn2.hidden = true; return; }
+    const setDeckH = () => {
+      const h = document.getElementById("hdr");
+      document.documentElement.style.setProperty("--deckH", deckWrap.offsetHeight + "px");
+      window.__stickyChromeH = () => (h ? h.offsetHeight : 0) + deckWrap.offsetHeight;
+    };
+    new ResizeObserver(setDeckH).observe(deckWrap);
+
+    setDeckH();
+    window.appReady = true;
+    clearTimeout(window.__bootWatch);
+    const bn = document.getElementById("bootNote"); if (bn) bn.hidden = true;
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

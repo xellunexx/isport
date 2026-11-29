@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инфра Концепт — Админ панел</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M9 23V9h4v14zm10 0V9h4v14z' fill='%23101214'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#101418;--panel:#171d24;--panel2:#1e2630;--line:#2a3441;--ink:#e8edf3;--dim:#8fa1b3;--acc:#ff7a1a;--ok:#5ad1a0;--err:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ap-top{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:.8rem;padding:.7rem 1.1rem;background:var(--panel);border-bottom:1px solid var(--line)}
+.ap-top b{font-size:1.05rem}.ap-top .sub{color:var(--dim);font-size:.8rem}
+.ap-wrap{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 52px)}
+.ap-nav{border-right:1px solid var(--line);padding:1rem .6rem;display:flex;flex-direction:column;gap:.25rem}
+.ap-nav button{background:none;border:0;color:var(--dim);text-align:left;padding:.5rem .7rem;border-radius:8px;font:inherit;cursor:pointer}
+.ap-nav button.on{background:var(--panel2);color:var(--ink)}
+.ap-nav button:hover{color:var(--ink)}
+.ap-main{padding:1.4rem 1.6rem;max-width:1100px}
+.ap-sec{display:none}.ap-sec.on{display:block}
+h2{font-size:1.25rem;margin:0 0 .3rem}.ap-lead{color:var(--dim);margin:0 0 1.2rem}
+.grp{border:1px solid var(--line);border-radius:12px;margin-bottom:.9rem;background:var(--panel);overflow:hidden}
+.grp>summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:"▾";color:var(--dim);transition:.15s}
+.grp[open]>summary::after{transform:rotate(180deg)}
+.grp .cnt{color:var(--dim);font-weight:400;font-size:.8rem}
+.krow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;padding:.55rem 1rem;border-top:1px solid var(--line);align-items:start}
+.krow .k{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;color:var(--dim);padding-top:.45rem;word-break:break-all}
+.krow input,.krow textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:.42rem .55rem;font:inherit;font-size:.86rem}
+.krow input:focus,.krow textarea:focus{outline:none;border-color:var(--acc)}
+.krow textarea{resize:vertical;min-height:2.4em}
+.krow .more{grid-column:1/-1;display:none;padding:0 0 .4rem}
+.krow.open .more{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+.tbl td{padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl input,.tbl textarea,.tbl select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:.38rem .5rem;font:inherit;font-size:.85rem}
+.tbl textarea{resize:vertical;min-height:2.2em}
+.tbl img{width:56px;height:42px;object-fit:cover;border-radius:6px;background:#fff}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:.45rem .9rem;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.solid{background:var(--acc);border-color:var(--acc);color:#14100a;font-weight:700}
+.btn.danger{color:var(--err)}
+.btn.sm{padding:.25rem .6rem;font-size:.8rem}
+.ap-bar{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.ap-note{color:var(--dim);font-size:.82rem}
+.ap-ok{color:var(--ok)}.ap-err{color:var(--err)}
+.upload{display:inline-flex;gap:.4rem;align-items:center}
+input[type=file]{color:var(--dim);font-size:.78rem}
+@media(max-width:860px){.ap-wrap{grid-template-columns:1fr}.ap-nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.krow{grid-template-columns:1fr}.krow .more{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="ap-top">
+  <b>Инфра Концепт · Админ</b>
+  <span class="sub" id="apState">…</span>
+  <span style="flex:1"></span>
+  <button class="btn sm" id="apExport">Експорт JSON</button>
+  <label class="btn sm">Импорт JSON<input type="file" id="apImport" accept=".json,application/json" hidden></label>
+  <button class="btn solid" id="apSave">Запази промените</button>
+</div>
+<div class="ap-wrap">
+  <nav class="ap-nav" id="apNav">
+    <button data-sec="strings" class="on">Текстове</button>
+    <button data-sec="news">Новини</button>
+    <button data-sec="posts">Блог</button>
+    <button data-sec="audience">Аудитории</button>
+    <button data-sec="images">Изображения</button>
+    <button data-sec="backup">Резервно копие</button>
+  </nav>
+  <main class="ap-main">
+
+    <section class="ap-sec on" id="sec-strings"><h2>Текстове на сайта</h2><p class="ap-lead">Всички надписи — навигация, бутони, заглавия, описания. Редактирате български и английски; другите езици са само за четене. Промените се виждат веднага след запис и запазване.</p><div id="strGroups"></div></section>
+
+    <section class="ap-sec" id="sec-news"><h2>Новини (InfraNews)</h2><p class="ap-lead">Ред на публикациите — най-новото отгоре. Връзките сочат към оригиналните статии в infraconcept.bg.</p><div class="ap-bar"><button class="btn sm" id="nwAdd">+ Новина</button><span class="ap-note" id="nwNote"></span></div><table class="tbl"><thead><tr><th style="width:110px">Дата</th><th>Заглавие</th><th style="width:130px">Категория</th><th style="width:280px">Връзка</th><th style="width:150px">Снимка</th><th style="width:60px"></th></tr></thead><tbody id="nwRows"></tbody></table></section>
+
+    <section class="ap-sec" id="sec-posts"><h2>Блог (статии)</h2><p class="ap-lead">Статии и материали, показани в блога и на началната страница.</p><div class="ap-bar"><button class="btn sm" id="blAdd">+ Статия</button><span class="ap-note" id="blNote"></span></div><table class="tbl"><thead><tr><th style="width:110px">Дата</th><th>Заглавие</th><th style="width:200px">Категории</th><th style="width:260px">Връзка</th><th style="width:140px">Снимка</th><th style="width:60px"></th></tr></thead><tbody id="blRows"></tbody></table></section>
+
+    <section class="ap-sec" id="sec-audience"><h2>Аудитории (За Кого)</h2><p class="ap-lead">Описателните параграфи, снимките и връзката за всяка от 6-те аудитории — показани в страницата #aud и в детайлния изглед.</p><div id="audRows"></div></section>
+
+    <section class="ap-sec" id="sec-images"><h2>Изображения</h2><p class="ap-lead">Качване на нови снимки в img/uploads/ и замяна на произволна снимка по съвпадение на пътя ѝ (напр. <code>img/news/apob.jpg</code> или <code>hero.mp4</code>). Съвпадението важи за всички страници.</p><div class="ap-bar"><label class="btn sm upload">Качи файл<input type="file" id="upFile" hidden></label><span class="ap-note" id="upNote"></span></div><table class="tbl"><thead><tr><th style="width:260px">Оригинал (път)</th><th style="width:300px">Замяна</th><th style="width:150px">Преглед</th><th style="width:60px"></th></tr></thead><tbody id="imgRows"></tbody></table><div class="ap-bar" style="margin-top:.8rem"><input id="imgMatch" placeholder="оригинален път, напр. img/news/apob.jpg" style="flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:.45rem .6rem"><button class="btn sm" id="imgAdd">+ Замяна</button></div></section>
+
+    <section class="ap-sec" id="sec-backup"><h2>Резервно копие</h2><p class="ap-lead">Цялото съдържание на сайта, което може да се редактира — в един JSON файл. Изтеглете го като архив и го качете обратно при нужда. Автоматичното качване на файла също записва всичко на сървъра.</p><div class="ap-bar"><button class="btn solid" id="bkExport">Изтегли резервно копие</button><label class="btn sm">Качи резервно копие<input type="file" id="bkImport" accept=".json,application/json" hidden></label><span class="ap-note" id="bkNote"></span></div></section>
+
+  </main>
+</div>
+<script src="data/i18n.js?v=20261103gb7"></script>
+<script src="data/news.js?v=20261103news1"></script>
+<script src="data/posts.js?v=20261029blog1"></script>
+<script src="data/catalog.js?v=202608311232"></script>
+<script src="data/content.js?v=20261103c1"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const BASE_LANGS=["bg","en","ro","el","sr","mk","sq"];
+const KEY = new URLSearchParams(location.search).get("key") || sessionStorage.getItem("icAdminKey") || "";
+if(KEY) sessionStorage.setItem("icAdminKey",KEY);
+const state={content:window.IC_CONTENT||{v:1,strings:{},news:null,posts:null,audience:{},images:{}},dirty:false};
+function baseI18n(){return (window.IC_I18N&&IC_I18N.t)||{}}
+function mark(){state.dirty=true;$("#apState").innerHTML='<span class="ap-err">Незапазени промени</span>';}
+function clean(){if(!state.dirty)return;state.dirty=false;$("#apState").innerHTML='<span class="ap-ok">Запазено</span>';setTimeout(()=>{$("#apState").textContent="Готово"},1600)}
+
+/* ---------- sections nav ---------- */
+$$("#apNav button").forEach(b=>b.onclick=()=>{$$("#apNav button").forEach(x=>x.classList.toggle("on",x===b));$$(".ap-sec").forEach(s=>s.classList.toggle("on",s.id==="sec-"+b.dataset.sec))});
+
+/* ---------- strings ---------- */
+const GROUPS={
+ "Общо и навигация":k=>/^(menu_|site|live_btn|foot_|tray_|send|copy|export|fname|femail|fmsg|quick|similar|add|to_product|results|more$|pop_searches|open_orig|no_results|back_catalog|datasheet|rel_products|drawing|admin_|asst_)/.test(k),
+ "Начална страница":k=>/^(hero|promise|home|sec_|audT|audD|brandsT|brandsD|brandsKicker|homeProj|homeNews|homeAbout|homeCats)/.test(k),
+ "Каталог":k=>/^(cat_|p_|facet|res_|browse_|search_|pop_|more_series|empty_|sugg|zone_|age_|mat_|brand_|series|purp|rec_|vol_|q_|sort)/.test(k),
+ "Аудитории":k=>/^(au_|see_more|aud_)/.test(k),
+ "Марки":k=>/^(pb|brand_|brands)/.test(k),
+ "Проекти":k=>/^(proj|pg_|city)/.test(k),
+ "Услуги":k=>/^(svc_|cert_|part_|s[0-9])/.test(k),
+ "Блог":k=>/^(bl|post_|blog)/.test(k),
+ "Новини":k=>/^(nw|news)/.test(k),
+ "За нас":k=>/^(ab|about|mission|vision|approach|material|sector)/.test(k),
+ "Продукт":k=>/^(pd_|spec|qty|inquire|similar_)/.test(k),
+ "Контакти":k=>/^(contact|addr|phone|mail|social)/.test(k),
+};
+const groups={};
+const BG=baseI18n().bg||{}, EN=baseI18n().en||{};
+Object.keys(BG).forEach(k=>{
+  const g=Object.keys(GROUPS).find(n=>GROUPS[n](k))||"Други";
+  (groups[g]=groups[g]||[]).push(k);
+});
+const strBox=$("#strGroups");
+for(const[g,keys]of Object.entries(groups)){
+  const det=document.createElement("details");det.className="grp";det.open=g==="Общо и навигация";
+  det.innerHTML=`<summary>${esc(g)} <span class="cnt">${keys.length}</span></summary>`+keys.map(k=>{
+    const ov=(state.content.strings||{})[k]||{};
+    const val=l=>(ov[l]!=null&&ov[l]!=="")?ov[l]:(BG[k]||"");
+    const others=BASE_LANGS.filter(l=>l!=="bg"&&l!=="en");
+    return `<div class="krow" data-k="${esc(k)}">
+      <div class="k">${esc(k)}</div>
+      <div><div class="ap-note" style="margin-bottom:.15rem">BG</div><input data-l="bg" value="${esc(val("bg"))}"></div>
+      <div><div class="ap-note" style="margin-bottom:.15rem">EN</div><input data-l="en" value="${esc(val("en"))}"></div>
+      <div class="more">${others.map(l=>`<div><div class="ap-note" style="margin-bottom:.15rem">${l.toUpperCase()}</div><input data-l="${l}" value="${esc(val(l))}" placeholder="${esc((baseI18n()[l]||{})[k]||"")}"></div>`).join("")}</div>
+      <button class="btn sm" style="grid-column:1/-1;justify-self:start" data-more>Още езици ▸</button>
+    </div>`}).join("");
+  strBox.appendChild(det);
+}
+strBox.addEventListener("input",e=>{
+  const row=e.target.closest(".krow");if(!row)return;const k=row.dataset.k,l=e.target.dataset.l;if(!l)return;
+  const ov=state.content.strings[k]=state.content.strings[k]||{};
+  ov[l]=e.target.value;mark();
+});
+strBox.addEventListener("click",e=>{
+  const b=e.target.closest("[data-more]");if(!b)return;
+  const row=b.closest(".krow");row.classList.toggle("open");b.textContent=row.classList.contains("open")?"По-малко ◂":"Още езици ▸";
+});
+// strip empty overrides on save
+function pruneStrings(){
+  const S=state.content.strings||{};
+  for(const k of Object.keys(S)){
+    for(const l of Object.keys(S[k])) if(S[k][l]===""||S[k][l]==null) delete S[k][l];
+    if(!Object.keys(S[k]).length) delete S[k];
+  }
+}
+
+/* ---------- news ---------- */
+const NW_CATS=["other","objects","products","partners","events"];
+const NW_CAT_BG={other:"Други",objects:"Нови обекти",products:"Нови продукти",partners:"Партньорства",events:"Събития"};
+let newsRows=(state.content.news&&state.content.news.length?state.content.news:(window.IC_NEWS||[])).slice();
+function nid(p){return (p.link||"").split("/").filter(Boolean).pop()||p.t}
+function renderNews(){
+  $("#nwRows").innerHTML=newsRows.map((p,i)=>`<tr data-i="${i}">
+    <td><input data-f="d" value="${esc(p.d||"")}" placeholder="YYYY-MM-DD"></td>
+    <td><input data-f="t" value="${esc(p.t||"")}"></td>
+    <td><select data-f="cat">${NW_CATS.map(c=>`<option value="${c}" ${p.cat===c?"selected":""}>${NW_CAT_BG[c]}</option>`).join("")}</select></td>
+    <td><input data-f="link" value="${esc(p.link||"")}"></td>
+    <td><div class="upload"><img src="${esc(p.img||"")}" onerror="this.style.visibility='hidden'"><input type="file" data-up accept="image/*" hidden><button class="btn sm" data-pick>Качи</button><input data-f="img" value="${esc(p.img||"")}" placeholder="път" style="margin-top:.3rem"></div></td>
+    <td><button class="btn sm danger" data-del>×</button></td></tr>`).join("");
+}
+$("#nwRows").addEventListener("input",e=>{const tr=e.target.closest("tr");if(!tr)return;newsRows[+tr.dataset.i][e.target.dataset.f]=e.target.value;collectNews();mark()});
+$("#nwRows").addEventListener("click",async e=>{
+  const tr=e.target.closest("tr");if(!tr)return;const i=+tr.dataset.i;
+  if(e.target.closest("[data-del]")){newsRows.splice(i,1);renderNews();collectNews();mark();return}
+  const pk=e.target.closest("[data-pick]");if(pk){tr.querySelector("[data-up]").click();return}
+});
+$("#nwRows").addEventListener("change",async e=>{
+  const inp=e.target.closest("[data-up]");if(!inp||!inp.files[0])return;
+  const tr=inp.closest("tr"),i=+tr.dataset.i,path=await uploadFile(inp.files[0]);
+  if(path){newsRows[i].img=path;tr.querySelector("img").src=path;tr.querySelector("[data-f=img]").value=path;collectNews();mark();$("#nwNote").innerHTML='<span class="ap-ok">Качено</span>'}
+});
+$("#nwAdd").onclick=()=>{newsRows.unshift({t:"",link:"",d:new Date().toISOString().slice(0,10),cat:"other",img:""});renderNews();mark()};
+function collectNews(){newsRows.forEach(p=>{p.id=nid(p)});state.content.news=newsRows.slice();}
+renderNews();
+
+/* ---------- posts ---------- */
+const BL_CATS=["igra","nastilki","park","polezno","produkti","proizvoditeli","sport"];
+let postRows=(state.content.posts&&state.content.posts.length?state.content.posts:(window.IC_POSTS||[])).slice();
+function renderPosts(){
+  $("#blRows").innerHTML=postRows.map((p,i)=>`<tr data-i="${i}">
+    <td><input data-f="date" value="${esc(p.date||"")}" placeholder="YYYY-MM-DD"></td>
+    <td><input data-f="title" value="${esc(p.title||"")}"></td>
+    <td><input data-f="cats" value="${esc((p.cats||[]).join(","))}" placeholder="${BL_CATS.join(",")}"></td>
+    <td><input data-f="link" value="${esc(p.link||"")}"></td>
+    <td><div class="upload"><img src="${esc(p.img||"")}" onerror="this.style.visibility='hidden'"><input type="file" data-up accept="image/*" hidden><button class="btn sm" data-pick>Качи</button><input data-f="img" value="${esc(p.img||"")}" placeholder="път" style="margin-top:.3rem"></div></td>
+    <td><button class="btn sm danger" data-del>×</button></td></tr>`).join("");
+}
+$("#blRows").addEventListener("input",e=>{const tr=e.target.closest("tr");if(!tr)return;const f=e.target.dataset.f,v=e.target.value;postRows[+tr.dataset.i][f]=f==="cats"?v.split(",").map(s=>s.trim()).filter(Boolean):v;collectPosts();mark()});
+$("#blRows").addEventListener("click",async e=>{
+  const tr=e.target.closest("tr");if(!tr)return;const i=+tr.dataset.i;
+  if(e.target.closest("[data-del]")){postRows.splice(i,1);renderPosts();collectPosts();mark();return}
+  const pk=e.target.closest("[data-pick]");if(pk){tr.querySelector("[data-up]").click();return}
+});
+$("#blRows").addEventListener("change",async e=>{
+  const inp=e.target.closest("[data-up]");if(!inp||!inp.files[0])return;
+  const tr=inp.closest("tr"),i=+tr.dataset.i,path=await uploadFile(inp.files[0]);
+  if(path){postRows[i].img=path;tr.querySelector("img").src=path;tr.querySelector("[data-f=img]").value=path;collectPosts();mark();$("#blNote").innerHTML='<span class="ap-ok">Качено</span>'}
+});
+$("#blAdd").onclick=()=>{postRows.unshift({title:"",link:"",date:new Date().toISOString().slice(0,10),img:"",excerpt:"",cats:[]});renderPosts();mark()};
+function collectPosts(){state.content.posts=postRows.map(p=>({...p,cats:(p.cats||[]).filter(Boolean)}));}
+renderPosts();
+
+/* ---------- audiences ---------- */
+const A_SLUGS=["uchilishta","detski-gradini","hoteli","obshtini","stroiteli","arhitekti"];
+const A_NAME=k=>({uchilishta:"Училища",'detski-gradini':"Детски градини",hoteli:"Хотели",obshtini:"Общини",stroiteli:"Строители",arhitekti:"Архитекти"})[k]||k;
+const tgts=(window.IC_DATA&&IC_DATA.targets)||[];
+$("#audRows").innerHTML=A_SLUGS.map(slug=>{
+  const t=tgts.find(x=>x.slug===slug)||{};
+  const ov=(state.content.audience||{})[slug]||{};
+  const paras=ov.paras||t.paras||[],imgs=ov.imgs||t.imgs||[];
+  return `<div class="grp" data-slug="${slug}"><summary>${esc(A_NAME(slug))} <span class="cnt">${esc(t.title||"")}</span></summary>
+    <div style="padding:.8rem 1rem;display:grid;gap:.6rem">
+      <div><div class="ap-note">Описание (по един параграф на ред)</div><textarea data-f="paras" rows="4">${esc(paras.join("\n\n"))}</textarea></div>
+      <div><div class="ap-note">Снимки (по един път на ред, до 4)</div><textarea data-f="imgs" rows="4">${esc(imgs.join("\n"))}</textarea></div>
+      <div><div class="ap-note">Външна връзка</div><input data-f="url" value="${esc(ov.url||t.url||"")}"></div>
+    </div></div>`}).join("");
+$("#audRows").addEventListener("input",e=>{
+  const g=e.target.closest(".grp");if(!g)return;const f=e.target.dataset.f,v=e.target.value;
+  const ov=state.content.audience[g.dataset.slug]=state.content.audience[g.dataset.slug]||{};
+  if(f==="paras")ov.paras=v.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  else if(f==="imgs")ov.imgs=v.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,4);
+  else ov[f]=v;mark();
+});
+
+/* ---------- images ---------- */
+const IM=state.content.images=state.content.images||{};
+function renderImgs(){
+  $("#imgRows").innerHTML=Object.entries(IM).map(([k,v],i)=>`<tr><td><code>${esc(k)}</code></td><td><input data-f="v" value="${esc(v)}"></td><td><img src="${esc(v)}" onerror="this.style.visibility='hidden'"></td><td><button class="btn sm danger" data-del>×</button></td></tr>`).join("");
+}
+$("#imgRows").addEventListener("input",e=>{const tr=e.target.closest("tr");if(!tr)return;const k=tr.querySelector("code").textContent;IM[k]=e.target.value;mark()});
+$("#imgRows").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr||!e.target.closest("[data-del]"))return;delete IM[tr.querySelector("code").textContent];tr.remove();mark()});
+$("#imgAdd").onclick=()=>{const k=$("#imgMatch").value.trim();if(!k)return;IM[k]=$("#imgMatch").value.trim()?IM[k]||"":"";$("#imgMatch").value="";renderImgs();mark()};
+$("#upFile").addEventListener("change",async e=>{
+  if(!e.target.files[0])return;const p=await uploadFile(e.target.files[0]);
+  if(p){$("#imgMatch").value=p;$("#upNote").innerHTML=`<span class="ap-ok">Качено: ${esc(p)}</span>`;e.target.value=""}
+});
+renderImgs();
+
+/* ---------- export / import / save ---------- */
+function contentJSON(){pruneStrings();return state.content}
+$("#apExport").onclick=()=>{const b=new Blob([JSON.stringify(contentJSON(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ic-content-backup-"+new Date().toISOString().slice(0,10)+".json";a.click()};
+$("#apImport").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&typeof d==="object"){state.content={v:1,strings:d.strings||{},news:d.news||null,posts:d.posts||null,audience:d.audience||{},images:d.images||{}};location.reload()}else alert("Невалиден файл")}catch(err){alert("Грешка: "+err.message)}};r.readAsText(f);e.target.value=""});
+async function api(path,body){
+  const r=await fetch(path+(path.includes("?")?"&":"?")+"key="+encodeURIComponent(KEY),{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d;
+}
+async function uploadFile(file){
+  try{
+    const r=await fetch("/api/admin/upload?key="+encodeURIComponent(KEY)+"&name="+encodeURIComponent(file.name),{method:"POST",headers:{"content-type":"application/octet-stream"},body:file});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d.path;
+  }catch(e){alert("Качването е невъзможно на този сървър ("+e.message+") — използвайте поле „път“ с URL.");return null}
+}
+$("#apSave").onclick=async()=>{
+  const btn=$("#apSave");btn.disabled=true;btn.textContent="Запазвам…";
+  try{
+    const d=await api("/api/admin/save",{content:contentJSON()});
+    clean();$("#apState").innerHTML='<span class="ap-ok">'+esc(d.msg||"Запазено на сървъра")+'</span>';
+  }catch(e){$("#apState").innerHTML='<span class="ap-err">'+esc(e.message)+" — ще работи след пускане на сървъра с /api/admin</span>"}
+  btn.disabled=false;btn.textContent="Запази промените";
+};
+/* boot: probe API once */
+api("/api/admin/ping").then(d=>{$("#apState").innerHTML='<span class="ap-ok">Сървър: '+esc(d.ok?"online":"offline")+'</span>'}).catch(()=>{$("#apState").textContent="Локален режим (няма /api/admin — записът няма да се запази)"});
+})();
+</script>
+</body>
+</html>
