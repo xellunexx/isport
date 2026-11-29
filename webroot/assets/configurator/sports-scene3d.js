@@ -2036,7 +2036,7 @@ function mount(el, config, opts) {
 
   renderer.shadowMap.enabled = !window.__sp3dSoftwareRenderer;
   if (window.__sp3dSoftwareRenderer) renderer.setPixelRatio(1);
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
