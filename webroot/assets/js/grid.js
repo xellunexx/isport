@@ -115,9 +115,9 @@ window.ICG = (function () {
        cat only  → series cards (name + count + honest desc line)
      Any committed facet (series/purp/age/zone/mat/brand/q/rec) → product grid. */
   const DIVS = [ /* same curated division photography as the fullscreen chooser */
-    { id: "play",     img: "img/fac/hotel-voya-beach_1.webp" },
-    { id: "sport",    img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
-    { id: "park",     img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
+    { id: "play", img: "img/fac/hotel-voya-beach_1.webp" },
+    { id: "sport", img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
+    { id: "park", img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
     { id: "flooring", img: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp" },
   ];
   const SERIES_CAP = 18;
@@ -125,7 +125,7 @@ window.ICG = (function () {
   function browseMode() {
     const s = IC.state;
     if (s.rec || s.series.size || s.purp.size || s.mats.size || s.brands.size ||
-        s.ages.size || s.zones.size || s.q) return null;
+      s.ages.size || s.zones.size || s.q) return null;
     return s.cat ? "series" : "divisions";
   }
 
@@ -189,12 +189,16 @@ window.ICG = (function () {
       const second = [...g.purps.entries()].sort((a, b) => b[1] - a[1])[1];
       const desc = (domB ? (IC_BRANDS[domB[0]] || {}).name || domB[0] : "") +
         (second && second[1] / g.n >= 0.25 ? " · " + T("p_" + second[0]) : "");
-      return { slug, n: g.n, img: g.img, title: slug === "__none" ? T("series_none") : (g.sname || slug),
-               kicker: domP ? T("p_" + domP[0]) : "", desc };
+      return {
+        slug, n: g.n, img: g.img, title: slug === "__none" ? T("series_none") : (g.sname || slug),
+        kicker: domP ? T("p_" + domP[0]) : "", desc
+      };
     }).sort((a, b) => (a.slug === "__none" ? 1 : b.slug === "__none" ? -1 : b.n - a.n));
     const head = rows.slice(0, SERIES_CAP), rest = rows.slice(SERIES_CAP);
-    const cardOf = r => tcard({ img: r.img || DIVS.find(d => d.id === cat).img, kicker: r.kicker,
-      title: r.title, desc: r.desc, count: r.n, attrs: `data-tser="${esc(r.slug)}"` });
+    const cardOf = r => tcard({
+      img: r.img || DIVS.find(d => d.id === cat).img, kicker: r.kicker,
+      title: r.title, desc: r.desc, count: r.n, attrs: `data-tser="${esc(r.slug)}"`
+    });
     grid.innerHTML = `<div class="tcards tcards-ser">` +
       head.map(cardOf).join("") +
       (rest.length ? `<button type="button" class="tcard tcard-more" data-tmore>
@@ -253,14 +257,14 @@ window.ICG = (function () {
       sugg.map(p => cardHTML(p)).join("") : "";
     const selHtml = tray.size
       ? [...tray.entries()].map(([id, qty]) => {
-          const p = IC.byId.get(id); if (!p) return "";
-          return `<div class="tray-item big">
+        const p = IC.byId.get(id); if (!p) return "";
+        return `<div class="tray-item big">
             <img src="${esc(p.img[0] || "")}" alt="${esc(p.n)}" loading="lazy">
             <span class="ti-mid"><span class="ti-n">${esc(displayName(p))}</span><br>
             <span class="ti-c">${esc((IC_BRANDS[p.brand] || {}).name || p.brand)}${p.code ? " · " + esc(p.code) : ""}</span>
             <span class="ti-qty"><button data-qty="-1" data-qid="${esc(id)}">−</button><b>${qty}</b><button data-qty="1" data-qid="${esc(id)}">+</button></span></span>
             <button class="ti-x" data-rm="${esc(id)}" aria-label="×">×</button></div>`;
-        }).join("")
+      }).join("")
       : `<div class="proj-empty">${esc(T("tray_empty"))}</div>`;
     grid.innerHTML = `<div class="proj-board">${head}${selHtml}</div>` +
       (sugg.length ? `<div class="grid board-sugg" style="margin-top:1.2rem">${suggHtml}</div>` : "");
@@ -301,7 +305,7 @@ window.ICG = (function () {
     }
     $("#emptySugg").innerHTML = sugg.length
       ? `<span class="facet-lbl">${esc(T("empty_suggest"))}:</span>` + sugg.map(v =>
-          `<button class="chip" data-sugg="${esc(v)}">${esc(T("p_" + v))}</button>`).join("")
+        `<button class="chip" data-sugg="${esc(v)}">${esc(T("p_" + v))}</button>`).join("")
       : "";
   }
 

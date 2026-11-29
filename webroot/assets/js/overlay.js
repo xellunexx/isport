@@ -135,16 +135,16 @@ window.ICO = (function () {
       if (ctx.length) {
         irl = `<p class="qv-irl-t">${esc(T("live_btn"))} · ${esc(T("live_note"))}</p>
           <div class="qv-irl-row">` + ctx.map(f => {
-            const idx = IC_DATA.facilities.indexOf(f);
-            return `<button class="qv-irl-i" data-proj="${idx}"><img src="${esc(f.img)}" alt="${esc(f.t)}" loading="lazy"></button>`;
-          }).join("") + `</div>`;
+          const idx = IC_DATA.facilities.indexOf(f);
+          return `<button class="qv-irl-i" data-proj="${idx}"><img src="${esc(f.img)}" alt="${esc(f.t)}" loading="lazy"></button>`;
+        }).join("") + `</div>`;
       }
     }
     $("#qvIrl").innerHTML = irl;
     const rel = (IC.products || []).filter(x => x.id !== id && x.purp === p.purp && x.img && x.img.length).slice(0, 8);
     $("#qvRel").innerHTML = rel.length
       ? `<div class="qv-sec-t">${esc(T("rel_products"))}</div><div class="qv-rel-row">` + rel.map(r =>
-          `<button data-rel="${esc(r.id)}" aria-label="${esc(dispName(r))}"><img src="${esc(r.img[0])}" alt="" loading="lazy"><span>${esc(dispName(r))}</span></button>`).join("") + `</div>`
+        `<button data-rel="${esc(r.id)}" aria-label="${esc(dispName(r))}"><img src="${esc(r.img[0])}" alt="" loading="lazy"><span>${esc(dispName(r))}</span></button>`).join("") + `</div>`
       : "";
     const addBtn = $("#qvAdd");
     addBtn.textContent = tray.has(id) ? "✓ " + T("added") : "+ " + T("add");
@@ -312,7 +312,7 @@ window.ICO = (function () {
         <button class="ti-x" data-rm="${esc(id)}" aria-label="${esc(T("remove_one"))}">×</button></div>`;
     }).join("");
     const clrCfg = $("#trayClearCfg");
-    if (clrCfg) clrCfg.addEventListener("click", () => { try { sessionStorage.removeItem("ic-cfg-brief"); } catch (_) {} renderTray(); });
+    if (clrCfg) clrCfg.addEventListener("click", () => { try { sessionStorage.removeItem("ic-cfg-brief"); } catch (_) { } renderTray(); });
   }
   const trayLines = withQty => [...tray.entries()].map(([id, qty]) => {
     const p = IC.byId.get(id);

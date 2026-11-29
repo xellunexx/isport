@@ -7,6 +7,8 @@ function put(lang,view){
 }
 put('en',{
   perspective:'Perspective', top:'Top / Plan', fit:'Fit', dims:'Dims', night:'Night',
+  safetyZones:'EN 1176', kids:'Kids',
+  enOk:'EN 1176 · Safety zones: OK', enOverlap:'EN 1176 · Zone overlap ({n})', enOut:'EN 1176 · Outside boundary ({n})',
   surround:'Surroundings', surroundField:'Open field', surroundVillage:'Village', surroundSuburb:'Suburb', surroundCity:'City',
   fullscreen:'Fullscreen', exitFullscreen:'Exit fullscreen', rotate:'Rotate',
   tilt:'Tilt', raise:'Raise', lower:'Lower', reset:'Reset', grid:'Grid',
@@ -17,6 +19,8 @@ put('en',{
 });
 put('bg',{
   perspective:'Перспектива', top:'Отгоре / План', fit:'Центрирай', dims:'Размери', night:'Нощ',
+  safetyZones:'EN 1176', kids:'Деца',
+  enOk:'EN 1176 · Безопасни зони: OK', enOverlap:'EN 1176 · Пресичане на зони ({n})', enOut:'EN 1176 · Извън терена ({n})',
   surround:'Околност', surroundField:'Поле', surroundVillage:'Село', surroundSuburb:'Квартал', surroundCity:'Град',
   fullscreen:'Цял екран', exitFullscreen:'Изход от цял екран', rotate:'Завърти',
   tilt:'Наклон', raise:'Повдигни', lower:'Свали', reset:'Нулирай', grid:'Мрежа',

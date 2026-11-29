@@ -123,7 +123,10 @@
       window.__icFeatured = window.__icFeatured || fetch("img/mdl/featured.json").then(r => r.ok ? r.json() : null).catch(() => null);
       window.__icFeatured.then(data => {
         const ids = data && Array.isArray(data.ids) ? data.ids : [];
-        if (ids.includes(p.id)) go3d.hidden = false;
+        if (ids.includes(p.id)) {
+          go3d.href = "index.html#cfg=open_park&add=" + encodeURIComponent(p.id);
+          go3d.hidden = false;
+        }
       });
     }
 

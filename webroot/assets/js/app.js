@@ -102,19 +102,19 @@
     const toHome = h => isHome ? h : "index.html" + h;
     const links = mono
       ? [
-          ["catalog.html#/c?cat=play", ICT("cat_play")],
-          ["catalog.html#/c?cat=sport", ICT("cat_sport")],
-          ["catalog.html#/c?cat=park", ICT("cat_park")],
-          ["catalog.html#/c?cat=flooring", ICT("cat_flooring")],
-          [toHome("#brands"), IC.state.lang === "bg" ? "Производители" : ICT("menu_brands")],
-          [toHome("#aud"), ICT("menu_aud")],
-          ["projects.html", ICT("menu_projects")],
-          ["uslugi.html", ICT("menu_services")],
-          ["news.html", ICT("menu_news")],
-          ["blog.html", ICT("menu_blog")],
-          ["about.html", ICT("menu_about")],
-          [toHome("#contacts"), ICT("menu_contacts")],
-        ]
+        ["catalog.html#/c?cat=play", ICT("cat_play")],
+        ["catalog.html#/c?cat=sport", ICT("cat_sport")],
+        ["catalog.html#/c?cat=park", ICT("cat_park")],
+        ["catalog.html#/c?cat=flooring", ICT("cat_flooring")],
+        [toHome("#brands"), IC.state.lang === "bg" ? "Производители" : ICT("menu_brands")],
+        [toHome("#aud"), ICT("menu_aud")],
+        ["projects.html", ICT("menu_projects")],
+        ["uslugi.html", ICT("menu_services")],
+        ["news.html", ICT("menu_news")],
+        ["blog.html", ICT("menu_blog")],
+        ["about.html", ICT("menu_about")],
+        [toHome("#contacts"), ICT("menu_contacts")],
+      ]
       : [["catalog.html", ICT("menu_catalog")], [toHome("#aud"), ICT("menu_aud")], ["projects.html", ICT("menu_projects")], ["uslugi.html", ICT("menu_services")], [toHome("#brands"), ICT("menu_brands")], ["about.html", ICT("menu_about")], ["blog.html", ICT("menu_blog")], ["news.html", ICT("menu_news")], [toHome("#contacts"), ICT("menu_contacts")]];
     nav.innerHTML = links.map(([h, label]) => `<a href="${h}"${h[0] === "#" ? ` data-nav="${h.slice(1)}"` : ""}>${esc(label)}</a>`).join("");
   }
@@ -131,9 +131,9 @@
 
   /* ---------- infraconcept.bg landing sections in the new design system ---------- */
   const HOME_CATS = [
-    { id: "play",     img: "img/fac/hotel-voya-beach_1.webp" },
-    { id: "sport",    img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
-    { id: "park",     img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
+    { id: "play", img: "img/fac/hotel-voya-beach_1.webp" },
+    { id: "sport", img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
+    { id: "park", img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
     { id: "flooring", img: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp" },
   ];
   function renderHomeCats() {
@@ -393,30 +393,30 @@
 
   /* audiences (target-grupi) — personas = visible SYSTEM recommendations, not silent user filters */
   const PERSONAS = {
-    "uchilishta":     { cat: "play",     ages: ["a7", "a12"], labelKey: "au_uchilishta" },
-    "detski-gradini": { cat: "play",     ages: ["a0", "a3"], labelKey: "au_detski" },
-    "hoteli":         { cat: "park",     purps: ["benches", "tables_p", "picnic", "planters"], labelKey: "au_hoteli" },
-    "obshtini":       { cat: null,       labelKey: "au_obshtini" },
-    "stroiteli":      { cat: "flooring", labelKey: "au_stroiteli" },
-    "arhitekti":      { cat: "park",     purps: ["benches", "planters", "smart", "bike"], labelKey: "au_arhitekti" },
+    "uchilishta": { cat: "play", ages: ["a7", "a12"], labelKey: "au_uchilishta" },
+    "detski-gradini": { cat: "play", ages: ["a0", "a3"], labelKey: "au_detski" },
+    "hoteli": { cat: "park", purps: ["benches", "tables_p", "picnic", "planters"], labelKey: "au_hoteli" },
+    "obshtini": { cat: null, labelKey: "au_obshtini" },
+    "stroiteli": { cat: "flooring", labelKey: "au_stroiteli" },
+    "arhitekti": { cat: "park", purps: ["benches", "planters", "smart", "bike"], labelKey: "au_arhitekti" },
   };
   /* sector subdivisions — each chip narrows the same sector preset to one division */
   const SUBS = {
-    "uchilishta":     ["play", "sport", "flooring"],
+    "uchilishta": ["play", "sport", "flooring"],
     "detski-gradini": ["play", "flooring"],
-    "hoteli":         ["park", "play", "sport"],
-    "obshtini":       ["play", "sport", "park", "flooring"],
-    "stroiteli":      ["flooring", "park", "play"],
-    "arhitekti":      ["park", "play", "sport", "flooring"],
+    "hoteli": ["park", "play", "sport"],
+    "obshtini": ["play", "sport", "park", "flooring"],
+    "stroiteli": ["flooring", "park", "play"],
+    "arhitekti": ["park", "play", "sport", "flooring"],
   };
   function audUrl(slug, cat) {
     return "catalog.html#/c?rec=" + encodeURIComponent(slug) + (cat ? "&cat=" + cat : "");
   }
   /* division photography shared with the catalogue hero cards */
   const AUD_DIV_IMG = {
-    play:     "img/fac/hotel-voya-beach_1.webp",
-    sport:    "img/fac/sportno-igrishte-ou-hristo-botev_1.webp",
-    park:     "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp",
+    play: "img/fac/hotel-voya-beach_1.webp",
+    sport: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp",
+    park: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp",
     flooring: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp",
   };
   const audName = slug => ICT("au_" + slug.replace("detski-gradini", "detski"));
@@ -551,10 +551,10 @@
   }
   /* Fallback category/purpose deep-links for specialist surfacing/fitness brands whose SKUs live under division facets */
   const BRAND_FALLBACK = {
-    hbh:      { href: "catalog.html#/c?cat=sport&purp=street.walls", labelKey: "cat_sport" },
-    innoflex: { href: "catalog.html#/c?cat=flooring&purp=tiles",     labelKey: "p_tiles" },
-    corkeen:  { href: "catalog.html#/c?cat=flooring&purp=cork",      labelKey: "p_cork" },
-    epoxy:    { href: "catalog.html#/c?cat=flooring&purp=epoxy.pu",  labelKey: "p_epoxy" },
+    hbh: { href: "catalog.html#/c?cat=sport&purp=street.walls", labelKey: "cat_sport" },
+    innoflex: { href: "catalog.html#/c?cat=flooring&purp=tiles", labelKey: "p_tiles" },
+    corkeen: { href: "catalog.html#/c?cat=flooring&purp=cork", labelKey: "p_cork" },
+    epoxy: { href: "catalog.html#/c?cat=flooring&purp=epoxy.pu", labelKey: "p_epoxy" },
   };
   function renderBrands() {
     const el = $("#brandsGrid");
@@ -579,13 +579,13 @@
           <a class="brands-dist-link" href="about.html">${isBg ? "За Инфра Концепт →" : "About Infraconcept →"}</a>
         </div>
         <div class="brands-wall">${makers.map(([slug, b]) => {
-          const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
-          return `<a class="brand-tile" href="/brand/${esc(slug)}/" aria-label="${esc(b.name)}">
+        const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
+        return `<a class="brand-tile" href="/brand/${esc(slug)}/" aria-label="${esc(b.name)}">
             <span class="bh-logo"><img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()"></span>
             <span class="bname">${esc(b.name)}</span>
             <span class="bmeta">${esc(b.country)} · ${esc(String(b.est))}${n ? ` · ${n} ${esc(ICT("results"))}` : ""}</span>
           </a>`;
-        }).join("")}</div>`;
+      }).join("")}</div>`;
       return;
     }
     el.classList.remove("brands-mono");
@@ -829,7 +829,7 @@
       }
       document.body.dataset.homeHub = hub;
       hero.hidden = true;
-      if (vid && !vid.paused) { try { vid.pause(); } catch (e) {} }
+      if (vid && !vid.paused) { try { vid.pause(); } catch (e) { } }
       homeOnly.forEach(s => { if (s) s.hidden = true; });
       aud.hidden = hub !== "aud";
       brands.hidden = hub !== "brands";
@@ -839,7 +839,7 @@
     }
     delete document.body.dataset.homeHub;
     hero.hidden = false;
-    if (vid && vid.paused) { try { vid.play().catch(() => {}); } catch (e) {} }
+    if (vid && vid.paused) { try { vid.play().catch(() => { }); } catch (e) { } }
     homeOnly.forEach(s => { if (s) s.hidden = false; });
     aud.hidden = false;
     brands.hidden = false;
@@ -872,7 +872,7 @@
       if (!isHomeSelf && !isHashOnly) return;
       const h = "#" + rawHref.split("#")[1];
       e.preventDefault();
-      try { history.pushState(null, "", h === "#top" ? location.pathname : h); } catch (e2) {}
+      try { history.pushState(null, "", h === "#top" ? location.pathname : h); } catch (e2) { }
       if ($("#hero")) {
         if (syncHomeHub(h)) return;
         if (h === "#top") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -912,7 +912,7 @@
         const pr = PERSONAS[rm[1]];
         IC.state.rec = { slug: rm[1], labelKey: pr.labelKey || "", ages: pr.ages || [], purps: pr.purps || [] };
       }
-    } catch (e) {}
+    } catch (e) { }
     buildLang();
     if (CAT()) { if (window.ICF) ICF.bind(); if (window.ICG) ICG.bind(); if (window.ICH) ICH.bind(); }
     ICO.bind();

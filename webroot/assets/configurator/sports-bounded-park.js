@@ -21,20 +21,20 @@ export function buildBoundedPark(kind, L, W, nightMaterials = []) {
   const random = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
   const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .86, ...extra });
   const M = {
-    slab: material('#ded3b6'), apron: material('#eae2cb'), path: material('#f0e8d3'),
-    lawn: material(field ? '#9cab72' : '#a4b87d'), lawn2: material('#93ad6d'), lawn3: material('#b0c388'),
-    asphalt: material(rural ? '#8d8878' : '#6d747f', { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
-    white: material('#f2eedd'), wood: material('#8a6f52'), metal: material('#3f4a45'),
-    glass: material('#2e4a44', { roughness: .3, metalness: .25, emissive: '#e6b978', emissiveIntensity: 0 }),
-    water: material('#4d7d78', { roughness: .22, metalness: .35 }),
-    soil: material('#6e6c4e'), bark: material('#8a6f52'),
-    roof: material('#9fb96d'), roofDark: material('#87a05c'), deck: material('#c2a077')
+    slab: material('#dcd4c0', { roughness: .92 }), apron: material('#e7e1d2', { roughness: .9 }), path: material('#ede7da', { roughness: .88 }),
+    lawn: material(field ? '#8a996e' : '#8ea073', { roughness: .94 }), lawn2: material('#7e9164', { roughness: .94 }), lawn3: material('#9aad7f', { roughness: .94 }),
+    asphalt: material(rural ? '#858074' : '#636970', { roughness: .9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    white: material('#f0ece0', { roughness: .82 }), wood: material('#866b4e', { roughness: .84 }), metal: material('#3b4340', { roughness: .48, metalness: .3 }),
+    glass: material('#2c4440', { roughness: .26, metalness: .3, emissive: '#e6b978', emissiveIntensity: 0 }),
+    water: material('#4a7471', { roughness: .18, metalness: .38 }),
+    soil: material('#6b664c', { roughness: .95 }), bark: material('#7c6248', { roughness: .92 }),
+    roof: material('#8fa469', { roughness: .88 }), roofDark: material('#7a8f58', { roughness: .9 }), deck: material('#bca07c', { roughness: .84 })
   };
   nightMaterials.push({ material: M.glass, type: 'window' });
-  const foliage = ['#546e44', '#6a8449', '#7f985a', '#435f3f'].map(c => material(c));
-  const wall = ['#e6dcc2', '#ddcfa9', '#d8cba8', '#e0d3b5'].map(c => material(c));
-  const cube = new THREE.BoxGeometry(1, 1, 1), sphere = new THREE.SphereGeometry(1, 12, 9);
-  const cylinder = new THREE.CylinderGeometry(1, 1, 1, 8);
+  const foliage = ['#4b633f', '#5d7648', '#708857', '#3c5438'].map(c => material(c, { roughness: .9 }));
+  const wall = ['#e5ddd0', '#dcd2be', '#d6cbb8', '#dfd5c3'].map(c => material(c, { roughness: .88 }));
+  const cube = new THREE.BoxGeometry(1, 1, 1), sphere = new THREE.SphereGeometry(1, 20, 14);
+  const cylinder = new THREE.CylinderGeometry(1, 1, 1, 16);
   const footprints = [];
   const counts = { buildings: 0, trees: 0, people: 0, benches: 0, cars: 0, paths: 0 };
   function mesh(geo, mat, x, y, z, sx, sy, sz, parent = root) {

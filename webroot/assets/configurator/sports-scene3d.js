@@ -35,9 +35,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
+import { toCreasedNormals } from './vendor/jsm/utils/BufferGeometryUtils.js';
 import { SCENE_SPECS } from './sports-scene-specs.js';
 import { buildSceneModel } from './sports-scene-model.js';
-import { buildBoundedPark } from './sports-bounded-park.js?v=bounded-parks-12';
+import { buildBoundedPark } from './sports-bounded-park.js?v=bounded-parks-13';
 
 const FADE_MS = 380;
 const ANIMATED = [];
@@ -45,7 +46,9 @@ const ANIMATED = [];
 /* i18n: reuse the global t() when present (works in every language), else EN */
 const FALLBACK = {
   perspective: 'Perspective', top: 'Top / Plan', fit: 'Fit',
-  dims: 'Dims', night: 'Night', surround: 'Surroundings', surroundField: 'Open field',
+  dims: 'Dims', night: 'Night', safetyZones: 'EN 1176', kids: 'Kids',
+  enOk: 'EN 1176 · Safety zones: OK', enOverlap: 'EN 1176 · Zone overlap ({n})', enOut: 'EN 1176 · Outside boundary ({n})',
+  surround: 'Surroundings', surroundField: 'Open field',
   surroundVillage: 'Village', surroundSuburb: 'Suburb', surroundCity: 'City',
   fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen',
   rotate: 'Rotate', tilt: 'Tilt', raise: 'Raise', lower: 'Lower',
@@ -255,7 +258,7 @@ function photoCutoutTexture(tex) {
     if (cleared[i] || px[i * 4 + 3] === 0) continue;
     const x = i % S, y = (i / S) | 0;
     if ((x > 0 && cleared[i - 1]) || (x < S - 1 && cleared[i + 1]) ||
-        (y > 0 && cleared[i - S]) || (y < S - 1 && cleared[i + S])) {
+      (y > 0 && cleared[i - S]) || (y < S - 1 && cleared[i + S])) {
       px[i * 4 + 3] = Math.min(px[i * 4 + 3], 96);
     }
   }
@@ -354,6 +357,73 @@ function repairCadMaterials(root, o) {
     n.material = isArray ? repaired : repaired[0];
   });
 }
+/* Frontier model polish: smooth faceted curved CAD geometry with crease-angle
+   normals (~43 deg) so poles, slides, roofs & ropes lose hard polygon edges while
+   sharp structural corners stay crisp, and calibrate natural sunlit PBR materials. */
+function polishGlbModel(root, o) {
+  const hsl = { h: 0, s: 0, l: 0 };
+  root.traverse((n) => {
+    if (!n.isMesh) return;
+    n.castShadow = true;
+    n.receiveShadow = true;
+    n.userData.sp3 = o;
+    const geo = n.geometry;
+    if (geo && !n.isSkinnedMesh && !geo.morphAttributes?.position && geo.attributes?.position) {
+      const vc = geo.attributes.position.count;
+      if (vc >= 24 && vc <= 45000 && !geo.userData.__creased) {
+        try {
+          const smooth = toCreasedNormals(geo, Math.PI / 4.2);
+          if (smooth && smooth.attributes?.position?.count > 0) {
+            smooth.userData.__creased = true;
+            n.geometry = smooth;
+          }
+        } catch (_) { /* keep original geometry if non-manifold */ }
+      }
+    }
+    const isArr = Array.isArray(n.material);
+    const mats = isArr ? n.material : [n.material];
+    const tuned = mats.map((mat) => {
+      if (!mat) return mat;
+      const m = mat.clone();
+      if ('flatShading' in m) m.flatShading = false;
+      if (m.color) {
+        m.color.getHSL(hsl);
+        // Gently calm hyper-saturated CAD pigments toward natural sunlit outdoor tones
+        if (hsl.s > 0.72) {
+          m.color.setHSL(hsl.h, 0.72 + (hsl.s - 0.72) * 0.45, THREE.MathUtils.clamp(hsl.l, 0.16, 0.76));
+        } else if (hsl.l < 0.08) {
+          m.color.setHSL(hsl.h, hsl.s * 0.6, 0.14);
+        }
+      }
+      if ('roughness' in m && m.roughness != null) {
+        const isMetal = (m.metalness || 0) > 0.45;
+        m.roughness = isMetal
+          ? THREE.MathUtils.clamp(m.roughness, 0.28, 0.56)
+          : THREE.MathUtils.clamp(Math.max(m.roughness, 0.42), 0.42, 0.82);
+      }
+      if ('envMapIntensity' in m) m.envMapIntensity = 0.88;
+      for (const tk of ['map', 'roughnessMap', 'metalnessMap', 'normalMap']) {
+        if (m[tk] && m[tk].isTexture) m[tk].anisotropy = _maxAniso;
+      }
+      m.needsUpdate = true;
+      return m;
+    });
+    n.material = isArr ? tuned : tuned[0];
+  });
+}
+function getGltfLoader() {
+  if (_gltfLoader) return _gltfLoader;
+  _gltfLoader = new GLTFLoader();
+  // Draco-ready hook: if host supplies DRACOLoader + decoder path on deploy, attach automatically
+  if (typeof window !== 'undefined' && window.THREE_DRACO_LOADER && window.IC_DRACO_PATH) {
+    try {
+      const draco = new window.THREE_DRACO_LOADER();
+      draco.setDecoderPath(window.IC_DRACO_PATH);
+      _gltfLoader.setDRACOLoader(draco);
+    } catch (_) { }
+  }
+  return _gltfLoader;
+}
 function tryProperModel(bmesh, o) {
   const id = o.meta && o.meta.id;
   if (!id) return;
@@ -377,27 +447,38 @@ function tryProperModel(bmesh, o) {
           -bb.min.y,
           -(bb.min.z + bb.max.z) / 2
         );
+        const bw = Math.max(0.4, bb.max.x - bb.min.x);
+        const bd = Math.max(0.4, bb.max.z - bb.min.z);
+        const bh = Math.max(0.4, bb.max.y - bb.min.y);
         /* clones share the prototype's userData — re-stamp sp3 so picks
            resolve to THIS unit's descriptor */
         root.traverse((n) => { if (n.isMesh) n.userData.sp3 = o; });
         root.userData.properModel = true;
         for (const c of bmesh.children) c.visible = false;
+        // Grounded soft ambient-occlusion contact shadow beneath the real GLB
+        const sh = contactShadow(bw * 1.18, bd * 1.18);
+        sh.material = sh.material.clone();
+        sh.material.opacity = 0.42;
+        sh.position.y = 0.008;
+        bmesh.add(sh);
         bmesh.userData.modelReady = true;
+        bmesh.userData.modelDims = { w: bw, h: bh, d: bd };
         bmesh.add(root);
+        if (typeof bmesh.userData.onGlbReady === 'function') {
+          try { bmesh.userData.onGlbReady({ w: bw, h: bh, d: bd }); } catch (_) { }
+        }
       });
     };
     const proto = PROPER_GLB_CACHE.get(url);
     if (proto) return attach(proto);
-    if (!_gltfLoader) _gltfLoader = new GLTFLoader();
-    _gltfLoader.load(url, (g) => {
+    const loader = getGltfLoader();
+    loader.load(url, (g) => {
       const protoScene = g.scene;
       if (url.includes('/real-')) repairCadMaterials(protoScene, o);
-      protoScene.traverse((n) => {
-        if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; n.userData.sp3 = o; }
-      });
+      polishGlbModel(protoScene, o);
       PROPER_GLB_CACHE.set(url, protoScene);
       attach(protoScene);
-    }, undefined, () => {});
+    }, undefined, () => { });
   });
 }
 
@@ -1874,7 +1955,7 @@ function buildObject(o, L, W, onPhoto) {
     const curbT = 0.06;
     const [cw, , cd] = o.size;
     for (const [x, z, w, d] of [[0, -cd / 2, cw, curbT], [0, cd / 2, cw, curbT],
-      [-cw / 2, 0, curbT, cd], [cw / 2, 0, curbT, cd]]) {
+    [-cw / 2, 0, curbT, cd], [cw / 2, 0, curbT, cd]]) {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(w, curbH, d), curbMat);
       curb.position.set(x, curbH / 2, z);
       curb.castShadow = true; curb.receiveShadow = true; curb.userData = { sp3: o };
@@ -1919,7 +2000,7 @@ function buildObject(o, L, W, onPhoto) {
     const kerb = 0.055;
     const edge = 0.05;
     for (const [x, z, w, d] of [[0, -o.size[1] / 2, o.size[0], kerb], [0, o.size[1] / 2, o.size[0], kerb],
-      [-o.size[0] / 2, 0, kerb, o.size[1]], [o.size[0] / 2, 0, kerb, o.size[1]]]) {
+    [-o.size[0] / 2, 0, kerb, o.size[1]], [o.size[0] / 2, 0, kerb, o.size[1]]]) {
       const line = new THREE.Mesh(new THREE.BoxGeometry(w, edge, d), kerbMat);
       line.position.set(x, edge / 2, z);
       line.castShadow = true; line.receiveShadow = true; line.userData = { sp3: o, kerb: true };
@@ -1955,7 +2036,7 @@ function mount(el, config, opts) {
 
   renderer.shadowMap.enabled = !window.__sp3dSoftwareRenderer;
   if (window.__sp3dSoftwareRenderer) renderer.setPixelRatio(1);
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -3348,8 +3429,8 @@ function mount(el, config, opts) {
     '<span class="sp3d-hud-row">' +
     '<span class="sp3d-hud-coords"></span>' +
     '<span class="sp3d-hud-snaps">' +
-      '<button class="sp3d-hud-btn" data-act="snap-grid" title="' + tr('gridSnap') + '">▦</button>' +
-      '<button class="sp3d-hud-btn" data-act="snap-rot" title="' + tr('rotSnap') + '">∠</button>' +
+    '<button class="sp3d-hud-btn" data-act="snap-grid" title="' + tr('gridSnap') + '">▦</button>' +
+    '<button class="sp3d-hud-btn" data-act="snap-rot" title="' + tr('rotSnap') + '">∠</button>' +
     '</span>' +
     '</span>';
   el.appendChild(hudEl);
@@ -3395,6 +3476,7 @@ function mount(el, config, opts) {
     updateContactShadows(u);
     updateHud(u);
     hudEl.style.display = 'block';
+    rebuildSafetyZones();
   }
 
   function deselect() {
@@ -3403,11 +3485,12 @@ function mount(el, config, opts) {
     refreshHighlights();
     selectRingGroup.visible = false;
     hudEl.style.display = 'none';
+    rebuildSafetyZones();
   }
 
   function updateHud(u) {
     if (!hudEl || !u) return;
-      const coords = hudEl.querySelector('.sp3d-hud-coords');
+    const coords = hudEl.querySelector('.sp3d-hud-coords');
     if (coords) {
       const l = state.config.dims && +state.config.dims.l, w = state.config.dims && +state.config.dims.w;
       const L = Number.isFinite(l) && l > 0 ? l : 20, W = Number.isFinite(w) && w > 0 ? w : 12;
@@ -3427,13 +3510,590 @@ function mount(el, config, opts) {
   /* ── toolbar overlay (own styles, sp3d- prefix, no external css) ── */
   const state = {
     config: config || {}, view: 'perspective', dims: false, fs: false, night: false,
+    safetyZones: true, kids: true,
     surround: 'suburb', disposed: false, contextLost: false, qualityLevel: 0
   };
-  try { state.night = localStorage.getItem('sp3d.night') === '1'; } catch (_) {}
+  /* ── EN 1176 safety-zone outlines + real-time SAT overlap & boundary check ── */
+  const safetyGroup = new THREE.Group();
+  safetyGroup.name = 'sports-en1176-zones';
+  scene.add(safetyGroup);
+  const enBadgeEl = document.createElement('div');
+  enBadgeEl.className = 'sp3d-en-badge';
+  enBadgeEl.style.display = 'none';
+  el.appendChild(enBadgeEl);
+  let lastEnStatus = { ok: true, overlaps: 0, outOfBounds: 0, count: 0 };
+
+  function unitZoneDims(u) {
+    const bw = Math.max(0.6, (u.modelDims && u.modelDims.w) || (u.fp && u.fp.w) || 1.5);
+    const bd = Math.max(0.6, (u.modelDims && u.modelDims.d) || (u.fp && u.fp.d) || 1.2);
+    // Standard EN 1176 falling-space buffer (+1.5m each side = +3.0m total), expanded if catalog zone_m2 is larger
+    let sw = bw + 3.0;
+    let sd = bd + 3.0;
+    const zArea = parseFloat(String(u.zone || '').replace(',', '.').match(/\d+(?:\.\d+)?/)?.[0] || '0');
+    if (Number.isFinite(zArea) && zArea > sw * sd) {
+      const k = Math.sqrt(zArea / (sw * sd));
+      sw *= k; sd *= k;
+    }
+    return { sw, sd, bw, bd };
+  }
+  function obbCorners(cx, cz, hw, hd, rotY) {
+    const c = Math.cos(rotY || 0), s = Math.sin(rotY || 0);
+    return [
+      [cx + (-hw) * c + (-hd) * s, cz - (-hw) * s + (-hd) * c],
+      [cx + (hw) * c + (-hd) * s, cz - (hw) * s + (-hd) * c],
+      [cx + (hw) * c + (hd) * s, cz - (hw) * s + (hd) * c],
+      [cx + (-hw) * c + (hd) * s, cz - (-hw) * s + (hd) * c]
+    ];
+  }
+  function obbOverlap(a, b) {
+    const axes = [];
+    for (const poly of [a, b]) {
+      for (let i = 0; i < 2; i++) {
+        const dx = poly[i + 1][0] - poly[i][0], dz = poly[i + 1][1] - poly[i][1];
+        const len = Math.hypot(dx, dz) || 1;
+        axes.push([-dz / len, dx / len]);
+      }
+    }
+    for (const [ax, az] of axes) {
+      let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
+      for (const p of a) { const v = p[0] * ax + p[1] * az; if (v < minA) minA = v; if (v > maxA) maxA = v; }
+      for (const p of b) { const v = p[0] * ax + p[1] * az; if (v < minB) minB = v; if (v > maxB) maxB = v; }
+      if (maxA <= minB + 0.04 || maxB <= minA + 0.04) return false;
+    }
+    return true;
+  }
+  function rebuildSafetyZones() {
+    while (safetyGroup.children.length) disposeChild(safetyGroup.children.pop());
+    if (!state.safetyZones || !dragUnits.length) {
+      safetyGroup.visible = false;
+      enBadgeEl.style.display = 'none';
+      lastEnStatus = { ok: true, overlaps: 0, outOfBounds: 0, count: dragUnits.length };
+      return;
+    }
+    safetyGroup.visible = true;
+    const L = num0(state.config?.dims, 'l', 20), W = num0(state.config?.dims, 'w', 12);
+    const halfL = L / 2 + 0.08, halfW = W / 2 + 0.08;
+    const recs = dragUnits.map((u) => {
+      const { sw, sd } = unitZoneDims(u);
+      const corners = obbCorners(u.baseX, u.baseZ, sw / 2, sd / 2, u.rotY || 0);
+      const out = corners.some(([x, z]) => Math.abs(x) > halfL || Math.abs(z) > halfW);
+      return { u, sw, sd, corners, out, overlap: false };
+    });
+    let overlapPairs = 0;
+    for (let i = 0; i < recs.length; i++) {
+      for (let j = i + 1; j < recs.length; j++) {
+        if (obbOverlap(recs[i].corners, recs[j].corners)) {
+          recs[i].overlap = true;
+          recs[j].overlap = true;
+          overlapPairs++;
+        }
+      }
+    }
+    let outCount = 0;
+    for (const r of recs) {
+      if (r.out) outCount++;
+      const warn = r.overlap || r.out;
+      const isSel = selectedUnit === r.u;
+      const col = warn ? '#f05e0e' : (isSel ? '#151515' : '#256c47');
+      const g = new THREE.Group();
+      g.position.set(r.u.baseX, 0.017, r.u.baseZ);
+      g.rotation.y = r.u.rotY || 0;
+      const fill = new THREE.Mesh(
+        new THREE.PlaneGeometry(r.sw, r.sd),
+        new THREE.MeshBasicMaterial({
+          color: col, transparent: true,
+          opacity: warn ? 0.16 : (isSel ? 0.10 : 0.055),
+          depthWrite: false, side: THREE.DoubleSide
+        })
+      );
+      fill.rotation.x = -HPI;
+      const hw = r.sw / 2, hd = r.sd / 2;
+      const pts = [
+        new THREE.Vector3(-hw, 0.006, -hd),
+        new THREE.Vector3(hw, 0.006, -hd),
+        new THREE.Vector3(hw, 0.006, hd),
+        new THREE.Vector3(-hw, 0.006, hd),
+        new THREE.Vector3(-hw, 0.006, -hd)
+      ];
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const line = new THREE.Line(
+        lineGeo,
+        new THREE.LineDashedMaterial({
+          color: col, transparent: true,
+          opacity: warn ? 0.96 : (isSel ? 0.92 : 0.72),
+          dashSize: 0.35, gapSize: 0.22, depthWrite: false
+        })
+      );
+      line.computeLineDistances();
+      g.add(fill, line);
+      safetyGroup.add(g);
+    }
+    lastEnStatus = { ok: overlapPairs === 0 && outCount === 0, overlaps: overlapPairs, outOfBounds: outCount, count: recs.length };
+    enBadgeEl.classList.toggle('is-warn', !lastEnStatus.ok);
+    if (overlapPairs > 0) enBadgeEl.textContent = tr('enOverlap').replace('{n}', String(overlapPairs));
+    else if (outCount > 0) enBadgeEl.textContent = tr('enOut').replace('{n}', String(outCount));
+    else enBadgeEl.textContent = tr('enOk');
+    enBadgeEl.style.display = 'inline-flex';
+  }
+
+  /* ── Interactive Playground Kids AI: articulated smooth kids that run to
+     and genuinely play ON any placed playground/park/fitness equipment ── */
+  const playKidsGroup = new THREE.Group();
+  playKidsGroup.name = 'sports-play-kids';
+  scene.add(playKidsGroup);
+  const PLAY_KIDS = [];
+  const KID_OUTFITS = [
+    { top: '#d46a4e', bot: '#394656', skin: '#f0c8a5', hair: '#4a3728', cap: '#e6dfd1', style: 'cap', scale: 0.63 },
+    { top: '#4c758e', bot: '#4a4e58', skin: '#e4b792', hair: '#2b2118', cap: null, style: 'pigtails', scale: 0.59 },
+    { top: '#d7a14a', bot: '#2f3d4c', skin: '#f4d3b6', hair: '#8d5b34', cap: null, style: 'ponytail', scale: 0.65 },
+    { top: '#5d8368', bot: '#3d3f45', skin: '#c98d62', hair: '#1d1917', cap: '#3b434b', style: 'cap', scale: 0.61 }
+  ];
+
+  function makePlayKid(idx) {
+    const o = KID_OUTFITS[idx % KID_OUTFITS.length];
+    const s = o.scale;
+    const mat = (c, rough = 0.78) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: rough, metalness: 0.02 });
+    const skinM = mat(o.skin, 0.72);
+    const topM = mat(o.top, 0.82);
+    const botM = mat(o.bot, 0.85);
+    const hairM = mat(o.hair, 0.88);
+    const shoeM = mat('#2a2928', 0.72);
+    const soleM = mat('#ece8df', 0.8);
+    const cap = (r, len, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 8, 16), m);
+    const sph = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m);
+
+    const g = new THREE.Group();
+    const refs = {};
+    const hipY = 0.90 * s;
+    const pelvis = new THREE.Group();
+    pelvis.position.y = hipY;
+    g.add(pelvis);
+    refs.pelvis = pelvis;
+    refs.hipY = hipY;
+
+    // Smooth organic pelvis + tapered torso (zero blocky boxes)
+    const hipMesh = sph(0.145 * s, botM);
+    hipMesh.scale.set(1.08, 0.72, 0.85);
+    pelvis.add(hipMesh);
+
+    const torso = new THREE.Group();
+    torso.position.y = 0.05 * s;
+    pelvis.add(torso);
+    refs.torso = torso;
+
+    const chest = cap(0.142 * s, 0.28 * s, topM);
+    chest.position.y = 0.27 * s;
+    chest.scale.set(1.05, 1.0, 0.82);
+    torso.add(chest);
+
+    const shoulderBar = cap(0.088 * s, 0.22 * s, topM);
+    shoulderBar.rotation.z = HPI;
+    shoulderBar.position.y = 0.43 * s;
+    torso.add(shoulderBar);
+
+    // Head & expressive hair/cap
+    const neck = new THREE.Group();
+    neck.position.y = 0.54 * s;
+    torso.add(neck);
+    refs.head = neck;
+
+    const neckCyl = cap(0.044 * s, 0.04 * s, skinM);
+    neckCyl.position.y = 0.03 * s;
+    neck.add(neckCyl);
+
+    const head = sph(0.128 * s, skinM);
+    head.position.y = 0.165 * s;
+    head.scale.set(0.96, 1.04, 0.98);
+    neck.add(head);
+
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.135 * s, 20, 14, 0, TAU, 0, 1.68), hairM);
+    hairCap.position.y = 0.18 * s;
+    hairCap.rotation.x = -0.24;
+    neck.add(hairCap);
+
+    if (o.style === 'pigtails') {
+      for (const sx of [-1, 1]) {
+        const bun = sph(0.052 * s, hairM);
+        bun.position.set(sx * 0.135 * s, 0.18 * s, -0.04 * s);
+        neck.add(bun);
+      }
+    } else if (o.style === 'ponytail') {
+      const tail = cap(0.042 * s, 0.13 * s, hairM);
+      tail.position.set(0, 0.12 * s, -0.13 * s);
+      tail.rotation.x = 0.55;
+      neck.add(tail);
+    } else if (o.cap) {
+      const capM = mat(o.cap, 0.82);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.138 * s, 20, 12, 0, TAU, 0, 1.35), capM);
+      dome.position.y = 0.195 * s;
+      neck.add(dome);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * s, 0.13 * s, 0.018 * s, 18, 1, false, -0.9, 1.8), capM);
+      brim.position.set(0, 0.21 * s, 0.08 * s);
+      brim.rotation.x = 0.14;
+      neck.add(brim);
+    }
+
+    // Articulated smooth arms & legs
+    for (const side of [-1, 1]) {
+      const nm = side < 0 ? 'L' : 'R';
+      const sh = new THREE.Group();
+      sh.position.set(side * 0.195 * s, 0.43 * s, 0);
+      torso.add(sh);
+      const ua = cap(0.046 * s, 0.18 * s, topM);
+      ua.position.y = -0.12 * s;
+      sh.add(ua);
+      const el = new THREE.Group();
+      el.position.y = -0.25 * s;
+      sh.add(el);
+      const fa = cap(0.039 * s, 0.16 * s, skinM);
+      fa.position.y = -0.10 * s;
+      el.add(fa);
+      const hand = sph(0.044 * s, skinM);
+      hand.position.y = -0.22 * s;
+      el.add(hand);
+      refs['sh' + nm] = sh;
+      refs['el' + nm] = el;
+
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.095 * s, -0.02 * s, 0);
+      pelvis.add(hip);
+      const th = cap(0.064 * s, 0.26 * s, botM);
+      th.position.y = -0.17 * s;
+      hip.add(th);
+      const kn = new THREE.Group();
+      kn.position.y = -0.39 * s;
+      hip.add(kn);
+      const shin = cap(0.052 * s, 0.26 * s, botM);
+      shin.position.y = -0.17 * s;
+      kn.add(shin);
+      const shoe = cap(0.046 * s, 0.095 * s, shoeM);
+      shoe.rotation.x = HPI;
+      shoe.position.set(0, -0.37 * s, 0.045 * s);
+      kn.add(shoe);
+      const sole = cap(0.044 * s, 0.095 * s, soleM);
+      sole.rotation.x = HPI;
+      sole.position.set(0, -0.395 * s, 0.045 * s);
+      kn.add(sole);
+      refs['hip' + nm] = hip;
+      refs['knee' + nm] = kn;
+    }
+
+    g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    const shadow = contactShadow(0.62 * s / 0.62, 0.62 * s / 0.62);
+    shadow.material = shadow.material.clone();
+    shadow.material.opacity = 0.36;
+    shadow.position.y = 0.013;
+    return { group: g, shadow, refs, s };
+  }
+
+  function lerpAngle(a, b, t) {
+    let d = ((b - a + Math.PI) % TAU) - Math.PI;
+    if (d < -Math.PI) d += TAU;
+    return a + d * t;
+  }
+  function unitLocalToWorld(u, lx, lz) {
+    const c = Math.cos(u.rotY || 0), s = Math.sin(u.rotY || 0);
+    return { x: u.baseX + lx * c + lz * s, z: u.baseZ - lx * s + lz * c };
+  }
+  function classifyPlayUnit(u) {
+    const bw = Math.max(0.8, (u.modelDims && u.modelDims.w) || (u.fp && u.fp.w) || 1.8);
+    const bh = Math.max(0.8, (u.modelDims && u.modelDims.h) || (u.fp && u.fp.h) || 1.8);
+    const bd = Math.max(0.8, (u.modelDims && u.modelDims.d) || (u.fp && u.fp.d) || 1.5);
+    const hay = `${u.purp || ''} ${u.name || ''} ${u.id || ''}`.toLowerCase();
+    let mode = 'explore';
+    if (/swing|люлк/.test(hay)) mode = 'swing';
+    else if (/tramp|трамп|батут/.test(hay)) mode = 'tramp';
+    else if (/carousel|spinner|roundabout|въртел|махало/.test(hay)) mode = 'carousel';
+    else if (/spring|rocker|seesaw|пружин|клатушк/.test(hay)) mode = 'spring';
+    else if (/fitness|street|parkour|trim|workout|фитнес|стрийт|лост/.test(hay)) mode = 'workout';
+    else if (/slide|multiplay|playhouse|climb|tower|пързалк|комбинир|къщичк|катеруш/.test(hay) || bh >= 1.7) mode = 'slide';
+    return { mode, bw, bh, bd };
+  }
+  function kidEntryLocal(spec, slotOffset) {
+    const ox = slotOffset * 0.65;
+    if (spec.mode === 'slide') return { lx: ox, lz: -(spec.bd * 0.5 + 0.45) };
+    if (spec.mode === 'swing') return { lx: ox, lz: spec.bd * 0.45 + 0.5 };
+    if (spec.mode === 'carousel') return { lx: Math.min(spec.bw, spec.bd) * 0.34, lz: 0 };
+    if (spec.mode === 'tramp' || spec.mode === 'spring') return { lx: 0, lz: spec.bd * 0.45 + 0.35 };
+    if (spec.mode === 'workout') return { lx: ox, lz: spec.bd * 0.5 + 0.55 };
+    return { lx: ox, lz: spec.bd * 0.5 + 0.55 };
+  }
+  function pickTargetUnit(kid, avoidKey) {
+    if (!dragUnits.length) return null;
+    const pool = dragUnits.length > 1 && avoidKey
+      ? dragUnits.filter((u) => u.key !== avoidKey)
+      : dragUnits;
+    const claimed = new Set(PLAY_KIDS.filter((k) => k !== kid && k.targetKey).map((k) => k.targetKey));
+    const free = pool.filter((u) => !claimed.has(u.key));
+    const list = free.length ? free : pool;
+    return list[Math.floor((kid.idx + Math.random() * list.length)) % list.length];
+  }
+  function clearPlayKids() {
+    while (playKidsGroup.children.length) disposeChild(playKidsGroup.children.pop());
+    PLAY_KIDS.length = 0;
+  }
+  function syncPlayKids() {
+    if (!state.kids || !dragUnits.length) {
+      clearPlayKids();
+      return;
+    }
+    const targetCount = Math.min(4, Math.max(2, dragUnits.length + 1));
+    while (PLAY_KIDS.length > targetCount) {
+      const k = PLAY_KIDS.pop();
+      playKidsGroup.remove(k.person.group, k.person.shadow);
+      disposeChild(k.person.group);
+      disposeChild(k.person.shadow);
+    }
+    const L = num0(state.config?.dims, 'l', 20), W = num0(state.config?.dims, 'w', 12);
+    while (PLAY_KIDS.length < targetCount) {
+      const idx = PLAY_KIDS.length;
+      const person = makePlayKid(idx);
+      playKidsGroup.add(person.group, person.shadow);
+      const u0 = dragUnits[idx % dragUnits.length];
+      // Spawn close to the first placed unit so kids run over & start playing right away
+      const ang = (idx * 2.1) + 0.6;
+      const dist = idx === 0 ? 1.55 : 2.6 + idx * 0.7;
+      const sx = THREE.MathUtils.clamp(u0.baseX + Math.cos(ang) * dist, -L / 2 + 0.8, L / 2 - 0.8);
+      const sz = THREE.MathUtils.clamp(u0.baseZ + Math.sin(ang) * dist, -W / 2 + 0.8, W / 2 - 0.8);
+      person.group.position.set(sx, 0, sz);
+      person.shadow.position.set(sx, 0.013, sz);
+      PLAY_KIDS.push({
+        idx, person,
+        state: 'approach',
+        targetKey: u0.key,
+        slotOffset: idx % 2 === 0 ? -0.4 : 0.4,
+        mode: classifyPlayUnit(u0).mode,
+        t: 0,
+        dur: 8.5 + (idx % 3) * 1.4,
+        speed: 2.15 + (idx % 3) * 0.22,
+        phase: idx * 1.7,
+        yaw: Math.atan2(u0.baseX - sx, u0.baseZ - sz)
+      });
+    }
+    // Rebind any kid whose target unit was deleted
+    for (const kid of PLAY_KIDS) {
+      if (!dragByUnit.has(kid.targetKey)) {
+        const next = pickTargetUnit(kid, null);
+        kid.targetKey = next ? next.key : null;
+        kid.state = 'approach';
+        kid.t = 0;
+      }
+    }
+  }
+  function updatePlayKids(now, dt) {
+    if (!state.kids || !PLAY_KIDS.length || !dragUnits.length || dt <= 0) return;
+    const L = num0(state.config?.dims, 'l', 20), W = num0(state.config?.dims, 'w', 12);
+    for (const kid of PLAY_KIDS) {
+      let u = dragByUnit.get(kid.targetKey);
+      if (!u) {
+        u = pickTargetUnit(kid, null);
+        if (!u) continue;
+        kid.targetKey = u.key;
+        kid.state = 'approach';
+        kid.t = 0;
+      }
+      const spec = classifyPlayUnit(u);
+      kid.mode = spec.mode;
+      const g = kid.person.group;
+      const r = kid.person.refs;
+      const s = kid.person.s;
+      ambZeroPose(r);
+      r.pelvis.position.set(0, r.hipY, 0);
+      r.pelvis.rotation.set(0, 0, 0);
+
+      if (kid.state === 'approach') {
+        const entryL = kidEntryLocal(spec, kid.slotOffset);
+        const target = unitLocalToWorld(u, entryL.lx, entryL.lz);
+        let dx = target.x - g.position.x;
+        let dz = target.z - g.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.28) {
+          kid.state = 'play';
+          kid.t = 0;
+          kid.dur = 8.0 + (kid.idx % 3) * 1.5;
+        } else {
+          let vx = dx / dist, vz = dz / dist;
+          // Gentle obstacle avoidance around OTHER placed equipment footprints
+          for (const other of dragUnits) {
+            if (other === u) continue;
+            const ox = g.position.x - other.baseX, oz = g.position.z - other.baseZ;
+            const od = Math.hypot(ox, oz) || 0.001;
+            const rad = Math.max((other.modelDims?.w || other.fp?.w || 1.5), (other.modelDims?.d || other.fp?.d || 1.5)) * 0.52 + 0.55;
+            if (od < rad) {
+              const push = (rad - od) / rad;
+              vx += (ox / od) * push * 2.2;
+              vz += (oz / od) * push * 2.2;
+            }
+          }
+          const vn = Math.hypot(vx, vz) || 1;
+          vx /= vn; vz /= vn;
+          const step = Math.min(dist, kid.speed * dt);
+          g.position.x = THREE.MathUtils.clamp(g.position.x + vx * step, -L / 2 - 2, L / 2 + 2);
+          g.position.z = THREE.MathUtils.clamp(g.position.z + vz * step, -W / 2 - 2, W / 2 + 2);
+          g.position.y = THREE.MathUtils.lerp(g.position.y, 0, Math.min(1, dt * 10));
+          const goalYaw = Math.atan2(vx, vz);
+          kid.yaw = lerpAngle(kid.yaw, goalYaw, Math.min(1, dt * 8));
+          g.rotation.set(0, kid.yaw, 0);
+          kid.phase += dt * kid.speed * 4.4;
+          ambPoseWalk(r, kid.phase, true);
+        }
+      } else if (kid.state === 'play') {
+        kid.t += dt;
+        const p = Math.min(1, kid.t / kid.dur);
+        const ry = u.rotY || 0;
+        const elev0 = u.elev || 0;
+
+        if (spec.mode === 'slide') {
+          // 1) Climb up back/side -> 2) Wave excitedly on platform -> 3) Slide down front -> 4) Happy landing hop!
+          const deckY = THREE.MathUtils.clamp(spec.bh * 0.42, 0.72, 1.75);
+          const ox = kid.slotOffset * 0.45;
+          const climbZ0 = -(spec.bd * 0.48 + 0.35);
+          const slideZ1 = spec.bd * 0.52 + 0.65;
+          if (p < 0.36) {
+            const q = p / 0.36;
+            const w = unitLocalToWorld(u, ox, THREE.MathUtils.lerp(climbZ0, -spec.bd * 0.12, q));
+            g.position.set(w.x, elev0 + q * deckY, w.z);
+            g.rotation.set(0, ry, 0);
+            const cph = kid.t * 7.2;
+            r.hipL.rotation.x = -0.95 - 0.38 * Math.sin(cph);
+            r.hipR.rotation.x = -0.95 + 0.38 * Math.sin(cph);
+            r.kneeL.rotation.x = 1.2 + 0.3 * Math.sin(cph);
+            r.kneeR.rotation.x = 1.2 - 0.3 * Math.sin(cph);
+            r.shL.rotation.x = -2.1 + 0.5 * Math.sin(cph);
+            r.shR.rotation.x = -2.1 - 0.5 * Math.sin(cph);
+            r.elL.rotation.x = -0.6; r.elR.rotation.x = -0.6;
+            r.torso.rotation.x = 0.22;
+          } else if (p < 0.50) {
+            const q = (p - 0.36) / 0.14;
+            const w = unitLocalToWorld(u, ox, THREE.MathUtils.lerp(-spec.bd * 0.12, spec.bd * 0.1, q));
+            g.position.set(w.x, elev0 + deckY, w.z);
+            g.rotation.set(0, ry, 0);
+            r.shR.rotation.z = 2.6 + 0.35 * Math.sin(kid.t * 11);
+            r.elR.rotation.z = 0.25 * Math.sin(kid.t * 11);
+            r.shL.rotation.z = -0.25;
+            r.head.rotation.y = 0.35 * Math.sin(kid.t * 4);
+          } else if (p < 0.84) {
+            const q = (p - 0.50) / 0.34;
+            const slideQ = Math.pow(q, 1.55);
+            const lz = THREE.MathUtils.lerp(spec.bd * 0.1, slideZ1, slideQ);
+            const ly = THREE.MathUtils.lerp(deckY, 0.12, slideQ);
+            const w = unitLocalToWorld(u, ox, lz);
+            g.position.set(w.x, elev0 + ly, w.z);
+            g.rotation.set(0, ry, 0);
+            r.pelvis.position.y = 0.36 * s;
+            r.hipL.rotation.x = -1.35; r.hipR.rotation.x = -1.35;
+            r.kneeL.rotation.x = 0.18; r.kneeR.rotation.x = 0.18;
+            r.torso.rotation.x = -0.22;
+            r.shL.rotation.z = -2.1; r.shR.rotation.z = 2.1;
+            r.shL.rotation.x = -0.5; r.shR.rotation.x = -0.5;
+          } else {
+            const q = (p - 0.84) / 0.16;
+            const w = unitLocalToWorld(u, ox, slideZ1 + q * 0.35);
+            const hop = Math.abs(Math.sin(q * Math.PI * 2)) * 0.26;
+            g.position.set(w.x, elev0 + hop, w.z);
+            g.rotation.set(0, ry, 0);
+            r.shL.rotation.z = -2.3; r.shR.rotation.z = 2.3;
+            r.kneeL.rotation.x = hop * 1.4; r.kneeR.rotation.x = hop * 1.4;
+          }
+        } else if (spec.mode === 'swing') {
+          const armL = THREE.MathUtils.clamp(spec.bh * 0.58, 1.1, 1.9);
+          const seatY = THREE.MathUtils.clamp(spec.bh * 0.28, 0.45, 0.68);
+          const ang = Math.sin(kid.t * 2.65 + kid.idx) * 0.68;
+          const lz = Math.sin(ang) * armL;
+          const ly = seatY + (1 - Math.cos(ang)) * armL * 0.85;
+          const w = unitLocalToWorld(u, kid.slotOffset * 0.75, lz);
+          g.position.set(w.x, elev0 + ly, w.z);
+          g.rotation.set(0, ry, 0);
+          r.pelvis.position.y = 0.44 * s;
+          r.pelvis.rotation.x = -ang * 0.55;
+          r.hipL.rotation.x = -1.45 - ang * 0.35;
+          r.hipR.rotation.x = -1.45 - ang * 0.35;
+          r.kneeL.rotation.x = Math.max(0.15, 0.9 - ang * 0.95);
+          r.kneeR.rotation.x = Math.max(0.15, 0.9 - ang * 0.95);
+          r.shL.rotation.x = -1.9; r.shR.rotation.x = -1.9;
+          r.elL.rotation.x = -0.6; r.elR.rotation.x = -0.6;
+        } else if (spec.mode === 'spring') {
+          const rock = Math.sin(kid.t * 5.2 + kid.idx) * 0.28;
+          const seatY = THREE.MathUtils.clamp(spec.bh * 0.46, 0.38, 0.58);
+          const w = unitLocalToWorld(u, 0, Math.sin(rock) * 0.18);
+          g.position.set(w.x, elev0 + seatY + Math.abs(Math.sin(kid.t * 5.2)) * 0.08, w.z);
+          g.rotation.set(0, ry, 0);
+          r.pelvis.position.y = 0.42 * s;
+          r.pelvis.rotation.x = rock;
+          r.hipL.rotation.x = -1.2; r.hipR.rotation.x = -1.2;
+          r.kneeL.rotation.x = 1.1; r.kneeR.rotation.x = 1.1;
+          r.shL.rotation.x = -1.1; r.shR.rotation.x = -1.1;
+          r.elL.rotation.x = -0.45; r.elR.rotation.x = -0.45;
+        } else if (spec.mode === 'carousel') {
+          const rad = THREE.MathUtils.clamp(Math.min(spec.bw, spec.bd) * 0.34, 0.55, 1.2);
+          const a = kid.t * 1.55 + kid.idx * 2.1;
+          const w = unitLocalToWorld(u, Math.cos(a) * rad, Math.sin(a) * rad);
+          g.position.set(w.x, elev0 + 0.16, w.z);
+          g.rotation.set(0, ry - a, 0);
+          r.torso.rotation.x = -0.14;
+          r.shL.rotation.x = -1.35; r.shR.rotation.x = -1.35;
+          r.elL.rotation.x = -0.5; r.elR.rotation.x = -0.5;
+        } else if (spec.mode === 'tramp') {
+          const bph = kid.t * 3.9 + kid.idx;
+          const jump = Math.pow(Math.abs(Math.sin(bph)), 0.85) * 1.15;
+          const w = unitLocalToWorld(u, kid.slotOffset * 0.35, 0);
+          g.position.set(w.x, elev0 + 0.14 + jump, w.z);
+          g.rotation.set(0, ry + Math.sin(kid.t * 1.1) * 0.4, 0);
+          r.shL.rotation.z = -1.8 - jump * 0.7; r.shR.rotation.z = 1.8 + jump * 0.7;
+          r.hipL.rotation.x = -jump * 0.55; r.hipR.rotation.x = -jump * 0.55;
+          r.kneeL.rotation.x = jump * 0.95; r.kneeR.rotation.x = jump * 0.95;
+        } else if (spec.mode === 'workout') {
+          const w = unitLocalToWorld(u, kid.slotOffset * 0.55, 0);
+          const pull = 0.5 - 0.5 * Math.cos(kid.t * 3.1 + kid.idx);
+          const hangY = THREE.MathUtils.clamp(spec.bh * 0.36, 0.35, 0.85);
+          g.position.set(w.x, elev0 + 0.12 + pull * hangY, w.z);
+          g.rotation.set(0, ry + Math.PI, 0);
+          r.shL.rotation.x = -2.85 + pull * 0.85; r.shR.rotation.x = -2.85 + pull * 0.85;
+          r.elL.rotation.x = -0.25 - pull * 1.45; r.elR.rotation.x = -0.25 - pull * 1.45;
+          r.kneeL.rotation.x = 0.35 + pull * 0.65; r.kneeR.rotation.x = 0.35 + pull * 0.65;
+        } else {
+          // Explore / playful hops around any other placed item
+          const a = kid.t * 0.85 + kid.idx * 1.8;
+          const rad = Math.max(spec.bw, spec.bd) * 0.52 + 0.58;
+          const w = unitLocalToWorld(u, Math.cos(a) * rad, Math.sin(a) * rad);
+          const hop = Math.max(0, Math.sin(kid.t * 5.2)) * 0.16;
+          g.position.set(w.x, elev0 + hop, w.z);
+          g.rotation.set(0, Math.atan2(u.baseX - w.x, u.baseZ - w.z), 0);
+          ambPoseWalk(r, kid.t * 5.2, false);
+          if (Math.sin(kid.t * 2.2) > 0.5) r.shR.rotation.z = 2.4 + 0.25 * Math.sin(kid.t * 12);
+        }
+
+        if (p >= 1) {
+          kid.state = 'celebrate';
+          kid.t = 0;
+        }
+      } else {
+        // Brief joyful hop/wave on ground, then run to another placed item
+        kid.t += dt;
+        g.position.y = Math.max(0, Math.sin(kid.t * Math.PI * 2.4)) * 0.2;
+        r.shL.rotation.z = -2.2; r.shR.rotation.z = 2.2;
+        r.head.rotation.y = 0.28 * Math.sin(kid.t * 6);
+        if (kid.t >= 1.2) {
+          const next = pickTargetUnit(kid, kid.targetKey);
+          kid.targetKey = next ? next.key : kid.targetKey;
+          kid.state = 'approach';
+          kid.t = 0;
+          g.position.y = 0;
+        }
+      }
+
+      // Grounded contact shadow tracks kid X/Z and softens subtly with jump/climb height
+      kid.person.shadow.position.set(g.position.x, 0.013, g.position.z);
+      const airK = THREE.MathUtils.clamp(g.position.y / 2.2, 0, 1);
+      kid.person.shadow.material.opacity = 0.36 * (1 - airK * 0.65);
+      kid.person.shadow.scale.setScalar(1 + airK * 0.45);
+    }
+  }
+  try { state.night = localStorage.getItem('sp3d.night') === '1'; } catch (_) { }
   try {
     const saved = localStorage.getItem('sp3d.surround');
     if (surroundKinds.has(saved)) state.surround = saved;
-  } catch (_) {}
+  } catch (_) { }
   const nightLights = new THREE.Group();
   const nightPools = new THREE.Group();
   nightLights.name = 'sports-night-lights';
@@ -3509,7 +4169,7 @@ function mount(el, config, opts) {
     const target = !!on;
     const previous = state.night;
     state.night = target;
-    try { localStorage.setItem('sp3d.night', target ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem('sp3d.night', target ? '1' : '0'); } catch (_) { }
     const from = nightTween && Number.isFinite(nightTween.value) ? nightTween.value : (previous ? 1 : 0);
     nightTween = { from, to: target ? 1 : 0, start: performance.now(), immediate };
     if (immediate) {
@@ -3524,7 +4184,7 @@ function mount(el, config, opts) {
       return;
     }
     state.surround = next;
-    try { localStorage.setItem('sp3d.surround', next); } catch (_) {}
+    try { localStorage.setItem('sp3d.surround', next); } catch (_) { }
     const L = num0(state.config?.dims, 'l', 20), W = num0(state.config?.dims, 'w', 12);
     updateEnvironment(L, W);
     fitSun(); doFit(false);
@@ -3536,16 +4196,16 @@ function mount(el, config, opts) {
     const attr = skyGeo.attributes.color;
     for (let i = 0; i < attr.count * 3; i++) attr.array[i] = THREE.MathUtils.lerp(skyDay[i], skyNight[i], k);
     attr.needsUpdate = true;
-    const skyColor = new THREE.Color('#cbd9df').lerp(new THREE.Color('#0b1220'), k);
-    scene.background.copy(new THREE.Color('#c8d7d6').lerp(new THREE.Color('#18262c'), k));
+    const skyColor = new THREE.Color('#d2d8da').lerp(new THREE.Color('#0b1220'), k);
+    scene.background.copy(new THREE.Color('#d4dad8').lerp(new THREE.Color('#18262c'), k));
     if (scene.fog) scene.fog.color.copy(scene.background);
-    hemi.color.set('#f8fafc').lerp(new THREE.Color('#1e3a5f'), k);
-    hemi.intensity = THREE.MathUtils.lerp(2.1, 0.3, k);
-    hemi.groundColor.set('#b3a68b').lerp(new THREE.Color('#0f172a'), k);
-    sun.color.set('#ffe6bb').lerp(new THREE.Color('#94a3b8'), k);
-    sun.intensity = THREE.MathUtils.lerp(3.5, 0.12, k);
-    fillLight.intensity = THREE.MathUtils.lerp(0.2, 0.05, k);
-    renderer.toneMappingExposure = THREE.MathUtils.lerp(1.18, 0.72, k);
+    hemi.color.set('#f5f7f9').lerp(new THREE.Color('#1e3a5f'), k);
+    hemi.intensity = THREE.MathUtils.lerp(1.25, 0.32, k);
+    hemi.groundColor.set('#8f8876').lerp(new THREE.Color('#0f172a'), k);
+    sun.color.set('#fff1d6').lerp(new THREE.Color('#94a3b8'), k);
+    sun.intensity = THREE.MathUtils.lerp(2.55, 0.14, k);
+    fillLight.intensity = THREE.MathUtils.lerp(0.38, 0.06, k);
+    renderer.toneMappingExposure = THREE.MathUtils.lerp(1.06, 0.72, k);
     groundMat.color.copy(surroundGroundTint).multiplyScalar(THREE.MathUtils.lerp(1, 0.35, k));
     apronMat.color.setScalar(THREE.MathUtils.lerp(1, 0.55, k));
     group.traverse((node) => {
@@ -3577,7 +4237,7 @@ function mount(el, config, opts) {
   ensureStyles();
   const toolbar = document.createElement('div');
   toolbar.className = 'sp3d-toolbar';
-  const BTNS = [['perspective', 'perspective'], ['top', 'top'], ['fit', 'fit'], ['reset', 'reset'], ['dims', 'dims'], ['night', 'night'], ['fullscreen', 'fullscreen']];
+  const BTNS = [['perspective', 'perspective'], ['top', 'top'], ['fit', 'fit'], ['reset', 'reset'], ['dims', 'dims'], ['safety', 'safetyZones'], ['kids', 'kids'], ['night', 'night'], ['fullscreen', 'fullscreen']];
   BTNS.forEach(([act, key]) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -3620,6 +4280,8 @@ function mount(el, config, opts) {
       }
     }
     else if (act === 'dims') toggleDims();
+    else if (act === 'safety') { state.safetyZones = !state.safetyZones; rebuildSafetyZones(); syncToolbar(); }
+    else if (act === 'kids') { state.kids = !state.kids; syncPlayKids(); syncToolbar(); }
     else if (act === 'night') setNight(!state.night);
     else if (act.startsWith('surround:')) setSurround(act.slice(9));
     else if (act === 'fullscreen') setFullscreen(!state.fs);
@@ -3803,7 +4465,7 @@ function mount(el, config, opts) {
       root.add(left, right); PROPS.add(root);
     }
     const flowers = [[-Math.min(L, W) * 0.12, 0], [0, Math.min(L, W) * 0.12],
-      [Math.min(L, W) * 0.12, 0], [0, -Math.min(L, W) * 0.12]];
+    [Math.min(L, W) * 0.12, 0], [0, -Math.min(L, W) * 0.12]];
     flowers.forEach(([x, z], bi) => {
       for (let i = 0; i < 3; i++) {
         const root = new THREE.Group();
@@ -4070,7 +4732,7 @@ function mount(el, config, opts) {
         if (b.ballType === 'basketball' && !b.rimAwarded && b.velocity.y < 0 && prevY > 0) {
           for (const rim of rims) {
             if (prevY >= rim.pos.y && root.position.y <= rim.pos.y &&
-                Math.hypot(root.position.x - rim.pos.x, root.position.z - rim.pos.z) < rim.radius * 0.9) {
+              Math.hypot(root.position.x - rim.pos.x, root.position.z - rim.pos.z) < rim.radius * 0.9) {
               root.position.x = THREE.MathUtils.lerp(root.position.x, rim.pos.x, 0.5);
               root.position.z = THREE.MathUtils.lerp(root.position.z, rim.pos.z, 0.5);
               b.rimAwarded = true;
@@ -4298,6 +4960,8 @@ function mount(el, config, opts) {
     setPropHover(null);
     buildProps(state.config, L, W);
     propHintEl.style.display = propRoots.length && !selectedUnit ? 'block' : 'none';
+    rebuildSafetyZones();
+    syncPlayKids();
   }
 
   function isolateMaterials(root) {
@@ -4455,6 +5119,8 @@ function mount(el, config, opts) {
       if (match) selectUnit(match);
       else deselect();
     }
+    rebuildSafetyZones();
+    syncPlayKids();
   }
 
   function collectFade(obj, allowFade = true) {
@@ -4489,9 +5155,13 @@ function mount(el, config, opts) {
       const initElev = (o.pos && Number.isFinite(o.pos[1])) ? o.pos[1] : 0;
       const initTilt = typeof o.tiltX === 'number' ? o.tiltX : 0;
       const initTiltZ = typeof o.tiltZ === 'number' ? o.tiltZ : 0;
+      const cfgEq = (state.config?.equipment || []).find((x) => String(x.id) === String(dragIdOf(m))) || null;
       u = {
         id: String(dragIdOf(m)),
-        name: m.name || m.id || 'Equipment',
+        name: m.name || cfgEq?.name || m.id || 'Equipment',
+        purp: m.purp || cfgEq?.purp || '',
+        cat: m.cat || cfgEq?.cat || '',
+        zone: m.zone || cfgEq?.zone || 0,
         q: m.q || 0,
         key,
         targets: [],
@@ -4516,6 +5186,11 @@ function mount(el, config, opts) {
     } else {
       u.targets.push(mesh);
       u.targetOffsets.set(mesh, (o.pos && Number.isFinite(o.pos[1]) ? o.pos[1] : 0) - u.elev);
+      mesh.userData.onGlbReady = (dims) => {
+        u.modelDims = dims;
+        rebuildSafetyZones();
+      };
+      if (mesh.userData.modelDims) u.modelDims = mesh.userData.modelDims;
       updateContactShadows(u);
     }
   }
@@ -4698,6 +5373,7 @@ function mount(el, config, opts) {
       updateHud(u);
     }
     updateContactShadows(u);
+    rebuildSafetyZones();
     drag.lastT = [tx, tz];
   }
 
@@ -4853,8 +5529,8 @@ function mount(el, config, opts) {
     controls.enableZoom = false;
     canvas.style.cursor =
       (mode === 'rot' || mode === 'rotate' || mode === 'move-x') ? 'ew-resize' :
-      (mode === 'move-z' || mode === 'tilt' || mode === 'tilt-x' || mode === 'tilt-z' || mode === 'elev') ? 'ns-resize' :
-      'grabbing';
+        (mode === 'move-z' || mode === 'tilt' || mode === 'tilt-x' || mode === 'tilt-z' || mode === 'elev') ? 'ns-resize' :
+          'grabbing';
     e.preventDefault(); e.stopPropagation();
     try { el.setPointerCapture(e.pointerId); } catch (_) { }
   }
@@ -5327,8 +6003,9 @@ function mount(el, config, opts) {
     toolbar.querySelectorAll('[data-sp3d]').forEach((b) => {
       const a = b.dataset.sp3d;
       const on = (a === 'perspective' && state.view === 'perspective') || (a === 'top' && state.view === 'top') ||
-                 (a === 'dims' && state.dims) || (a === 'night' && state.night) ||
-                 (a === 'fullscreen' && state.fs) || (a.startsWith('surround:') && a.slice(9) === state.surround);
+        (a === 'dims' && state.dims) || (a === 'safety' && state.safetyZones) || (a === 'kids' && state.kids) ||
+        (a === 'night' && state.night) ||
+        (a === 'fullscreen' && state.fs) || (a.startsWith('surround:') && a.slice(9) === state.surround);
       b.classList.toggle('active', !!on);
       b.classList.toggle('on', !!on);
       if (a === 'fullscreen') b.textContent = tr(state.fs ? 'exitFullscreen' : 'fullscreen');
@@ -5555,6 +6232,7 @@ function mount(el, config, opts) {
       }
       updateProps(now, dt);
       updateAmbient(now, dt);
+      updatePlayKids(now, Math.min(0.22, elapsed / 1000));
     }
     updateFx(dt);
     if (propHintEl) propHintEl.style.display = propRoots.length && !selectedUnit ? 'block' : 'none';
@@ -5628,10 +6306,10 @@ function mount(el, config, opts) {
     setFullscreen,
     quality() { return qualityLevel; },
     siteDebug() { return { ...surroundGroup?.userData.siteSummary, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
-    contextDebugView(angle=0, radius=95, height=55) {
-      state.view='perspective';controls.minPolarAngle=0.01;controls.maxPolarAngle=1.555;controls.maxDistance=Math.max(500,radius*3);
-      cancelFocusReturn();controls.autoRotate=false;
-      tweenCamera(new THREE.Vector3(Math.sin(angle)*radius,height,Math.cos(angle)*radius),new THREE.Vector3(0,0,0),700);
+    contextDebugView(angle = 0, radius = 95, height = 55) {
+      state.view = 'perspective'; controls.minPolarAngle = 0.01; controls.maxPolarAngle = 1.555; controls.maxDistance = Math.max(500, radius * 3);
+      cancelFocusReturn(); controls.autoRotate = false;
+      tweenCamera(new THREE.Vector3(Math.sin(angle) * radius, height, Math.cos(angle) * radius), new THREE.Vector3(0, 0, 0), 700);
       syncToolbar();
     },
     cameraDebug() { return { pos: camera.position.toArray(), target: controls.target.toArray() }; },
@@ -5649,17 +6327,23 @@ function mount(el, config, opts) {
     rebuildDebug() { return rebuildCount; },
     /* test hook: drag registry snapshot (ids, bases, part counts) */
     dragDebug() {
-      return { cb: !!onPinDrop, on: drag.on, mode: drag.mode || null,
+      return {
+        cb: !!onPinDrop, on: drag.on, mode: drag.mode || null,
         gizmo: gizmo.visible,
         sel: selectedUnit ? selectedUnit.id : null,
         pd: propDrag.on ? { started: propDrag.started, kind: propDrag.root?.userData?.propKind } : null,
-        units: dragUnits.map((u) => ({ id: u.id, q: u.q, base: [u.baseX, u.baseZ],
+        units: dragUnits.map((u) => ({
+          id: u.id, q: u.q, base: [u.baseX, u.baseZ],
           rot: u.rotY || 0, elev: u.elev || 0, tiltX: u.tiltX || 0, tiltZ: u.tiltZ || 0,
           sel: u === selectedUnit,
-          parts: [...u.targets, ...u.halos].map((obj) => ({ t: obj.type || obj.constructor?.name,
+          parts: [...u.targets, ...u.halos].map((obj) => ({
+            t: obj.type || obj.constructor?.name,
             k: obj.userData?.sp3?.meta?.part || null,
             op: obj.material ? +obj.material.opacity.toFixed(2) : null,
-            map: !!(obj.material && obj.material.map) })) })) };
+            map: !!(obj.material && obj.material.map)
+          }))
+        }))
+      };
     },
     destroy() {
       state.disposed = true;
@@ -5680,9 +6364,9 @@ function mount(el, config, opts) {
       canvas.removeEventListener('pointerleave', onPointerLeave);
       if (typeof window !== 'undefined') {
         window.removeEventListener('pointermove', onPointerMove, true);
-      window.removeEventListener('pointerup', onPointerUp, true);
-      window.removeEventListener('pointercancel', onPointerCancel, true);
-      window.removeEventListener('keyup', onSpaceUp, true);
+        window.removeEventListener('pointerup', onPointerUp, true);
+        window.removeEventListener('pointercancel', onPointerCancel, true);
+        window.removeEventListener('keyup', onSpaceUp, true);
       }
       controls.dispose();
       while (group.children.length) disposeChild(group.children.pop());
@@ -5694,13 +6378,16 @@ function mount(el, config, opts) {
       while (PROPS.children.length) PROPS.remove(PROPS.children[PROPS.children.length - 1]);
       clearFx();
       while (dimsGroup.children.length) disposeChild(dimsGroup.children.pop());
+      while (safetyGroup.children.length) disposeChild(safetyGroup.children.pop());
+      clearPlayKids();
       while (guides.children.length) disposeChild(guides.children.pop());
       while (gizmo.children.length) disposeChild(gizmo.children.pop());
-      scene.remove(guides, gizmo, FX);
+      scene.remove(guides, gizmo, FX, safetyGroup, playKidsGroup);
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
       if (toolbar.parentNode) toolbar.parentNode.removeChild(toolbar);
       if (hudEl.parentNode) hudEl.parentNode.removeChild(hudEl);
+      if (enBadgeEl.parentNode) enBadgeEl.parentNode.removeChild(enBadgeEl);
       if (propHintEl.parentNode) propHintEl.parentNode.removeChild(propHintEl);
       Object.values(propMat).forEach((m) => m?.dispose?.());
       Object.values(propGeo).forEach((g) => g?.dispose?.());
@@ -5884,7 +6571,14 @@ function mount(el, config, opts) {
         camera.position.set(p.x + d * 0.7, p.y + d * 0.55, p.z + d * 0.7);
         controls.update();
         return true;
-      }
+      },
+      en1176: () => ({ ...lastEnStatus }),
+      kids: () => PLAY_KIDS.map((k) => ({
+        idx: k.idx, state: k.state, mode: k.mode, targetKey: k.targetKey,
+        x: +k.person.group.position.x.toFixed(2),
+        y: +k.person.group.position.y.toFixed(2),
+        z: +k.person.group.position.z.toFixed(2)
+      }))
     };
     Object.defineProperty(window.__sp3debug, 'rebuilds', {
       configurable: true,
@@ -5900,8 +6594,9 @@ function ensureStyles() {
   stylesDone = true;
   const st = document.createElement('style');
   st.textContent =
-    '.sp3d-toolbar{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:5;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 16px)}' +
-    '.sp3d-surround{flex-basis:100%;display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:24px}' +
+    '.sp3d-toolbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:4px;row-gap:4px;z-index:5;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}' +
+    '.sp3d-toolbar>*{pointer-events:auto}' +
+    '.sp3d-surround{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}' +
     '.sp3d-surround-title{padding:4px 7px;border-radius:999px;background:rgba(15,23,42,.48);color:#cbd5e1;font:500 10px/1 system-ui,sans-serif}' +
     '.sp3d-btn{appearance:none;border:1px solid rgba(120,130,150,0.45);background:rgba(16,20,28,0.72);color:#e8edf2;' +
     'font:600 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;cursor:pointer;backdrop-filter:blur(4px)}' +
@@ -5913,7 +6608,11 @@ function ensureStyles() {
     '.sp3d-hud-btn:hover{background:#334155;border-color:#38bdf8;color:#38bdf8}' +
     '.sp3d-hud-btn.on{background:#075985;border-color:#38bdf8;color:#f0f9ff}' +
     '.sp3d-hud-hint{font-size:9px;line-height:1.25;color:#94a3b8;margin:0 0 5px;max-width:430px;text-align:center}' +
-    '.sp3d-hud-btn:active{transform:scale(0.96)}';
+    '.sp3d-hud-btn:active{transform:scale(0.96)}' +
+    '.sp3d-en-badge{position:absolute;bottom:10px;right:10px;z-index:6;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;background:rgba(255,255,255,0.95);border:1px solid #151515;color:#151515;font:650 11px/1 "Inter",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}' +
+    '.sp3d-en-badge::before{content:"";width:7px;height:7px;background:#256c47;display:inline-block}' +
+    '.sp3d-en-badge.is-warn{border-color:#f05e0e;color:#151515;background:#fff8f4}' +
+    '.sp3d-en-badge.is-warn::before{background:#f05e0e}';
   document.head.appendChild(st);
 }
 
