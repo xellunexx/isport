@@ -76,12 +76,12 @@ def head(title, desc, canon_path, extra=""):
 <link rel="stylesheet" href="/assets/css/header.css">
 <style>{CSS}</style>{extra}</head><body><div class="wrap">
 <header class="hdr" id="hdr" data-shell="static"><a class="logo" href="/">Инфра<b>Концепт</b></a>
-<nav class="hdr-nav" id="hdrNav"><a href="/catalog.html">Продукти</a><a href="/catalog.html#/c?cat=flooring">Настилки</a><a href="/#aud">За кого</a><a href="/uslugi.html">Услуги</a><a href="/projects.html">Обекти</a><a href="/#brands">Производители</a><a href="/catalog.html">Каталози</a><a href="/about.html">За нас</a><a href="/#contacts">Контакти</a></nav></header>
+<nav class="hdr-nav" id="hdrNav"><a href="/catalog.html">Продукти</a><a href="/catalog.html#/c?cat=flooring">Настилки</a><a href="/#aud">За кого</a><a href="/uslugi.html">Услуги</a><a href="/projects.html">Обекти</a><a href="/brand.html">Производители</a><a href="/catalogs.html">Каталози</a><a href="/about.html">За нас</a><a href="/kontakti.html">Контакти</a></nav></header>
 """
 
 
 def foot():
-    return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg<br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div>
+    return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg · <a href="/obshi-usloviya.html">Общи условия</a> · <a href="/rosehill/">Rosehill Group</a> · <a href="/sanisphere/">Sanisphere</a><br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div>
 <script src="/data/menu.js"></script><script src="/data/brands.js"></script><script src="/assets/js/aud-icons.js"></script><script src="/assets/js/header.js"></script></body></html>"""
 
 
@@ -296,7 +296,7 @@ def main(argv=None):
             f'<div class="crum"><a href="/">Начало</a> · Каталог</div><h1>{escape(ct)}</h1><p>{len(plist)} продукта.</p><div class="grid2">{grid}</div><a class="cta" href="/#/c?cat={ck}">Разгледай с филтри</a>' + foot()
         write_page(web_root, f"cat/{ck}", html)
         site_urls.append(f"/cat/{ck}/")
-    print("cat pages: 4")
+    print("cat pages:", len(CAT_T))
 
     # ---------- audiences ----------
     for t in targets:
@@ -322,6 +322,40 @@ def main(argv=None):
             pth = "/" + f["url"].split("infraconcept.bg/", 1)[-1]
             redirects[pth] = f"/project/{i}/"
     print("project pages:", len(facilities))
+
+    # ---------- canonical multi-page & hub routes + legacy redirects ----------
+    canonical_pages = [
+        "/catalog.html",
+        "/brand.html",
+        "/uslugi.html",
+        "/uslugi-regioni.html",
+        "/uslugi-personalizirani.html",
+        "/uslugi-montazh.html",
+        "/uslugi-nastilki-narachnik.html",
+        "/uslugi-poseshtaemost-gdpr.html",
+        "/about.html",
+        "/filosofiya.html",
+        "/projects.html",
+        "/kontakti.html",
+        "/catalogs.html",
+        "/matinale.html",
+        "/karieri.html",
+        "/obshi-usloviya.html",
+        "/rosehill/",
+        "/sanisphere/",
+    ]
+    site_urls.extend(canonical_pages)
+
+    redirects.update({
+        "/kontakti/": "/kontakti.html",
+        "/katalozi/": "/catalogs.html",
+        "/obshi-usloviya/": "/obshi-usloviya.html",
+        "/uslugi/": "/uslugi.html",
+        "/blog.html": "/matinale.html",
+        "/news.html": "/matinale.html",
+        "/img/logo-infraconcept.png": "/img/brands/infra.png",
+        "/assets/css/feedback-ui.css": "/assets/css/site.css",
+    })
 
     # ---------- sitemap / robots / redirects ----------
     urls = ["/"] + sorted(set(site_urls))
