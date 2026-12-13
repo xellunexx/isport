@@ -37,15 +37,16 @@ brands = json.loads(brands_json)
 CAT_T = {"play": "Игра", "park": "Парк", "sport": "Спорт", "flooring": "Настилки"}
 
 CSS = """
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',sans-serif;background:#f2efe7;color:#22241d;line-height:1.55}
+*{box-sizing:border-box}:root{--fd:"Inter",system-ui,sans-serif;--fb:"Sofia Sans","Inter",system-ui,sans-serif}body{margin:0;font-family:var(--fb);background:#f2efe7;color:#22241d;line-height:1.55}
 .wrap{max-width:960px;margin:0 auto;padding:1.4rem 1.1rem 3rem}
 header{padding:1rem 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
-.logo{font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:#22241d}
+.logo{font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:#22241d}
 .logo b{color:#d14d0f}
 nav a{margin-left:1rem;color:#5c584b;font-size:.9rem;text-decoration:none}
 nav a:hover{color:#d14d0f}
 .crum{color:#8b8677;font-size:.8rem;margin:1rem 0}
 .crum a{color:#8b8677}
+h1,h2,h3{font-family:var(--fd)}
 h1{font-size:1.9rem;margin:.2rem 0 .6rem;line-height:1.15}
 h2{font-size:1.15rem;margin:2rem 0 .7rem;text-transform:uppercase;letter-spacing:.05em;color:#5c584b}
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:1.6rem;align-items:start}
@@ -73,13 +74,16 @@ def head(title, desc, canon_path, extra=""):
 <link rel="canonical" href="{HOST}{canon_path}">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc[:158])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{HOST}{canon_path}">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/header.css">
 <style>{CSS}</style>{extra}</head><body><div class="wrap">
-<header><a class="logo" href="/">Инфра<b>Концепт</b></a>
-<nav><a href="/#catalog">Каталог</a><a href="/#aud">За кого</a><a href="/#proj">Проекти</a><a href="/#contacts">Контакти</a></nav></header>
+<header class="hdr" id="hdr" data-shell="static"><a class="logo" href="/">Инфра<b>Концепт</b></a>
+<nav class="hdr-nav" id="hdrNav"><a href="/catalog.html">Продукти</a><a href="/catalog.html#/c?cat=flooring">Настилки</a><a href="/#aud">За кого</a><a href="/uslugi.html">Услуги</a><a href="/projects.html">Обекти</a><a href="/#brands">Производители</a><a href="/catalog.html">Каталози</a><a href="/about.html">За нас</a><a href="/#contacts">Контакти</a></nav></header>
 """
 
 def foot():
-    return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg<br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div></body></html>"""
+    return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg<br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div>
+<script src="/data/menu.js"></script><script src="/data/brands.js"></script><script src="/assets/js/aud-icons.js"></script><script src="/assets/js/header.js"></script></body></html>"""
 
 def write(rel, html):
     p = os.path.join(WEB, *rel.split("/"), "index.html")

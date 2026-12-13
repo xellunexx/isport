@@ -1,0 +1,250 @@
+/* header.css — Unified infraconcept.bg header IA (Item 10) + clickable "ЗА КОГО" 6-pictogram popover (Item 5).
+   Scoped under html:not([data-hdr-v2="0"]) so setting data-hdr-v2="0" cleanly restores legacy .hdr styles. */
+
+html:not([data-hdr-v2="0"]) .hdr {
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  gap: .9rem;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-nav {
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  flex-wrap: nowrap;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-nav .hdr-link,
+html:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .42rem .62rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--dim, #615c4f);
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-nav .hdr-link:hover,
+html:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn:hover,
+html:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn[aria-expanded="true"] {
+  color: var(--ink, #22241d);
+  background: var(--panel2, #f4f1e8);
+}
+
+html:not([data-hdr-v2="0"]) .hdr-aud-btn[aria-expanded="true"] {
+  color: var(--acc2, #c9480a);
+}
+
+html:not([data-hdr-v2="0"]) .hdr-caret {
+  font-size: .72em;
+  opacity: .75;
+  transition: transform .16s ease;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-btn[aria-expanded="true"] .hdr-caret {
+  transform: rotate(180deg);
+}
+
+/* ---- Dropdown panels (Продукти & Настилки 2-col) ---- */
+html:not([data-hdr-v2="0"]) .hdr-dd-panel,
+html:not([data-hdr-v2="0"]) .aud-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 90;
+  background: var(--panel, #ffffff);
+  color: var(--ink, #22241d);
+  border: 1px solid var(--line2, rgba(34, 36, 29, .18));
+  border-radius: var(--r-lg, 16px);
+  box-shadow: var(--sh2, 0 16px 48px rgba(24, 22, 16, .18));
+  padding: 1rem 1.15rem;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--products {
+  min-width: 580px;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring {
+  min-width: 460px;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: 1rem;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-grid--2 {
+  grid-template-columns: repeat(2, minmax(190px, 1fr));
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--acc2, #c9480a);
+  text-decoration: none;
+  padding-bottom: .4rem;
+  margin-bottom: .45rem;
+  border-bottom: 1px solid var(--line, rgba(34, 36, 29, .12));
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .28rem;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-col li a {
+  display: block;
+  padding: .24rem .35rem;
+  border-radius: 6px;
+  font-family: var(--fb, "Sofia Sans", "Inter", sans-serif);
+  font-size: .88rem;
+  color: var(--ink, #22241d);
+  text-decoration: none;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-col li a:hover {
+  background: var(--panel2, #f4f1e8);
+  color: var(--acc2, #c9480a);
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-foot {
+  margin-top: .8rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--line, rgba(34, 36, 29, .12));
+  text-align: right;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-foot a {
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--acc2, #c9480a);
+  text-decoration: none;
+}
+
+/* ---- "ЗА КОГО" 6-Pictogram Popover (Item 5) ---- */
+html:not([data-hdr-v2="0"]) .aud-popover {
+  min-width: 600px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-head {
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--faint, #8b8677);
+  margin-bottom: .75rem;
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(170px, 1fr));
+  gap: .65rem;
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-card {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem .75rem;
+  border: 1px solid var(--line, rgba(34, 36, 29, .12));
+  border-radius: var(--r-md, 12px);
+  background: var(--bg2, #faf8f3);
+  text-decoration: none;
+  color: var(--ink, #22241d);
+  transition: border-color .16s ease, transform .16s ease, background .16s ease;
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-card:hover,
+html:not([data-hdr-v2="0"]) .aud-pop-card:focus-visible {
+  border-color: var(--acc, #f05e0e);
+  background: var(--panel, #ffffff);
+  transform: translateY(-1px);
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-ic {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--panel, #ffffff);
+  color: var(--acc2, #c9480a);
+  border: 1px solid var(--line, rgba(34, 36, 29, .1));
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-ic svg {
+  width: 34px;
+  height: 34px;
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-txt {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-txt b {
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+html:not([data-hdr-v2="0"]) .aud-pop-txt small {
+  font-family: var(--fb, "Sofia Sans", "Inter", sans-serif);
+  font-size: .75rem;
+  color: var(--dim, #615c4f);
+  line-height: 1.25;
+}
+
+/* ---- Responsive / Mobile Drawer ---- */
+@media (max-width: 1120px) {
+  html:not([data-hdr-v2="0"]) .hdr-dd-panel,
+  html:not([data-hdr-v2="0"]) .aud-popover {
+    position: static;
+    transform: none;
+    min-width: 0;
+    width: 100%;
+    margin-top: .35rem;
+    box-shadow: none;
+  }
+  html:not([data-hdr-v2="0"]) .hdr-dd-grid,
+  html:not([data-hdr-v2="0"]) .aud-pop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  html:not([data-hdr-v2="0"]) .hdr-dd-grid,
+  html:not([data-hdr-v2="0"]) .aud-pop-grid {
+    grid-template-columns: 1fr;
+  }
+}
