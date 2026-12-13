@@ -30,7 +30,7 @@ console.log("brands used:", [...usedBrands].join(", "));
 
 // 3. facet vocab sanity
 const cats = new Set(products.map(p => p.cat));
-for (const c of cats) if (!["play", "park", "sport", "flooring"].includes(c)) bad(`unknown cat ${c}`);
+for (const c of cats) if (!["play", "park", "sport", "flooring", "pieto"].includes(c)) bad(`unknown cat ${c}`);
 const purps = new Set(products.map(p => p.purp));
 console.log("cats:", [...cats].join(","), " (", purps.size, "purposes )");
 

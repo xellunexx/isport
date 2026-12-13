@@ -63,10 +63,10 @@ test("Item 2 / Q3=A: IC_DATA.products preserves 2,579 baseline SKUs and adds >= 
   const data = loadCatalog();
   assert.ok(Array.isArray(data.products), "IC_DATA.products must be an array");
 
-  const nonCk = data.products.filter(p => p.brand !== "conradi-kaiser");
+  const nonCk = data.products.filter(p => p.brand !== "conradi-kaiser" && p.brand !== "pieto");
   const ck = data.products.filter(p => p.brand === "conradi-kaiser");
 
-  assert.equal(nonCk.length, 2579, `baseline non-Conradi SKU count must remain 2579, got ${nonCk.length}`);
+  assert.equal(nonCk.length, 2579, `baseline non-Conradi/non-PIETO SKU count must remain 2579, got ${nonCk.length}`);
   assert.ok(ck.length >= 20, `expected >= 20 conradi-kaiser SKUs, got ${ck.length}`);
   assert.equal(data.count, data.products.length, "IC_DATA.count must equal IC_DATA.products.length");
 
@@ -162,8 +162,9 @@ test("Item 2 rollback: tools/build_data.py cleanly restores exact 2,579-SKU base
     ctx.globalThis = ctx;
     vm.runInNewContext(readFileSync(outJs, "utf8"), ctx);
     const rolled = ctx.window.IC_DATA;
-    assert.equal(rolled.products.length, 2579, `rollback must restore 2579 SKUs, got ${rolled.products.length}`);
-    assert.equal(rolled.count, 2579, "rollback IC_DATA.count must equal 2579");
+    const rolledBase = rolled.products.filter(p => p.brand !== "pieto");
+    assert.equal(rolledBase.length, 2579, `rollback must restore 2579 baseline SKUs (excl. pieto), got ${rolledBase.length}`);
+    assert.equal(rolled.count, rolled.products.length, "rollback IC_DATA.count must equal products.length");
     assert.equal(
       rolled.products.filter(p => p.brand === "conradi-kaiser").length,
       0,

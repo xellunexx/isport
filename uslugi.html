@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M9 23V9h4v14zm10 0V9h4v14z' fill='%23101214'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/main.css?v=20261202mobile2">
 <link rel="stylesheet" href="assets/css/header.css?v=20261213s1">
+<link rel="stylesheet" href="assets/css/services-pages.css?v=20261213s5">
 <link rel="stylesheet" href="assets/css/feedback-ui.css?v=20261015fb3">
 <script>try{var __p=JSON.parse(localStorage.getItem("ic-admin")||"{}");document.documentElement.dataset.theme=__p.theme==="custom"?"light":(__p.theme||"light");}catch(e){}</script>
 <script src="/assets/js/intro.js?v=20261202intro5"></script>
@@ -17,7 +18,8 @@
 <!-- ══════════ HEADER ══════════ -->
 <header class="hdr" id="hdr">
   <a class="logo" href="index.html" aria-label="Infraconcept">
-    <img class="logo-img" src="img/logo-infraconcept.png" alt="Инфра Концепт ООД">
+    <svg viewBox="0 0 32 32" class="logo-mark" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--acc)"/><path d="M9 23V9h4v14zm10 0V9h4v14z" fill="#101214"/></svg>
+    <span class="logo-word">Инфра<b>Концепт</b></span>
   </a>
   <nav class="hdr-nav" id="hdrNav" aria-label="Sections">
     <a href="catalog.html" data-navk="menu_catalog">Каталог</a>
@@ -46,6 +48,44 @@
     <h1 data-sv="heroT">Нашите <em>възможности.</em></h1>
     <p class="pg-sub" data-sv="heroD">Цялостни решения за всяко външно пространство за игра и спорт. Изградени за сигурност.</p>
     <div class="sv-hero-im ab-rv"><img src="img/fac/nova-detska-ploshtadka-v-kompleks-perla_1.webp" alt="Изградена детска площадка" loading="eager"></div>
+  </section>
+
+  <!-- ══════════ SPECIALIZED PLAYGONES FRANCHISE SERVICES HUB (Slice 5) ══════════ -->
+  <section class="svp-hub-band" id="specialized-services">
+    <h2>Специализирани услуги и технически наръчници</h2>
+    <p>Като официален франчайз партньор на Playgones и представител на SportKapt и PIETO® за България, Инфра Концепт предлага пет специализирани направления:</p>
+    <div class="svp-grid svp-grid--5">
+      <a class="svp-card" href="uslugi-regioni.html">
+        <img class="svp-card-img" src="img/services/svc-regioni-1.webp" alt="Във вашия регион — цяла България" loading="lazy">
+        <h3>Във вашия регион</h3>
+        <p>Интерактивна карта на България, 51 реализирани обекта и регионални мениджъри за Южна и Северна България.</p>
+        <span class="svp-card-meta">Към картата и регионите →</span>
+      </a>
+      <a class="svp-card" href="uslugi-personalizirani.html">
+        <img class="svp-card-img" src="img/services/svc-personalizirani-1.webp" alt="Персонализирани детски площадки" loading="lazy">
+        <h3>Персонализирани площадки</h3>
+        <p>4 авторски дизайнерски подписа, 4-стъпков студиен процес и 3D конфигуратор за индивидуални проекти.</p>
+        <span class="svp-card-meta">Към дизайн студиото →</span>
+      </a>
+      <a class="svp-card" href="uslugi-montazh.html">
+        <img class="svp-card-img" src="img/services/svc-montazh-1.webp" alt="Монтаж от собствени екипи" loading="lazy">
+        <h3>Монтаж от наши екипи</h3>
+        <p>Собствени сертифицирани бригади, чеклист по БДС EN 1176 / EN 1177 и отговори на 7 ключови въпроса.</p>
+        <span class="svp-card-meta">Към методологията →</span>
+      </a>
+      <a class="svp-card" href="uslugi-nastilki-narachnik.html">
+        <img class="svp-card-img" src="img/services/svc-nastilki-1.webp" alt="Наръчник за ударопоглъщащи настилки" loading="lazy">
+        <h3>Наръчник за настилки</h3>
+        <p>Таблица EN 1177 / HIC по височина на падане и сравнение на лят EPDM, каучукови плочи и корк Corkeen.</p>
+        <span class="svp-card-meta">Към HIC наръчника →</span>
+      </a>
+      <a class="svp-card" href="uslugi-poseshtaemost-gdpr.html">
+        <img class="svp-card-img" src="img/services/svc-poseshtaemost-1.webp" alt="Измерване на посещаемостта със SportKapt" loading="lazy">
+        <h3>Посещаемост &amp; SportKapt</h3>
+        <p>Анонимни сензори SportKapt за спортни терени без видеозапис и без лични данни (GDPR / CNIL).</p>
+        <span class="svp-card-meta">Към SportKapt &amp; GDPR →</span>
+      </a>
+    </div>
   </section>
 
   <!-- ══════════ CAPABILITIES (Gebal: sticky left title + nav card │ sections + image cards) ══════════ -->
@@ -132,7 +172,7 @@
           <figure class="svcc ab-rv"><img src="img/fac/настилка-с-pu-финиш-decathlon_1.webp" alt="" loading="lazy"><figcaption data-sv="s6p3">Изкуствена трева, плочи и тартанови писти</figcaption></figure>
           <figure class="svcc ab-rv"><img src="img/fac/podmyana-na-nastilka-na-igrishte_1.webp" alt="" loading="lazy"><figcaption data-sv="s6p4">Подготовка на основа, полагане и фугиране до ключ</figcaption></figure>
         </div>
-        <a class="svc-go" href="catalog.html#/c?cat=flooring" data-sv="s6go">21 настилки в каталога →</a>
+        <a class="svc-go" href="catalog.html#/c?cat=flooring" data-sv="s6go">119 настилки в каталога →</a>
       </section>
     </div>
   </div>
@@ -253,6 +293,8 @@ window.__bootWatch = setTimeout(function () {
 <script src="assets/js/admin.js?v=202608311232"></script>
 <script src="assets/js/feedback.js?v=20261129m4"></script>
 <script src="assets/js/uslugi.js?v=20261101gb5"></script>
+<script src="data/services-pages.js?v=20261213s5"></script>
+<script src="assets/js/services-pages.js?v=20261213s5"></script>
 <script src="data/menu.js?v=20261213s1"></script>
 <script src="assets/js/aud-icons.js?v=20261213s1"></script>
 <script src="assets/js/header.js?v=20261213s1"></script>

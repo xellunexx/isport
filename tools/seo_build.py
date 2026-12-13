@@ -22,7 +22,13 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(BASE, ".server", "webroot")
 HOST = "https://compromise-secondary-bill-nails.trycloudflare.com"  # canonical host (swap at domain time)
 
-CAT_T = {"play": "Игра", "park": "Парк", "sport": "Спорт", "flooring": "Настилки"}
+CAT_T = {
+    "play": "Детски площадки",
+    "sport": "Спортно оборудване",
+    "flooring": "Настилки",
+    "park": "Градски дизайн",
+    "pieto": "Пието",
+}
 
 CSS = """
 *{box-sizing:border-box}:root{--fd:"Inter",system-ui,sans-serif;--fb:"Sofia Sans","Inter",system-ui,sans-serif}body{margin:0;font-family:var(--fb);background:#f2efe7;color:#22241d;line-height:1.55}

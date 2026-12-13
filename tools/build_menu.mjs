@@ -15,8 +15,9 @@ const T = window.IC_I18N.t;
 const UNIVERSES = [
   ["play", "img/fac/childrens-playground-midalidare-hotel-spa-resort-mogilovo-village_1.webp"],
   ["sport", "img/fac/sinya-lekoatleticheska-pista_1.webp"],
-  ["park", "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp"],
   ["flooring", "img/fac/samorazlivna-kauchukova-nastilka-v-uchilishte-v-krumovgrad_1.webp"],
+  ["park", "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp"],
+  ["pieto", "img/p/pieto-scene-mairie.webp"],
 ];
 const label = (lang, key) => (T[lang] && T[lang][key]) || T.bg[key] || key;
 const LANGS = window.IC_I18N.langs.map(l => l.id);
@@ -24,7 +25,7 @@ const perLang = key => Object.fromEntries(LANGS.map(l => [l, label(l, key)]));
 
 // Concept 4 header labels in every site language (main nav, utility row, mega-menu strings).
 const NAV_KEYS = {
-  play: "cat_play", sport: "cat_sport", park: "cat_park", flooring: "cat_flooring", brands: "brands_t",
+  play: "cat_play", sport: "cat_sport", flooring: "cat_flooring", park: "cat_park", pieto: "cat_pieto", brands: "brands_t",
   projects: "menu_projects", news: "menu_news", about: "menu_about", contacts: "menu_contacts",
   catalog: "menu_catalog", aud: "menu_aud", services: "menu_services", blog: "menu_blog",
   all_products: "all_products", results: "results",

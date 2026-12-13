@@ -5,7 +5,7 @@ window.ICF = (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const MATS = ["wood", "metal", "concrete", "rubber", "cork", "rope", "plastic", "hpl", "turf", "composite"];
-  const CATS = ["play", "park", "sport", "flooring"];
+  const CATS = ["play", "sport", "flooring", "park", "pieto"];
   const PURP_ORDER = { // curated display order inside each cat
     play: ["multiplay", "swings", "springers", "climbers", "rope", "slides", "carousels", "balance",
            "playhouses", "thematic", "sandboxes", "water", "trampoline", "figures", "toddler", "interactive", "other"],
@@ -14,12 +14,14 @@ window.ICF = (function () {
            "dog", "info", "smart", "wells", "fences", "stairs", "other"],
     flooring: ["tiles", "cork", "poured", "acrylic", "epoxy", "pu", "turf", "stone", "gym",
                "ck_floors", "ck_bordering", "ck_walls", "ck_ramps", "ck_design", "ck_metal", "ck_accessories", "other"],
+    pieto: ["pieto_classic", "pieto_themed"],
   };
   const CAT_ICONS = {
     play: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 4v6m8-6v6M5 7c0 2.5 1.6 4 4 4s4-1.5 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="15.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
     park: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 11h16M7 11v3m10-3v3M5 20l1.4-6m11.2 6L19 14M9 20l.9-3.6M15 20l-.9-3.6M8.5 11V6.5L12 4l3.5 2.5V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     sport: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M3 12h2m14 0h2M7 8v8m10-8v8M7 10h10M7 14h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>',
     flooring: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 7l8-4 8 4-8 4-8-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    pieto: '<svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 10.5h5l1.2 4.5H13.5v5.5h-3V15H8.3l1.2-4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   };
 
   const T = k => (window.ICT ? ICT(k) : k);

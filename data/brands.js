@@ -420,25 +420,49 @@ window.IC_BRANDS = {
     website: "https://sanisphere-fr.com/",
     featuredSeries: ["Sanilight", "Sanimagine", "Sanimax", "Sanipop", "Saniter"]
   },
+  pieto: {
+    name: "PIETO®", country: "FR", est: 2019, enabled: true,
+    tagline: {
+      bg: "Френски силуети за пътна безопасност около училища, детски градини и пешеходни пътеки",
+      en: "French-made pedestrian road-safety silhouettes for schools and urban crossings"
+    },
+    d: {
+      bg: "100% проектирани и произведени във Франция защитни силуети за пътна безопасност — официален представител за България: Инфра Концепт.",
+      en: "100% designed and made in France pedestrian safety silhouettes — official Bulgarian representative: Infraconcept."
+    },
+    longDesc: {
+      bg: "PIETO® създава емблематичните френски силуети за пътна безопасност, инсталирани в хиляди европейски общини пред училища, детски градини, пешеходни пътеки, велоалеи и достъпни маршрути. Изработени от устойчив на удари и UV лъчи високоплътен полиетилен (PEHD) с 5 доказани ефекта: безопасност, информираност, видимост, обособяване на зони и позитивно въздействие. Инфра Концепт е официален представител на PIETO® за България.",
+      en: "PIETO® designs and manufactures iconic pedestrian road-safety silhouettes deployed across European municipalities near schools, kindergartens, crosswalks, bike lanes, and accessible routes. Crafted in France from UV-stabilized HDPE with standard concrete anchoring or tamper-proof base plates. Infraconcept is the official representative of PIETO® in Bulgaria."
+    },
+    heroImg: "img/p/pieto-scene-mairie.webp",
+    gallery: [
+      "img/p/pieto-scene-mairie.webp",
+      "img/p/pieto-scene-velo.webp",
+      "img/p/pieto-scene-rural.webp"
+    ],
+    certs: ["100% Made in France", "UV-Stabilized PEHD", "RAL Customisable", "Anti-Tamper Fixing"],
+    website: "https://www.pieto.eu/bg/",
+    featuredSeries: ["PIETO® Класически силуети", "Други силуети на PIETO®"]
+  },
   sportkapt: {
-    name: "SportKapt", country: "FR", est: 2021, enabled: false,
+    name: "SportKapt", country: "FR", est: 2021, enabled: true,
     tagline: {
       bg: "Анонимно измерване на посещаемостта на спортни зони по GDPR/CNIL",
       en: "GDPR/CNIL-compliant anonymous sports facility attendance sensing"
     },
     d: {
-      bg: "Анонимни сензори и аналитични табла за измерване на посещаемостта на открити спортни терени.",
-      en: "Anonymous sensors and KPI dashboards for measuring outdoor sports facility usage."
+      bg: "Анонимни сензори и аналитични табла за измерване на посещаемостта на открити спортни терени — официален представител за България: Инфра Концепт.",
+      en: "Anonymous sensors and KPI dashboards for measuring outdoor sports facility usage — official local representative: Infraconcept."
     },
     longDesc: {
-      bg: "SportKapt предоставя неинтрузивни сензорни системи за анонимно отчитане на натоварването на многофункционални игрища, скейтпаркове и стрийт фитнес зони без видеозапис и без съхранение на лични данни (в съответствие с GDPR/CNIL). Позицията е конфигурирана с feature flag до финализиране на търговско споразумение.",
-      en: "SportKapt delivers anonymous occupancy sensors and usage analytics for multi-sport arenas, skateparks, and outdoor gyms with zero video capture or PII storage (GDPR/CNIL compliant). Currently gated behind feature flag pending commercial agreement."
+      bg: "SportKapt предоставя неинтрузивни сензорни системи за анонимно отчитане на натоварването на многофункционални игрища, скейтпаркове, детски площадки и стрийт фитнес зони без видеозапис и без съхранение на лични данни — в пълно съответствие с GDPR и изискванията на CNIL. Инфра Концепт е официален местен представител за България с доставка, монтаж и пускане на аналитичния портал.",
+      en: "SportKapt delivers anonymous occupancy sensors and usage analytics for multi-sport arenas, skateparks, playgrounds, and outdoor gyms with zero video capture and zero PII storage in full GDPR/CNIL compliance. Infraconcept is the official local representative in Bulgaria providing supply, installation, and KPI portal onboarding."
     },
     heroImg: "img/fac/sportna-ploshtadka-s-izkustvena-trevna-nastilka-parvomay_1.webp",
     gallery: [
       "img/fac/sportna-ploshtadka-s-izkustvena-trevna-nastilka-parvomay_1.webp"
     ],
-    certs: ["GDPR / CNIL Compliant", "Zero PII / No Video"],
+    certs: ["GDPR / CNIL Compliant", "Zero PII / No Video", "IP67 Outdoor Sensor"],
     website: "https://sportkapt.com/",
     featuredSeries: ["Attendance Sensors", "Usage KPI Portal"]
   }

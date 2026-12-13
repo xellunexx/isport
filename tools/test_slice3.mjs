@@ -191,8 +191,8 @@ test("Item 1 & D5=A: IC_BRANDS contains all 14 infraconcept.bg brands + conradi-
   const enabledCount = Object.values(BRANDS).filter(b => b && b.enabled !== false).length;
   assert.ok(enabledCount >= 17, `expected >= 17 enabled brands, got ${enabledCount}`);
 
-  assert.ok(BRANDS.sportkapt, "feature-flagged partner 'sportkapt' must exist in IC_BRANDS");
-  assert.equal(BRANDS.sportkapt.enabled, false, "D5=A requires sportkapt.enabled === false");
+  assert.ok(BRANDS.sportkapt, "partner 'sportkapt' must exist in IC_BRANDS");
+  assert.equal(BRANDS.sportkapt.enabled, true, "D5=B requires sportkapt.enabled === true");
 });
 
 test("Item 1 & Item 4 schema: every IC_BRANDS entry has img/brands/<slug>.png and extended fields (longDesc, certs, website)", () => {
@@ -266,7 +266,7 @@ test("Item 4: brand.html, assets/js/brand.js, assets/css/brand.css render series
     assert.match(html, new RegExp(`catalog\\.html#/c\\?brand=${slug}(?:&|&amp;)q=`), `series card for ${slug} must deep-link to catalog brand+series filter`);
   }
 
-  // Disabled partner sportkapt must not render as an active landing page
+  // Enabled partner sportkapt (D5=B) must render an active brand landing page
   const { doc: skDoc, brandRoot: skRoot, location: skLoc } = makeBrandDom("?b=sportkapt");
   const skCtx = {
     window: {},
@@ -287,8 +287,32 @@ test("Item 4: brand.html, assets/js/brand.js, assets/css/brand.css render series
   unrefTimers(skCtx);
   vm.runInNewContext(read("assets/js/store.js"), skCtx);
   vm.runInNewContext(read("assets/js/brand.js"), skCtx);
-  assert.doesNotMatch(skRoot.innerHTML, /data-brand-inquiry="sportkapt"/, "sportkapt (enabled:false) must NOT render an active brand inquiry page");
-  assert.doesNotMatch(skRoot.innerHTML, /sportkapt\.com/i, "sportkapt (enabled:false) must NOT expose external branding");
+  assert.match(skRoot.innerHTML, /data-brand-inquiry="sportkapt"/, "D5=B: sportkapt (enabled:true) must render an active brand inquiry page");
+  assert.match(skRoot.innerHTML, /sportkapt\.com/i, "D5=B: sportkapt (enabled:true) must expose official partner link");
+
+  // Generic enabled:false hiding verified via in-memory synthetic disabled brand
+  const { doc: disDoc, brandRoot: disRoot, location: disLoc } = makeBrandDom("?b=_synthetic_disabled");
+  const disCtx = {
+    window: {},
+    document: disDoc,
+    location: disLoc,
+    localStorage: { getItem: () => null, setItem() {} },
+    history: { pushState() {} },
+    addEventListener: () => {},
+    URLSearchParams,
+    encodeURIComponent,
+    decodeURIComponent,
+  };
+  disCtx.window = disCtx;
+  disCtx.globalThis = disCtx;
+  disCtx.window.IC_DATA = data;
+  disCtx.window.IC_I18N = i18n;
+  disCtx.window.IC_BRANDS = { ...brands, _synthetic_disabled: { ...brands.sportkapt, name: "Synthetic Disabled", enabled: false, website: "https://disabled.example/" } };
+  unrefTimers(disCtx);
+  vm.runInNewContext(read("assets/js/store.js"), disCtx);
+  vm.runInNewContext(read("assets/js/brand.js"), disCtx);
+  assert.doesNotMatch(disRoot.innerHTML, /data-brand-inquiry="_synthetic_disabled"/, "enabled:false brand must NOT render an active brand inquiry page");
+  assert.doesNotMatch(disRoot.innerHTML, /disabled\.example/i, "enabled:false brand must NOT expose external branding");
 });
 
 test("Item 4 (0-SKU editorial & ungrouped): 0-SKU enabled brands render editorial copy, gallery, certs & inquiry CTA without empty grid", () => {
@@ -432,7 +456,7 @@ test("Item 4 routing & rollback: #brandsGrid skips sportkapt, routes click to br
   vm.runInNewContext(read("assets/js/app.js"), ctx);
 
   assert.ok(brandsClickFn, "#brandsGrid must attach a click listener");
-  assert.doesNotMatch(brandsGrid.innerHTML, /data-brand="sportkapt"/, "#brandsGrid must hide sportkapt when enabled === false");
+  assert.match(brandsGrid.innerHTML, /data-brand="sportkapt"/, "D5=B: #brandsGrid must render sportkapt when enabled === true");
   assert.match(brandsGrid.innerHTML, /data-brand="conradi-kaiser"/, "#brandsGrid must render enabled partner conradi-kaiser");
 
   const tile = makeMiniEl("a");
@@ -485,7 +509,7 @@ test("Item 4 & D5=A SEO: tools/seo_build.py generates series-grouped /brand/<slu
     assert.match(conradiHtml, /Conradi\+Kaiser/, "SEO /brand/conradi-kaiser/index.html must be generated");
     assert.doesNotMatch(conradiHtml, /<div class="grid2"><\/div>/, "0-SKU SEO brand page must not render empty grid2");
 
-    assert.equal(existsSync(join(tmpOut, "brand/sportkapt/index.html")), false, "disabled partner sportkapt must NOT get a /brand/sportkapt/ SEO page");
+    assert.equal(existsSync(join(tmpOut, "brand/sportkapt/index.html")), true, "D5=B: enabled partner sportkapt must get a /brand/sportkapt/ SEO page");
   } finally {
     rmSync(tmpOut, { recursive: true, force: true });
   }

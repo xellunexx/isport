@@ -13,11 +13,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.join(BASE, "tools") not in sys.path:
     sys.path.insert(0, os.path.join(BASE, "tools"))
-from normalize import normalize_conradi_raw
+from normalize import normalize_conradi_raw, normalize_pieto_raw
 
-ap = argparse.ArgumentParser(description="Build data/catalog.js from normalized catalog + optional additive Conradi+Kaiser crawl.")
+ap = argparse.ArgumentParser(description="Build data/catalog.js from normalized catalog + optional additive Conradi+Kaiser & PIETO® crawls.")
 ap.add_argument("--conradi-raw", default=os.path.join(BASE, "crawl", "conradi.raw.json"),
-                help="Path to crawl/conradi.raw.json (if absent, restores exact 2,579-SKU baseline)")
+                help="Path to crawl/conradi.raw.json (if absent, omits Conradi+Kaiser SKUs)")
+ap.add_argument("--pieto-raw", default=os.path.join(BASE, "crawl", "pieto.raw.json"),
+                help="Path to crawl/pieto.raw.json (if absent, omits PIETO® SKUs)")
 ap.add_argument("--out", default=os.path.join(BASE, "data", "catalog.js"),
                 help="Output JS file path")
 args = ap.parse_args()
@@ -58,7 +60,19 @@ if args.conradi_raw and os.path.exists(args.conradi_raw):
         seen.add(p["id"])
         products.append(p)
         ck_added += 1
-print("conradi-kaiser added:", ck_added, "final total:", len(products))
+print("conradi-kaiser added:", ck_added, "after ck:", len(products))
+
+# ---- additive PIETO® ingestion (Slice 2 / Item 7 / D2=A; absent file -> omits PIETO® SKUs) ----
+pieto_added = 0
+if args.pieto_raw and os.path.exists(args.pieto_raw):
+    pieto_raw = json.load(open(args.pieto_raw, encoding="utf-8"))
+    for p in normalize_pieto_raw(pieto_raw, base_dir=BASE):
+        if p["id"] in seen:
+            continue
+        seen.add(p["id"])
+        products.append(p)
+        pieto_added += 1
+print("pieto added:", pieto_added, "final total:", len(products))
 
 # ---- facilities: download thumbs (first 24 with image) ----
 fac = json.load(open(os.path.join(BASE, "crawl", "facilities.json"), encoding="utf-8"))

@@ -22,10 +22,20 @@
   ];
 
   const PRODUCT_CATS = [
-    ["play", "Игра", "Play", ["proludic", "vinci", "3dprogram", "polfisan"]],
-    ["sport", "Спорт", "Sport", ["hbh", "proludic", "vinci"]],
-    ["park", "Парк", "Park", ["fulco", "proludic", "vinci"]],
-    ["flooring", "Настилки", "Flooring", ["innoflex", "corkeen", "epoxy", "infra"]],
+    ["play", "Детски площадки", "Playgrounds", ["proludic", "vinci", "3dprogram", "polfisan"]],
+    ["sport", "Спортно оборудване", "Sports Equipment", ["hbh", "proludic", "vinci"]],
+    ["flooring", "Настилки", "Flooring", ["conradi-kaiser", "innoflex", "corkeen", "epoxy", "infra"]],
+    ["park", "Градски дизайн", "Urban Design", ["fulco", "proludic", "vinci"]],
+    ["pieto", "Пието", "PIETO®", ["pieto"]],
+  ];
+
+  const SERVICE_LINKS = [
+    ["uslugi.html", "Всички услуги", "All services"],
+    ["uslugi-regioni.html", "Във вашия регион (цяла България)", "In your region (Bulgaria)"],
+    ["uslugi-personalizirani.html", "Персонализирани площадки", "Bespoke playgrounds"],
+    ["uslugi-montazh.html", "Монтаж от наши екипи", "In-house installation"],
+    ["uslugi-nastilki-narachnik.html", "Наръчник за настилки (EN 1177 / HIC)", "Safety surfacing guide (EN 1177)"],
+    ["uslugi-poseshtaemost-gdpr.html", "Измерване на посещаемостта (SportKapt)", "Attendance & GDPR (SportKapt)"],
   ];
 
   const NAV_LABELS = {
@@ -90,6 +100,15 @@
     </div>`;
   }
 
+  function renderServicesDropdown(prefix, L, tr) {
+    const items = SERVICE_LINKS.map(([href, bg, en]) =>
+      `<li><a href="${prefix}${href}">${esc(L === "bg" ? bg : en)}</a></li>`
+    ).join("");
+    return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddServices" role="region" aria-label="${esc(tr.services)}" hidden>
+      <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.services)}</span><ul>${items}</ul></div>
+    </div>`;
+  }
+
   function renderAudPopover(prefix, L, tr) {
     const icons = window.IC_AUD_ICONS || {};
     const list = window.IC_AUD_LIST || Object.keys(icons).map(slug => ({ slug, label: { bg: slug, en: slug }, sub: { bg: "", en: "" } }));
@@ -125,7 +144,10 @@
         <button type="button" class="hdr-btn hdr-aud-btn" data-aud-trigger="1" aria-expanded="false" aria-controls="audPopover">${esc(tr.aud)} <span class="hdr-caret" aria-hidden="true">▾</span></button>
         ${renderAudPopover(prefix, L, tr)}
       </div>
-      <a class="hdr-link" href="${prefix}uslugi.html">${esc(tr.services)}</a>
+      <div class="hdr-item hdr-item--dd">
+        <button type="button" class="hdr-btn" data-dd-trigger="ddServices" aria-expanded="false" aria-controls="ddServices">${esc(tr.services)} <span class="hdr-caret" aria-hidden="true">▾</span></button>
+        ${renderServicesDropdown(prefix, L, tr)}
+      </div>
       <a class="hdr-link" href="${prefix}projects.html">${esc(tr.projects)}</a>
       <a class="hdr-link" href="${toHome("#brands")}">${esc(tr.brands)}</a>
       <a class="hdr-link" href="${prefix}catalog.html">${esc(tr.catalogs)}</a>

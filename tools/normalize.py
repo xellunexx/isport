@@ -20,6 +20,7 @@ BRAND_MAP = {
     "corkeen": "Corkeen", "epoxy": "Epoxy", "green-set": "GreenSet", "one-dna": "ONE-DNA",
     "playnetic": "Playnetic", "sawo": "Sawo", "finture-streetunit": "Finture StreetUnit",
     "conradi+kaiser": "Conradi+Kaiser", "conradi-kaiser": "Conradi+Kaiser",
+    "pieto": "PIETO®", "пието": "PIETO®",
     "настилки": "Инфра Концепт", "infra concept": "Инфра Концепт",
 }
 BRAND_SLUG = {
@@ -27,10 +28,17 @@ BRAND_SLUG = {
     "Polfisan": "polfisan", "Hard Body Hang": "hbh", "Innoflex": "innoflex", "Corkeen": "corkeen",
     "Epoxy": "epoxy", "GreenSet": "greenset", "ONE-DNA": "onedna", "Playnetic": "playnetic",
     "Sawo": "sawo", "Finture StreetUnit": "finture", "Conradi+Kaiser": "conradi-kaiser",
+    "PIETO®": "pieto",
     "Инфра Концепт": "infra",
 }
-CAT_MAP = {"Игра": "play", "Парк": "park", "Спорт": "sport", "Настилки": "flooring"}
+CAT_MAP = {"Игра": "play", "Детски площадки": "play", "Парк": "park", "Градски дизайн": "park",
+           "Спорт": "sport", "Спортно оборудване": "sport", "Настилки": "flooring", "Пието": "pieto"}
 FLOOR_BRANDS = {"innoflex", "corkeen", "epoxy", "greenset", "onedna", "conradi-kaiser"}
+
+PIETO_SNAME_BG = {
+    "pieto_classic": "PIETO® Класически силуети",
+    "pieto_themed": "Други силуети на PIETO®",
+}
 
 CK_SNAME_BG = {
     "ck_floors": "Подови системи",
@@ -229,6 +237,42 @@ def normalize_conradi_raw(raw_payload, base_dir=BASE):
             "img": imgs,
         })
     return out_ck
+
+
+def normalize_pieto_raw(raw_payload, base_dir=BASE):
+    """Normalize PIETO® D2=A crawled silhouettes into catalog.js product rows."""
+    items = raw_payload if isinstance(raw_payload, list) else raw_payload.get("products", [])
+    out_pieto = []
+    for rec in items:
+        subcat = rec.get("subcat", "")
+        if subcat not in PIETO_SNAME_BG:
+            continue
+        slug = clean_title(rec.get("slug", "")).lower()
+        title = clean_title(rec.get("title_bg", "") or rec.get("title_en", ""))
+        if not slug or not title:
+            continue
+        imgs = [im for im in rec.get("images", []) if os.path.exists(os.path.join(base_dir, im))]
+        if not imgs:
+            continue
+        mats = sorted(set(rec.get("mats") or ["plastic", "metal"]))
+        sp = {}
+        if rec.get("dims"):
+            sp["d"] = clean_title(rec["dims"])
+        out_pieto.append({
+            "id": f"pieto-{slug}",
+            "n": title,
+            "code": clean_title(rec.get("code", "")),
+            "cat": "pieto",
+            "brand": "pieto",
+            "series": subcat,
+            "sname": PIETO_SNAME_BG[subcat],
+            "purp": subcat,
+            "mats": mats,
+            "age": None,
+            "sp": sp,
+            "img": imgs,
+        })
+    return out_pieto
 
 
 def run_normalize():

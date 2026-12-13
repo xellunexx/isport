@@ -1,0 +1,272 @@
+{
+  "source_bg": "https://www.pieto.eu/bg/collection-pieto/",
+  "source_en": "https://www.pieto.eu/en/pieto-collection/",
+  "brand": "pieto",
+  "representative": "INFRACONCEPT",
+  "fixing_and_options": {
+    "standard_fixing": {
+      "bg": "Стандартно закрепване: Анкери за бетониране",
+      "en": "Standard fixing: Anchoring bracket"
+    },
+    "options": [
+      {
+        "bg": "Монтажна планка + комплект за закрепване със защита срещу демонтаж",
+        "en": "Base Plate + Tamper-Proof Mounting Kit"
+      },
+      {
+        "bg": "Персонализация: Текст / Лого",
+        "en": "Customisation: Text / Logo"
+      },
+      {
+        "bg": "Цвят по избор от палитрата RAL",
+        "en": "Custom RAL colour"
+      },
+      {
+        "bg": "Удължител за монтаж (Rehausse)",
+        "en": "Mounting Riser"
+      }
+    ]
+  },
+  "products": [
+    {
+      "slug": "classic-red",
+      "code": "PIETO-RED",
+      "subcat": "pieto_classic",
+      "series_bg": "PIETO® Класически силуети",
+      "series_en": "PIETO® Classic Silhouettes",
+      "title_bg": "PIETO® Червено",
+      "title_en": "PIETO® Red",
+      "dims": "153 × 53 cm (PEHD, RAL 3020)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Класически защитен силует PIETO® в червен цвят за максимална видимост на пешеходни пътеки пред училища и детски градини. 100% проектиран и произведен във Франция от високоплътен полиетилен (PEHD) с антикорозионни анкери за бетониране.",
+      "desc_en": "Classic PIETO® red road-safety silhouette for high-visibility pedestrian crossings near schools and kindergartens. 100% designed and made in France from UV-stabilized HDPE with galvanized anchoring brackets.",
+      "images": [
+        "img/p/pieto-classic-red.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "classic-orange",
+      "code": "PIETO-ORG",
+      "subcat": "pieto_classic",
+      "series_bg": "PIETO® Класически силуети",
+      "series_en": "PIETO® Classic Silhouettes",
+      "title_bg": "PIETO® Оранжево",
+      "title_en": "PIETO® Orange",
+      "dims": "153 × 53 cm (PEHD, RAL 2009)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Класически защитен силует PIETO® в оранжев цвят за сигнализиране на зони с повишено внимание и успокояване на автомобилния трафик. Устойчив на удари и атмосферни влияния.",
+      "desc_en": "Classic PIETO® orange road-safety silhouette designed to alert drivers and calm traffic around pedestrian crossings and school zones.",
+      "images": [
+        "img/p/pieto-classic-orange.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "classic-yellow",
+      "code": "PIETO-YEL",
+      "subcat": "pieto_classic",
+      "series_bg": "PIETO® Класически силуети",
+      "series_en": "PIETO® Classic Silhouettes",
+      "title_bg": "PIETO® Жълто",
+      "title_en": "PIETO® Yellow",
+      "dims": "153 × 53 cm (PEHD, RAL 1023)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Класически защитен силует PIETO® в ярко жълт цвят за отлична контрастна видимост през деня и при слаба осветеност. Предлага се със стандартно анкериране или монтажна планка.",
+      "desc_en": "Classic PIETO® bright yellow safety silhouette offering high contrast visibility in daylight and low-light conditions.",
+      "images": [
+        "img/p/pieto-classic-yellow.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "classic-blue",
+      "code": "PIETO-BLU",
+      "subcat": "pieto_classic",
+      "series_bg": "PIETO® Класически силуети",
+      "series_en": "PIETO® Classic Silhouettes",
+      "title_bg": "PIETO® Син",
+      "title_en": "PIETO® Blue",
+      "dims": "153 × 53 cm (PEHD, RAL 5015)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Класически защитен силует PIETO® в син цвят за обособяване на пешеходни зони, паркове и обществени пространства. 100% френско производство с опция за персонализация.",
+      "desc_en": "Classic PIETO® blue silhouette for delimiting pedestrian zones, parks, and public spaces. 100% made in France with optional logo and RAL customisation.",
+      "images": [
+        "img/p/pieto-classic-blue.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "classic-purple",
+      "code": "PIETO-PUR",
+      "subcat": "pieto_classic",
+      "series_bg": "PIETO® Класически силуети",
+      "series_en": "PIETO® Classic Silhouettes",
+      "title_bg": "PIETO® Лилаво",
+      "title_en": "PIETO® Purple",
+      "dims": "153 × 53 cm (PEHD, RAL 4006)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Класически защитен силует PIETO® в лилав цвят, отличаващ се в градската среда и привличащ вниманието на водачите преди пешеходни пресичания и детски зони.",
+      "desc_en": "Classic PIETO® purple safety silhouette that stands out in urban environments and draws driver attention ahead of crossings and play areas.",
+      "images": [
+        "img/p/pieto-classic-purple.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "crayo",
+      "code": "PIETO-CRAYO",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Силует PIETO® с молив",
+      "title_en": "PIETO® Pencil",
+      "dims": "153 × 62 cm (PEHD)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Тематичен силует PIETO® с молив, специално създаден за входовете на училища, детски градини и образователни центрове. Съчетава приветлив дизайн и ефективна пътна сигнализация.",
+      "desc_en": "PIETO® Pencil silhouette tailored for school entrances, kindergartens, and educational campuses—combining friendly visual identity with clear traffic calming.",
+      "images": [
+        "img/p/pieto-crayo.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "potelet-crayo",
+      "code": "PIETO-PEN",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Ограничителен стълб във формата на химикалка",
+      "title_en": "Pen Bollard",
+      "dims": "115 × 14 cm (PEHD / Steel)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Ограничителен антипаркинг стълб PIETO® във формата на химикалка/молив за защита на тротоари и училищни дворове, перфектно допълващ силуетите PIETO®.",
+      "desc_en": "PIETO® Pen Bollard for sidewalk and school-front protection against illegal parking, matching the PIETO® silhouette family.",
+      "images": [
+        "img/p/pieto-potelet-crayo.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "panno",
+      "code": "PIETO-PANNO",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Силует PIETO® с предупредителна табела",
+      "title_en": "PIETO® Sign",
+      "dims": "153 × 68 cm (PEHD)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Силует PIETO® с интегрирана предупредителна табела (Зона 30, Внимание деца, персонализиран текст или общинско лого) за директно информиране на водачите.",
+      "desc_en": "PIETO® Sign silhouette holding an integrated warning board (30 km/h zone, children crossing, custom municipal message or logo).",
+      "images": [
+        "img/p/pieto-panno.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "helo",
+      "code": "PIETO-HELO",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Приветстващ силует PIETO®",
+      "title_en": "PIETO® Helo",
+      "dims": "153 × 60 cm (PEHD)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Приветстващ силует PIETO® Helo с вдигната ръка — позитивен визуален сигнал, който насърчава учтивостта на пътя и спокойното шофиране в жилищни квартали и паркове.",
+      "desc_en": "Welcoming PIETO® Helo silhouette with raised hand—encouraging driver courtesy and calm speeds in residential neighborhoods and parks.",
+      "images": [
+        "img/p/pieto-helo.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "hando",
+      "code": "PIETO-HANDO",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Силует PIETO® в инвалидна количка",
+      "title_en": "PIETO® Disability",
+      "dims": "135 × 75 cm (PEHD)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Приобщаващ силует PIETO® в инвалидна количка за сигнализиране на достъпни маршрути, паркоместа за хора с увреждания, болници и социални центрове.",
+      "desc_en": "Inclusive PIETO® Disability silhouette highlighting accessible routes, PMR parking zones, hospitals, and community facilities.",
+      "images": [
+        "img/p/pieto-hando.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "drapo",
+      "code": "PIETO-DRAPO",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Силует PIETO® със знаме",
+      "title_en": "PIETO® Flag",
+      "dims": "175 × 65 cm (PEHD)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Силует PIETO® със знаме за повишена вертикална видимост отдалеч — идеален за главни булеварди, спортни комплекси, общински събития и паркинги.",
+      "desc_en": "PIETO® Flag silhouette providing extra vertical visibility from afar—ideal for main avenues, sports complexes, municipal events, and parking zones.",
+      "images": [
+        "img/p/pieto-drapo.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    },
+    {
+      "slug": "velo",
+      "code": "PIETO-VELO",
+      "subcat": "pieto_themed",
+      "series_bg": "Други силуети на PIETO®",
+      "series_en": "Other PIETO® silhouettes",
+      "title_bg": "Силует PIETO® с велосипед",
+      "title_en": "PIETO® Cycle",
+      "dims": "153 × 85 cm (PEHD)",
+      "mats": [
+        "plastic",
+        "metal"
+      ],
+      "desc_bg": "Силует PIETO® с велосипед за обезопасяване на велоалеи, споделени улици и пресичания на велосипедисти в градска и паркова среда.",
+      "desc_en": "PIETO® Cycle silhouette for protecting bike lanes, shared streets, and cycle crossings in urban and park environments.",
+      "images": [
+        "img/p/pieto-velo.webp"
+      ],
+      "source_url": "https://www.pieto.eu/bg/collection-pieto/"
+    }
+  ]
+}
