@@ -18,12 +18,16 @@ for subset, body in blocks:
     fam = re.search(r"font-family:\s*'([^']+)'", body).group(1)
     wght = re.search(r"font-weight:\s*([\d ]+)", body).group(1).strip()
     url = re.search(r"url\((https://[^)]+)\)", body).group(1)
+    style = re.search(r"font-style:\s*(\w+)", body).group(1)
     famkey = "sofiac" if "Condensed" in fam else "sofia"
-    fn = f"{famkey}-{subset}.woff2"
-    if (famkey, subset) in got:  # variable font -> single file per subset; ital comes as second face w/ same src
+    # Italic and upright are SEPARATE binaries, and Google lists the italic face first.
+    # Keying only on (family, subset) used to save the italic file under the upright name,
+    # which slanted every upright "Sofia Sans" glyph on the site. Key on style too.
+    fn = f"{famkey}-italic-{subset}.woff2" if style == "italic" else f"{famkey}-{subset}.woff2"
+    if (famkey, style, subset) in got:
         continue
     r = requests.get(url, headers=UA, timeout=30)
     open(os.path.join(FDIR, fn), "wb").write(r.content)
-    got[(famkey, subset)] = fn
+    got[(famkey, style, subset)] = fn
     print(fn, len(r.content))
 print("total:", len(got))

@@ -211,7 +211,7 @@ window.IC_BRANDS = {
     featuredSeries: ["Индустриален Епоксид", "PU Комфорт", "Студена Полиуреа"]
   },
   infra: {
-    name: "Инфра Концепт", country: "BG", est: 2008, own: true, enabled: true,
+    name: "Infraconcept", country: "BG", est: 2008, own: true, enabled: true,
     tagline: {
       bg: "Цялостни InfraPLAY настилки, спортни системи и строителен надзор",
       en: "Turnkey InfraPLAY poured surfacing, sports courts, and engineering"

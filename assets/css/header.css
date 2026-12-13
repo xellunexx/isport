@@ -58,7 +58,10 @@ html:not([data-hdr-v2="0"]) .hdr-btn[aria-expanded="true"] .hdr-caret {
   transform: rotate(180deg);
 }
 
-/* ---- Dropdown panels (Продукти & Настилки 2-col) ---- */
+/* ---- Dropdown panels ----
+   Panel links are NESTED inside #hdrNav, so every rule here resets what top-bar link rules could leak in
+   (padding, underline border, nowrap, uppercase). The leak's source was fixed too: main.css/concepts.css
+   now style only top-level links (.hdr-nav > a). */
 html:not([data-hdr-v2="0"]) .hdr-dd-panel,
 html:not([data-hdr-v2="0"]) .aud-popover {
   position: absolute;
@@ -70,41 +73,90 @@ html:not([data-hdr-v2="0"]) .aud-popover {
   border: 1px solid var(--line2, rgba(34, 36, 29, .18));
   border-radius: var(--r-lg, 16px);
   box-shadow: var(--sh2, 0 16px 48px rgba(24, 22, 16, .18));
-  padding: 1rem 1.15rem;
+  padding: 1.1rem 1.25rem;
+  text-align: left;
+}
+
+/* zero specificity (:where): resets only inherited/UA styling, never overrides a component rule */
+:where(html:not([data-hdr-v2="0"]) .hdr-dd-panel, html:not([data-hdr-v2="0"]) .aud-popover) a {
+  white-space: normal;
+  border-bottom: 0;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--products,
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring,
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--brands {
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--products {
-  min-width: 680px;
+  min-width: 780px;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring {
-  min-width: 460px;
+  min-width: 720px;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc {
+  width: 380px;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--brands {
+  width: min(880px, calc(100vw - 32px));
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(110px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(5, minmax(135px, 1fr));
+  gap: 1.25rem;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-grid--2 {
-  grid-template-columns: repeat(2, minmax(190px, 1fr));
+  grid-template-columns: repeat(2, minmax(200px, 1fr));
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-grid--3 {
+  grid-template-columns: repeat(3, minmax(200px, 1fr));
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 8px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--line, #d9d9d5);
+  /* long names (e.g. "Спортно оборудване", other languages) wrap inside their column instead of
+     running into the next one; min-height keeps all heads of a panel the same height */
+  white-space: normal;
+  box-sizing: border-box;
+  line-height: 1.25;
+  min-height: calc(2.5em + 9px); /* 2 lines + 8px padding + 1px hairline */
+  align-items: flex-end;
   font-family: var(--fd, "Inter", system-ui, sans-serif);
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 700;
+  font-style: normal;
   text-transform: uppercase;
-  letter-spacing: .05em;
-  color: var(--acc2, #c9480a);
+  letter-spacing: .06em;
+  color: var(--ink, #151515);
   text-decoration: none;
-  padding-bottom: .4rem;
-  margin-bottom: .45rem;
-  border-bottom: 1px solid var(--line, rgba(34, 36, 29, .12));
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-head small,
+html:not([data-hdr-v2="0"]) .hdr-dd-col li a small {
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--faint, #8a8a85);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-col ul {
@@ -112,117 +164,225 @@ html:not([data-hdr-v2="0"]) .hdr-dd-col ul {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: .28rem;
+  gap: 0;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-col li a {
-  display: block;
-  padding: .24rem .35rem;
-  border-radius: 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-radius: 0;
   font-family: var(--fb, "Sofia Sans", "Inter", sans-serif);
-  font-size: .88rem;
+  font-size: .86rem;
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--ink, #22241d);
   text-decoration: none;
 }
 
-html:not([data-hdr-v2="0"]) .hdr-dd-col li a:hover {
-  background: var(--panel2, #f4f4f1);
+html:not([data-hdr-v2="0"]) .hdr-dd-col li a:hover,
+html:not([data-hdr-v2="0"]) .hdr-dd-col li a:focus-visible {
   color: var(--acc2, #c9480a);
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-foot {
-  margin-top: .8rem;
-  padding-top: .65rem;
-  border-top: 1px solid var(--line, rgba(34, 36, 29, .12));
+  margin-top: .9rem;
+  padding-top: .7rem;
+  border-top: 1px solid var(--line, #d9d9d5);
   text-align: right;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-foot a {
-  font-size: .84rem;
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .8rem;
   font-weight: 700;
+  color: var(--ink, #151515);
+  text-decoration: none;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-foot a:hover {
+  color: var(--acc2, #c9480a);
+}
+
+/* ---- Производители mega-panel: all enabled brands ---- */
+html:not([data-hdr-v2="0"]) .hdr-dd-head--panel {
+  min-height: 0;
+  margin-bottom: 12px;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc .hdr-dd-head {
+  min-height: 0;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line, #d9d9d5);
+  background: #ffffff;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand:hover {
+  border-color: var(--ink, #151515);
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+  color: var(--ink, #151515);
+  text-decoration: none;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-logo {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-logo img {
+  max-width: 44px;
+  max-height: 30px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-txt b {
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-txt small {
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .68rem;
+  color: var(--faint, #77776f);
+  line-height: 1.3;
+}
+
+html:not([data-hdr-v2="0"]) .hdr-brand-hub {
+  margin: -4px 10px 8px 64px;
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
   color: var(--acc2, #c9480a);
   text-decoration: none;
 }
 
 /* ---- "ЗА КОГО" 6-Pictogram Popover (Item 5) ---- */
 html:not([data-hdr-v2="0"]) .aud-popover {
-  min-width: 600px;
+  width: min(740px, calc(100vw - 32px));
+  padding: 20px 24px;
   left: 50%;
   transform: translateX(-50%);
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-head {
   font-family: var(--fd, "Inter", system-ui, sans-serif);
-  font-size: .74rem;
+  font-size: .72rem;
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--faint, #8b8677);
-  margin-bottom: .75rem;
+  color: var(--faint, #77776f);
+  margin-bottom: 12px;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(170px, 1fr));
-  gap: .65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-card {
   display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: .7rem .75rem;
-  border: 1px solid var(--line, rgba(34, 36, 29, .12));
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line, #d9d9d5);
   border-radius: var(--r-md, 12px);
-  background: var(--bg2, #f6f6f4);
+  background: #ffffff;
   text-decoration: none;
   color: var(--ink, #151515);
-  transition: border-color .16s ease, transform .16s ease, background .16s ease;
+  transition: border-color .16s ease, background .16s ease;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-card:hover,
 html:not([data-hdr-v2="0"]) .aud-pop-card:focus-visible {
-  border-color: var(--acc, #f05e0e);
-  background: var(--panel, #ffffff);
-  transform: translateY(-1px);
+  border-color: var(--ink, #151515);
+  background: #ffffff;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-ic {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: var(--panel, #ffffff);
-  color: var(--acc2, #c9480a);
-  border: 1px solid var(--line, rgba(34, 36, 29, .1));
+  border-radius: 0;
+  background: #f4f4f1;
+  color: var(--ink, #151515);
+  border: 1px solid var(--line, #d9d9d5);
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-ic svg {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-txt {
   display: flex;
   flex-direction: column;
-  gap: .15rem;
+  gap: 4px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-txt b {
   font-family: var(--fd, "Inter", system-ui, sans-serif);
   font-size: .88rem;
-  font-weight: 700;
+  font-weight: 600;
+  font-style: normal;
   line-height: 1.2;
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-txt small {
   font-family: var(--fb, "Sofia Sans", "Inter", sans-serif);
-  font-size: .75rem;
-  color: var(--dim, #615c4f);
-  line-height: 1.25;
+  font-size: .78rem;
+  font-style: normal;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.35;
+  color: #555555;
 }
 
 /* ---- Responsive / Mobile Drawer ---- */
@@ -236,7 +396,12 @@ html:not([data-hdr-v2="0"]) .aud-pop-txt small {
     margin-top: .35rem;
     box-shadow: none;
   }
+  html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc {
+    width: 100%;
+  }
   html:not([data-hdr-v2="0"]) .hdr-dd-grid,
+  html:not([data-hdr-v2="0"]) .hdr-dd-grid--3,
+  html:not([data-hdr-v2="0"]) .hdr-brand-grid,
   html:not([data-hdr-v2="0"]) .aud-pop-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -244,6 +409,9 @@ html:not([data-hdr-v2="0"]) .aud-pop-txt small {
 
 @media (max-width: 600px) {
   html:not([data-hdr-v2="0"]) .hdr-dd-grid,
+  html:not([data-hdr-v2="0"]) .hdr-dd-grid--2,
+  html:not([data-hdr-v2="0"]) .hdr-dd-grid--3,
+  html:not([data-hdr-v2="0"]) .hdr-brand-grid,
   html:not([data-hdr-v2="0"]) .aud-pop-grid {
     grid-template-columns: 1fr;
   }
@@ -281,7 +449,12 @@ html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-popover {
   box-shadow: none;
 }
 
-html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-pop-card {
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-popover {
+  border-color: #151515;
+}
+
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-pop-card,
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-brand {
   border-radius: 0;
   background: #ffffff;
   border-color: #d9d9d5;

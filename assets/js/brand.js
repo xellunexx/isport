@@ -319,9 +319,9 @@ window.IC_BRAND_PAGE = (function () {
           <p class="brand-tagline">${esc(txt(b.tagline, L) || txt(b.d, L))}</p>
           <p class="brand-longdesc">${esc(txt(b.longDesc, L) || txt(b.d, L))}</p>
           ${certsHtml ? `<div class="brand-certs" aria-label="${esc(tr.certsLabel)}">${certsHtml}</div>` : ""}
-          <div class="brand-hero-actions">${catalogBtn}${hubBtn}${inqBtn}${webBtn}</div>
         </div>
         ${mediaHtml}
+        <div class="brand-hero-actions">${catalogBtn}${hubBtn}${inqBtn}${webBtn}</div>
       </section>
       ${catalogSection}
       ${galleryHtml}

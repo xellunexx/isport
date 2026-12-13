@@ -263,14 +263,14 @@ html[data-concept="heritage"] .logo-img {
   padding: 6px 12px
 }
 
-html[data-concept="heritage"] .hdr-nav a {
+html[data-concept="heritage"] .hdr-nav > a {
   border-radius: 0;
   padding: .55rem .7rem;
   letter-spacing: .07em;
   font-size: .76rem
 }
 
-html[data-concept="heritage"] .hdr-nav a.on {
+html[data-concept="heritage"] .hdr-nav > a.on {
   box-shadow: inset 0 -2px var(--acc)
 }
 
@@ -541,18 +541,18 @@ html[data-concept="precision"] .logo-img {
   border-radius: 6px
 }
 
-html[data-concept="precision"] .hdr-nav a {
+html[data-concept="precision"] .hdr-nav > a {
   font-size: .75rem;
   letter-spacing: .1em
 }
 
-html[data-concept="precision"] .hdr-nav a::before {
+html[data-concept="precision"] .hdr-nav > a::before {
   content: "/";
   margin-right: .25rem;
   color: var(--faint)
 }
 
-html[data-concept="precision"] .hdr-nav a.on {
+html[data-concept="precision"] .hdr-nav > a.on {
   color: #50d4c7;
   background: rgba(80, 212, 199, .08)
 }
@@ -856,14 +856,14 @@ html[data-concept="kinetic"] .logo-img {
   padding: 5px 9px
 }
 
-html[data-concept="kinetic"] .hdr-nav a {
+html[data-concept="kinetic"] .hdr-nav > a {
   font-size: .76rem;
   font-weight: 850;
   color: #121212
 }
 
-html[data-concept="kinetic"] .hdr-nav a:hover,
-html[data-concept="kinetic"] .hdr-nav a.on {
+html[data-concept="kinetic"] .hdr-nav > a:hover,
+html[data-concept="kinetic"] .hdr-nav > a.on {
   background: #ff4f00;
   color: #fff
 }
@@ -2213,7 +2213,7 @@ html[data-concept="kinetic"] .pd-miss {
     box-shadow: var(--sh2);
   }
 
-  html[data-concept] body.nav-open .hdr-nav a {
+  html[data-concept] body.nav-open .hdr-nav > a {
     padding: 1rem;
     font-size: 1rem
   }
@@ -2225,7 +2225,7 @@ html[data-concept="kinetic"] .pd-miss {
     background: #19352a
   }
 
-  html[data-concept="heritage"] body.nav-open .hdr-nav a {
+  html[data-concept="heritage"] body.nav-open .hdr-nav > a {
     color: #f3eee4;
     border-color: rgba(243, 238, 228, .2);
     font-family: var(--fd);
@@ -2241,13 +2241,13 @@ html[data-concept="kinetic"] .pd-miss {
     background: #071522
   }
 
-  html[data-concept="precision"] body.nav-open .hdr-nav a {
+  html[data-concept="precision"] body.nav-open .hdr-nav > a {
     color: #edf8f6;
     border: 1px solid rgba(80, 212, 199, .18);
     font-size: clamp(1rem, 3vw, 1.6rem)
   }
 
-  html[data-concept="precision"] body.nav-open .hdr-nav a::before {
+  html[data-concept="precision"] body.nav-open .hdr-nav > a::before {
     color: #50d4c7
   }
 
@@ -2259,7 +2259,7 @@ html[data-concept="kinetic"] .pd-miss {
     box-shadow: 8px 8px 0 #121212
   }
 
-  html[data-concept="kinetic"] body.nav-open .hdr-nav a {
+  html[data-concept="kinetic"] body.nav-open .hdr-nav > a {
     color: #121212;
     border-bottom: 2px solid #121212;
     font-size: clamp(1.2rem, 5vw, 2rem);
@@ -3433,7 +3433,7 @@ html[data-concept="monograph"] .hdr-nav {
   min-width: 0;
 }
 
-html[data-concept="monograph"] .hdr-nav a {
+html[data-concept="monograph"] .hdr-nav > a {
   padding: .55rem clamp(.28rem, .46vw, .6rem);
   border-radius: 0;
   color: #242424;
@@ -3447,9 +3447,9 @@ html[data-concept="monograph"] .hdr-nav a {
   transition: color .15s ease, border-color .15s ease;
 }
 
-html[data-concept="monograph"] .hdr-nav a:hover,
-html[data-concept="monograph"] .hdr-nav a.on,
-html[data-concept="monograph"] .hdr-nav a.is-mega {
+html[data-concept="monograph"] .hdr-nav > a:hover,
+html[data-concept="monograph"] .hdr-nav > a.on,
+html[data-concept="monograph"] .hdr-nav > a.is-mega {
   color: #000;
   background: transparent;
   border-bottom-color: #151515;
@@ -6846,7 +6846,7 @@ html[data-concept="monograph"] .cfg .sp-navrow {
     z-index: 68;
   }
 
-  html[data-concept="monograph"] body.nav-open .hdr-nav a {
+  html[data-concept="monograph"] body.nav-open .hdr-nav > a {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -6857,7 +6857,7 @@ html[data-concept="monograph"] .cfg .sp-navrow {
     font-weight: 540;
   }
 
-  html[data-concept="monograph"] body.nav-open .hdr-nav a::after {
+  html[data-concept="monograph"] body.nav-open .hdr-nav > a::after {
     content: "→";
     font-size: .85rem;
     color: #999;
@@ -7509,4 +7509,65 @@ html[data-concept="monograph"] .cfg .sp-navrow {
     opacity: 1 !important;
     transform: none !important
   }
+}
+/* ==========================================================================
+   MONOGRAPH — corporate / hub / services / brand pages (Сайт.docx items 4, 6, 8, 9, 12-18, 21)
+   These pages were built after Concept 4 with their own rounded, shadowed, cream components and
+   never received Monograph overrides. One layer squares them off: zero radius, zero shadow,
+   #f4f4f1 secondary surface, #d9d9d5 hairlines. Specificity (0,2,1) beats single-class component
+   rules without !important.
+   ========================================================================== */
+html[data-concept="monograph"] {
+  --r-lg: 0px;
+  --r-md: 0px;
+  --r-sm: 0px;
+  --sh1: none;
+  --sh2: none;
+  --bg2: #f4f4f1;
+  --panel2: #f4f4f1;
+}
+
+html[data-concept="monograph"] :is([class^="corp-"], [class*=" corp-"], [class^="hub-"], [class*=" hub-"],
+  [class^="svp-"], [class*=" svp-"], [class^="svc-"], [class*=" svc-"], [class^="brand-"], [class*=" brand-"],
+  [class^="series-"], [class*=" series-"], [class^="mat-"], [class*=" mat-"], .btn) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-concept="monograph"] :is([class^="corp-"], [class*=" corp-"], [class^="hub-"], [class*=" hub-"],
+  [class^="svp-"], [class*=" svp-"], [class^="brand-"], [class*=" brand-"]) img {
+  border-radius: 0;
+}
+
+/* Hero CTA groups on hub pages: one aligned row on desktop (labels wrap inside their button
+   instead of an orphan button on a 2nd row), stacked below 720px — same rule as .brand-hero-actions. */
+@media (min-width: 720px) {
+  html[data-concept="monograph"] .hub-hero .hub-actions {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+  html[data-concept="monograph"] .hub-hero .hub-actions > :is(a, button) {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* Unclassed descendants (form fields, list steps, figures, photos) of those page components,
+   plus native form controls anywhere: square and flat too. */
+html[data-concept="monograph"] :is([class^="corp-"], [class*=" corp-"], [class^="hub-"], [class*=" hub-"],
+  [class^="svp-"], [class*=" svp-"], [class^="svc-"], [class*=" svc-"], [class^="brand-"], [class*=" brand-"],
+  [class^="mat-"], [class*=" mat-"]) :is(li, img, figure, picture, video, iframe, input, select, textarea, button, a, span, div) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-concept="monograph"] :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) {
+  border-radius: 0;
 }

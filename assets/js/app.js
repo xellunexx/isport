@@ -970,15 +970,15 @@
 
   /* ---------- boot ---------- */
   function boot() {
+    // deep-link: persona recommendation from ?rec=slug (labels live here). Registered as the store's
+    // resolver so it is restored on boot AND on same-page hashchange (header "За кого" cards on catalog.html).
+    if (typeof IC.setRecResolver === "function") {
+      IC.setRecResolver(slug => {
+        const pr = PERSONAS[slug];
+        return pr ? { slug, labelKey: pr.labelKey || "", ages: pr.ages || [], purps: pr.purps || [] } : null;
+      });
+    }
     IC.loadHash();
-    // deep-link: restore persona recommendation from ?rec=slug (labels live here)
-    try {
-      const rm = location.hash.match(/[?&]rec=([a-z-]+)/);
-      if (rm && PERSONAS[rm[1]]) {
-        const pr = PERSONAS[rm[1]];
-        IC.state.rec = { slug: rm[1], labelKey: pr.labelKey || "", ages: pr.ages || [], purps: pr.purps || [] };
-      }
-    } catch (e) { }
     buildLang();
     if (CAT()) { if (window.ICF) ICF.bind(); if (window.ICG) ICG.bind(); if (window.ICH) ICH.bind(); }
     ICO.bind();

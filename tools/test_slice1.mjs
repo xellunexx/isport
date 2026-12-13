@@ -130,7 +130,7 @@ test("Item 3: self-hosted Inter + Sofia Sans fonts and main.css tokens", () => {
   assert.match(fontsCss, /font-family:\s*"Sofia Sans"[\s\S]*font-style:\s*italic/, "fonts.css must declare Sofia Sans italic");
   assert.match(fontsCss, /font-family:\s*"Sofia Sans"[\s\S]*font-style:\s*normal/, "fonts.css must declare Sofia Sans normal");
 
-  const urls = [...fontsCss.matchAll(/url\("\.\.\/fonts\/([^"]+\.woff2)"\)/g)].map(m => m[1]);
+  const urls = [...fontsCss.matchAll(/url\("\.\.\/fonts\/([^"?]+\.woff2)(?:\?[^"]*)?"\)/g)].map(m => m[1]); // ?v= cache-bust allowed
   assert.ok(urls.length >= 15, `expected >= 15 font woff2 faces, got ${urls.length}`);
   for (const f of urls) {
     const p = join(BASE, "assets/fonts", f);

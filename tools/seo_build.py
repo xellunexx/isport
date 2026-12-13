@@ -60,7 +60,7 @@ table.specs td:first-child{color:#7a7a7a;width:42%}
 .mic img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:0;background:#f4f4f1}
 .mic span{display:block;margin-top:.35rem}
 .mic small{display:block;color:#8b8677;font-size:.76rem;margin-top:.15rem}
-a.cta{display:inline-block;background:#d14d0f;color:#fff;text-decoration:none;padding:.75rem 1.5rem;border-radius:99px;font-weight:700;margin:.9rem .5rem 0 0}
+a.cta{display:inline-block;background:#d14d0f;color:#fff;text-decoration:none;padding:.75rem 1.5rem;border-radius:0;font-weight:700;margin:.9rem .5rem 0 0}
 a.cta2{background:#fff;color:#d14d0f;border:1px solid #d14d0f}
 footer{margin-top:3rem;color:#8b8677;font-size:.78rem;border-top:1px solid #ddd;padding-top:1rem}
 """
@@ -72,9 +72,9 @@ def head(title, desc, canon_path, extra=""):
 <link rel="canonical" href="{HOST}{canon_path}">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc[:158])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{HOST}{canon_path}">
-<link rel="stylesheet" href="/assets/css/fonts.css">
-<link rel="stylesheet" href="/assets/css/header.css">
-<link rel="stylesheet" href="/assets/css/concepts.css?v=20261129m14">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=20261213docx1">
+<link rel="stylesheet" href="/assets/css/header.css?v=20261213docx1">
+<link rel="stylesheet" href="/assets/css/concepts.css?v=20261213docx1">
 <script>try{{document.documentElement.dataset.concept="monograph";}}catch(e){{}}</script>
 <style>{CSS}</style>{extra}</head><body><div class="wrap">
 <header class="hdr" id="hdr" data-shell="static"><a class="logo" href="/">Инфра<b>Концепт</b></a>
@@ -84,7 +84,7 @@ def head(title, desc, canon_path, extra=""):
 
 def foot():
     return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg · <a href="/obshi-usloviya.html">Общи условия</a> · <a href="/rosehill/">Rosehill Group</a> · <a href="/sanisphere/">Sanisphere</a><br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div>
-<script src="/data/menu.js"></script><script src="/data/brands.js"></script><script src="/assets/js/aud-icons.js"></script><script src="/assets/js/header.js"></script></body></html>"""
+<script src="/data/menu.js?v=20261213docx1"></script><script src="/data/brands.js?v=20261213docx1"></script><script src="/assets/js/aud-icons.js"></script><script src="/assets/js/header.js?v=20261213docx1"></script></body></html>"""
 
 
 def write_page(web_root, rel, html):

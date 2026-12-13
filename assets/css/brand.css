@@ -128,12 +128,39 @@
   color: var(--ink);
 }
 
+/* CTA toolbar: spans the full hero width under copy + photo, so 3-4 actions sit on ONE aligned row
+   on desktop (buttons shrink and wrap their own label rather than wrapping onto a 2nd row);
+   below 720px they stack full-width. */
 .brand-hero-actions {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  gap: .7rem;
-  margin-top: auto;
-  padding-top: .5rem;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 10px;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line, #d9d9d5);
+}
+
+.brand-hero-actions > .btn {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 719px) {
+  .brand-hero-actions {
+    flex-direction: column;
+  }
+  .brand-hero-actions > .btn {
+    width: 100%;
+  }
 }
 
 .brand-hero-media {

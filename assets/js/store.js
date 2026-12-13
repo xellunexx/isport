@@ -393,8 +393,13 @@ window.IC = (function () {
     state.sort = ps.get("sort") || "rel";
     if (ps.get("lang")) state.lang = ps.get("lang");
     state.auto.clear();
-    state.rec = null; // recommendation survives only while explicit in url by slug
+    // recommendation survives only while explicit in url by slug; the persona table lives in app.js,
+    // which registers recResolver, so every hash load (boot AND same-page hashchange) restores it.
+    const recSlug = ps.get("rec");
+    state.rec = recSlug && recResolver ? (recResolver(recSlug) || null) : null;
   }
+  let recResolver = null;
+  function setRecResolver(fn) { recResolver = typeof fn === "function" ? fn : null; }
   window.addEventListener("hashchange", () => {
     const h = location.hash || "#/c";
     if (h === lastWritten) return;
@@ -411,7 +416,7 @@ window.IC = (function () {
     state, products, byId, AGE_BUCKETS, ZONE_BUCKETS,
     on, matches, filtered, countFor, hasSeries,
     setLang, setCat, setSeries, toggle, applyFacet, clearFacet, clearAll, clearAuto, applySignature, setQ, setSort, selectBrand, applyPreset,
-    clearRec, clearLastOp, setMode, loadHash, persist, undoReset,
+    clearRec, clearLastOp, setMode, loadHash, setRecResolver, persist, undoReset,
     trayToggle, trayAdd, trayRemove, trayQty, trayClear,
     planToggle, planQty, planRemove, planClear,
   };

@@ -3,46 +3,79 @@
 (function () {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  /* Flooring menu entries: [bg, en, purps[], landing page used when the catalogue has 0 SKUs for purps].
+     resolveFloor() links to the filtered catalogue only when data/menu.js counts >= 1 SKU; otherwise it
+     falls back to the landing page, or drops the entry when there is none. A menu entry can therefore
+     never open an empty "0 резултата" screen, and it switches to the catalogue by itself once SKUs exist. */
   const FLOORING_APPS = [
-    ["Настилки за детски площадки", "Playground surfacing", "poured"],
-    ["Настилки за спортни терени", "Sports court surfacing", "turf"],
-    ["Индустриални настилки", "Industrial flooring", "epoxy"],
-    ["Декоративни настилки", "Decorative surfacing", "pu"],
+    ["Настилки за детски площадки", "Playground surfacing", ["poured"], null],
+    ["Настилки за спортни терени", "Sports court surfacing", ["turf"], null],
+    ["Индустриални настилки", "Industrial flooring", ["epoxy"], null],
+    ["Декоративни настилки", "Decorative surfacing", ["pu"], null],
   ];
 
   const FLOORING_TYPES = [
-    ["Каучукови плочи", "Rubber tiles", "tiles"],
-    ["Коркова настилка", "Cork surfacing", "cork"],
-    ["Изкуствена трева", "Artificial turf", "turf"],
-    ["Каменен килим", "Stone carpet", "stone"],
-    ["Разливни настилки", "Poured EPDM surfacing", "poured"],
-    ["Акрилни настилки", "Acrylic sports courts", "acrylic"],
-    ["Епоксидни настилки", "Epoxy flooring", "epoxy"],
-    ["Полиуретанови настилки", "Polyurethane flooring", "pu"],
+    ["Каучукови плочи", "Rubber tiles", ["tiles", "ck_floors"], null],
+    ["Коркова настилка", "Cork surfacing", ["cork"], "brand.html?b=corkeen"],
+    ["Изкуствена трева", "Artificial turf", ["turf"], null],
+    ["Разливни настилки", "Poured EPDM surfacing", ["poured"], null],
+    ["Акрилни настилки", "Acrylic sports courts", ["acrylic"], "brand.html?b=greenset"],
+    ["Епоксидни настилки", "Epoxy flooring", ["epoxy"], null],
+    ["Полиуретанови настилки", "Polyurethane flooring", ["pu"], null],
   ];
 
+  /* Brand links per category. A brand with SKUs in that category opens the filtered catalogue;
+     a brand without SKUs there opens its landing page (brand.html?b=) — see brandHref(). */
   const PRODUCT_CATS = [
     ["play", "Детски площадки", "Playgrounds", ["proludic", "vinci", "3dprogram", "polfisan"]],
     ["sport", "Спортно оборудване", "Sports Equipment", ["hbh", "proludic", "vinci"]],
-    ["flooring", "Настилки", "Flooring", ["conradi-kaiser", "innoflex", "corkeen", "epoxy", "infra"]],
+    ["flooring", "Настилки", "Flooring", ["conradi-kaiser", "innoflex", "corkeen", "rosehill", "greenset", "onedna", "infra"]],
     ["park", "Градски дизайн", "Urban Design", ["fulco", "proludic", "vinci"]],
     ["pieto", "Пието", "PIETO®", ["pieto"]],
   ];
 
+  /* Сайт.docx items 12, 13, 14, 20. Client order (2026-12-13): "Всички услуги" and "Във вашия регион"
+     are removed from this dropdown; uslugi.html and uslugi-regioni.html stay online (no 404s). */
   const SERVICE_LINKS = [
-    ["uslugi.html", "Всички услуги", "All services"],
-    ["uslugi-regioni.html", "Във вашия регион (цяла България)", "In your region (Bulgaria)"],
-    ["uslugi-personalizirani.html", "Персонализирани площадки", "Bespoke playgrounds"],
-    ["uslugi-montazh.html", "Монтаж от наши екипи", "In-house installation"],
-    ["uslugi-nastilki-narachnik.html", "Наръчник за настилки (EN 1177 / HIC)", "Safety surfacing guide (EN 1177)"],
-    ["uslugi-poseshtaemost-gdpr.html", "Измерване на посещаемостта (SportKapt)", "Attendance & GDPR (SportKapt)"],
+    ["uslugi-personalizirani.html", "Персонализирана площадка: дизайн и монтаж", "Bespoke playground: design & installation"],
+    ["uslugi-montazh.html", "Инсталиране на детски площадки: монтаж от наши екипи", "Playground installation by our own crews"],
+    ["uslugi-nastilki-narachnik.html", "Омекотяващ под за детски площадки: как да го изберете", "Playground safety flooring: how to choose"],
+    ["uslugi-poseshtaemost-gdpr.html", "Измерване на посещаемостта в спортно съоръжение (SportKapt / GDPR)", "Measuring sports-facility attendance (SportKapt / GDPR)"],
   ];
 
-  const BRAND_HUB_LINKS = [
-    ["brand.html", "Всички производители", "All manufacturers"],
-    ["rosehill/index.html", "Rosehill Group (7 дивизии)", "Rosehill Group (7 divisions)"],
-    ["sanisphere/index.html", "Sanisphere (Сухи тоалетни)", "Sanisphere (Dry toilets)"],
-  ];
+  /* Brands that also have a dedicated standalone hub site. */
+  const BRAND_HUBS = {
+    rosehill: ["rosehill/index.html", "Хъб", "Hub"],
+    sanisphere: ["sanisphere/index.html", "Хъб", "Hub"],
+  };
+
+  const menuData = () => window.IC_MENU || null;
+  /* SKU count for purps in a category, or null when data/menu.js is not loaded on this page. */
+  function purpCount(cat, purps) {
+    const M = menuData();
+    const c = M && M.cats && M.cats[cat];
+    if (!c || !Array.isArray(c.purps)) return null;
+    return c.purps.filter(p => purps.includes(p.id)).reduce((a, p) => a + p.n, 0);
+  }
+  function brandCatCount(cat, slug) {
+    const M = menuData();
+    const c = M && M.cats && M.cats[cat];
+    return c && c.brands ? (c.brands[slug] || 0) : null;
+  }
+  function brandHref(prefix, cat, slug) {
+    return brandCatCount(cat, slug) > 0
+      ? `${prefix}catalog.html#/c?cat=${cat}&brand=${encodeURIComponent(slug)}`
+      : `${prefix}brand.html?b=${encodeURIComponent(slug)}`;
+  }
+  function resolveFloor(prefix, entry) {
+    const [, , purps, landing] = entry;
+    const n = purpCount("flooring", purps);
+    const catalogHref = `${prefix}catalog.html#/c?cat=flooring&purp=${purps.join(".")}`;
+    if (n > 0) return { href: catalogHref, n };
+    if (landing) return { href: prefix + landing, n: null };
+    if (n === null) return { href: catalogHref, n: null }; // counts unavailable on this page: keep the catalogue link
+    return null;
+  }
 
   const ABOUT_LINKS = [
     ["about.html", "За Инфра Концепт", "About Infraconcept"],
@@ -53,13 +86,13 @@
   ];
 
   const NAV_LABELS = {
-    bg: { products: "Продукти", flooring: "Настилки", aud: "За кого", services: "Услуги", projects: "Обекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакти", appCol: "Приложение", typeCol: "Видове настилки", audTitle: "Изберете своята сфера", allCatalog: "Всички продукти →" },
-    en: { products: "Products", flooring: "Flooring", aud: "Who for", services: "Services", projects: "Projects", brands: "Manufacturers", catalogs: "Catalogs", about: "About", contacts: "Contacts", appCol: "Application", typeCol: "Surfacing types", audTitle: "Choose your sector", allCatalog: "All products →" },
-    ro: { products: "Produse", flooring: "Pardoseli", aud: "Pentru cine", services: "Servicii", projects: "Proiecte", brands: "Producători", catalogs: "Cataloage", about: "Despre", contacts: "Contact", appCol: "Aplicație", typeCol: "Tipuri de pardoseli", audTitle: "Alegeți sectorul", allCatalog: "Toate produsele →" },
-    el: { products: "Προϊόντα", flooring: "Δάπεδα", aud: "Για ποιον", services: "Υπηρεσίες", projects: "Έργα", brands: "Κατασκευαστές", catalogs: "Κατάλογοι", about: "Η εταιρεία", contacts: "Επικοινωνία", appCol: "Εφαρμογή", typeCol: "Τύποι δαπέδων", audTitle: "Επιλέξτε τομέα", allCatalog: "Όλα τα προϊόντα →" },
-    sr: { products: "Proizvodi", flooring: "Podovi", aud: "Za koga", services: "Usluge", projects: "Projekti", brands: "Proizvođači", catalogs: "Katalozi", about: "O nama", contacts: "Kontakt", appCol: "Primena", typeCol: "Vrste podova", audTitle: "Izaberite sektor", allCatalog: "Svi proizvodi →" },
-    mk: { products: "Производи", flooring: "Подови", aud: "За кого", services: "Услуги", projects: "Проекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакт", appCol: "Примена", typeCol: "Видови подови", audTitle: "Изберете сектор", allCatalog: "Сите производи →" },
-    sq: { products: "Produkte", flooring: "Dysheme", aud: "Për kë", services: "Shërbime", projects: "Projekte", brands: "Prodhuesit", catalogs: "Katalogë", about: "Rreth nesh", contacts: "Kontakt", appCol: "Aplikimi", typeCol: "Llojet e dyshemeve", audTitle: "Zgjidhni sektorin", allCatalog: "Të gjitha produktet →" },
+    bg: { products: "Продукти", flooring: "Настилки", aud: "За кого", services: "Услуги", projects: "Обекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакти", appCol: "Приложение", typeCol: "Видове настилки", audTitle: "Изберете своята сфера", allCatalog: "Всички продукти →", sku: "бр.", allFlooring: "Всички настилки →", allBrands: "Всички производители →" },
+    en: { products: "Products", flooring: "Flooring", aud: "Who for", services: "Services", projects: "Projects", brands: "Manufacturers", catalogs: "Catalogs", about: "About", contacts: "Contacts", appCol: "Application", typeCol: "Surfacing types", audTitle: "Choose your sector", allCatalog: "All products →", sku: "SKUs", allFlooring: "All flooring →", allBrands: "All manufacturers →" },
+    ro: { products: "Produse", flooring: "Pardoseli", aud: "Pentru cine", services: "Servicii", projects: "Proiecte", brands: "Producători", catalogs: "Cataloage", about: "Despre", contacts: "Contact", appCol: "Aplicație", typeCol: "Tipuri de pardoseli", audTitle: "Alegeți sectorul", allCatalog: "Toate produsele →", sku: "produse", allFlooring: "Toate pardoselile →", allBrands: "Toți producătorii →" },
+    el: { products: "Προϊόντα", flooring: "Δάπεδα", aud: "Για ποιον", services: "Υπηρεσίες", projects: "Έργα", brands: "Κατασκευαστές", catalogs: "Κατάλογοι", about: "Η εταιρεία", contacts: "Επικοινωνία", appCol: "Εφαρμογή", typeCol: "Τύποι δαπέδων", audTitle: "Επιλέξτε τομέα", allCatalog: "Όλα τα προϊόντα →", sku: "προϊόντα", allFlooring: "Όλα τα δάπεδα →", allBrands: "Όλοι οι κατασκευαστές →" },
+    sr: { products: "Proizvodi", flooring: "Podovi", aud: "Za koga", services: "Usluge", projects: "Projekti", brands: "Proizvođači", catalogs: "Katalozi", about: "O nama", contacts: "Kontakt", appCol: "Primena", typeCol: "Vrste podova", audTitle: "Izaberite sektor", allCatalog: "Svi proizvodi →", sku: "proizvoda", allFlooring: "Svi podovi →", allBrands: "Svi proizvođači →" },
+    mk: { products: "Производи", flooring: "Подови", aud: "За кого", services: "Услуги", projects: "Проекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакт", appCol: "Примена", typeCol: "Видови подови", audTitle: "Изберете сектор", allCatalog: "Сите производи →", sku: "производи", allFlooring: "Сите подови →", allBrands: "Сите производители →" },
+    sq: { products: "Produkte", flooring: "Dysheme", aud: "Për kë", services: "Shërbime", projects: "Projekte", brands: "Prodhuesit", catalogs: "Katalogë", about: "Rreth nesh", contacts: "Kontakt", appCol: "Aplikimi", typeCol: "Llojet e dyshemeve", audTitle: "Zgjidhni sektorin", allCatalog: "Të gjitha produktet →", sku: "produkte", allFlooring: "Të gjitha dyshemetë →", allBrands: "Të gjithë prodhuesit →" },
   };
 
   function getLang() {
@@ -89,11 +122,11 @@
       const catInfo = menuCats[cat];
       const lbl = (catInfo && catInfo.label && (catInfo.label[L] || catInfo.label.bg)) || (L === "bg" ? bg : en);
       const cnt = catInfo ? `<small>${catInfo.n}</small>` : "";
-      const bLinks = bSlugs.map(slug => {
+      const bLinks = bSlugs.filter(slug => !brands[slug] || brands[slug].enabled !== false).map(slug => {
         const bn = (brands[slug] && brands[slug].name) || slug;
-        return `<li><a href="${prefix}catalog.html#/c?cat=${cat}&brand=${encodeURIComponent(slug)}">${esc(bn)}</a></li>`;
+        return `<li><a href="${brandHref(prefix, cat, slug)}">${esc(bn)}</a></li>`;
       }).join("");
-      return `<div class="hdr-dd-col"><a class="hdr-dd-head" href="${prefix}catalog.html#/c?cat=${cat}">${esc(lbl)} ${cnt}</a><ul>${bLinks}</ul></div>`;
+      return `<div class="hdr-dd-col"><a class="hdr-dd-head" href="${prefix}catalog.html#/c?cat=${cat}"><span>${esc(lbl)}</span>${cnt}</a><ul>${bLinks}</ul></div>`;
     }).join("");
     return `<div class="hdr-dd-panel hdr-dd-panel--products" id="ddProducts" role="region" aria-label="${esc(tr.products)}" hidden>
       <div class="hdr-dd-grid">${cols}</div>
@@ -101,18 +134,41 @@
     </div>`;
   }
 
+  function floorItems(prefix, L, entries) {
+    return entries.map(entry => {
+      const r = resolveFloor(prefix, entry);
+      if (!r) return "";
+      const n = r.n ? `<small>${r.n}</small>` : "";
+      return `<li><a href="${r.href}"><span>${esc(L === "bg" ? entry[0] : entry[1])}</span>${n}</a></li>`;
+    }).join("");
+  }
+
+  /* Conradi+Kaiser column: every ck_* sub-category the catalogue holds, read from data/menu.js
+     (labels + live counts), so a new C+K sub-category appears here with no code change. */
+  function renderCkColumn(prefix, L, brands) {
+    const M = menuData();
+    const fl = M && M.cats && M.cats.flooring;
+    const ck = fl && Array.isArray(fl.purps) ? fl.purps.filter(p => /^ck_/.test(p.id) && p.n > 0) : [];
+    if (!ck.length) return "";
+    const name = (brands["conradi-kaiser"] && brands["conradi-kaiser"].name) || "Conradi+Kaiser";
+    const total = brandCatCount("flooring", "conradi-kaiser");
+    const items = ck.map(p => {
+      const lbl = (p.label && (p.label[L] || p.label.bg)) || p.id;
+      return `<li><a href="${prefix}catalog.html#/c?cat=flooring&purp=${encodeURIComponent(p.id)}"><span>${esc(lbl)}</span><small>${p.n}</small></a></li>`;
+    }).join("");
+    return `<div class="hdr-dd-col"><a class="hdr-dd-head" href="${brandHref(prefix, "flooring", "conradi-kaiser")}"><span>${esc(name)}</span>${total ? `<small>${total}</small>` : ""}</a><ul>${items}</ul></div>`;
+  }
+
   function renderFlooringDropdown(prefix, L, tr) {
-    const apps = FLOORING_APPS.map(([bg, en, purp]) =>
-      `<li><a href="${prefix}catalog.html#/c?cat=flooring&purp=${purp}">${esc(L === "bg" ? bg : en)}</a></li>`
-    ).join("");
-    const types = FLOORING_TYPES.map(([bg, en, purp]) =>
-      `<li><a href="${prefix}catalog.html#/c?cat=flooring&purp=${purp}">${esc(L === "bg" ? bg : en)}</a></li>`
-    ).join("");
+    const brands = window.IC_BRANDS || {};
+    const ckCol = renderCkColumn(prefix, L, brands);
     return `<div class="hdr-dd-panel hdr-dd-panel--flooring" id="ddFlooring" role="region" aria-label="${esc(tr.flooring)}" hidden>
-      <div class="hdr-dd-grid hdr-dd-grid--2">
-        <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.appCol)}</span><ul>${apps}</ul></div>
-        <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.typeCol)}</span><ul>${types}</ul></div>
+      <div class="hdr-dd-grid ${ckCol ? "hdr-dd-grid--3" : "hdr-dd-grid--2"}">
+        <div class="hdr-dd-col"><span class="hdr-dd-head"><span>${esc(tr.appCol)}</span></span><ul>${floorItems(prefix, L, FLOORING_APPS)}</ul></div>
+        <div class="hdr-dd-col"><span class="hdr-dd-head"><span>${esc(tr.typeCol)}</span></span><ul>${floorItems(prefix, L, FLOORING_TYPES)}</ul></div>
+        ${ckCol}
       </div>
+      <div class="hdr-dd-foot"><a href="${prefix}catalog.html#/c?cat=flooring">${esc(tr.allFlooring)}</a></div>
     </div>`;
   }
 
@@ -120,17 +176,34 @@
     const items = SERVICE_LINKS.map(([href, bg, en]) =>
       `<li><a href="${prefix}${href}">${esc(L === "bg" ? bg : en)}</a></li>`
     ).join("");
-    return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddServices" role="region" aria-label="${esc(tr.services)}" hidden>
-      <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.services)}</span><ul>${items}</ul></div>
+    return `<div class="hdr-dd-panel hdr-dd-panel--services hdr-dd-panel--svc" id="ddServices" role="region" aria-label="${esc(tr.services)}" hidden>
+      <div class="hdr-dd-col"><span class="hdr-dd-head"><span>${esc(tr.services)}</span></span><ul>${items}</ul></div>
     </div>`;
   }
 
+  /* Производители: every enabled manufacturer/supplier in data/brands.js (English names, logo,
+     country + catalogue SKU count). Adding a brand to brands.js adds it here with no code change. */
   function renderBrandsDropdown(prefix, L, tr) {
-    const items = BRAND_HUB_LINKS.map(([href, bg, en]) =>
-      `<li><a href="${prefix}${href}">${esc(L === "bg" ? bg : en)}</a></li>`
-    ).join("");
-    return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddBrands" role="region" aria-label="${esc(tr.brands)}" hidden>
-      <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.brands)}</span><ul>${items}</ul></div>
+    const brands = window.IC_BRANDS || {};
+    const M = menuData();
+    const skuN = (M && M.brandCounts) || {};
+    const list = Object.entries(brands)
+      .filter(([, b]) => b && b.enabled !== false)
+      .sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), "en", { sensitivity: "base" }));
+    const items = list.map(([slug, b]) => {
+      const n = skuN[slug] || 0;
+      const meta = [b.country, n ? `${n.toLocaleString("bg-BG")} ${tr.sku}` : ""].filter(Boolean).join(" · ");
+      const hub = BRAND_HUBS[slug];
+      const hubLink = hub ? `<a class="hdr-brand-hub" href="${prefix}${hub[0]}">${esc(L === "bg" ? hub[1] : hub[2])} →</a>` : "";
+      return `<li class="hdr-brand"><a class="hdr-brand-main" href="${prefix}brand.html?b=${encodeURIComponent(slug)}">
+          <span class="hdr-brand-logo"><img data-src="${prefix}img/brands/${esc(slug)}.png" alt="" decoding="async"></span>
+          <span class="hdr-brand-txt"><b>${esc(b.name || slug)}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span>
+        </a>${hubLink}</li>`;
+    }).join("");
+    return `<div class="hdr-dd-panel hdr-dd-panel--brands" id="ddBrands" role="region" aria-label="${esc(tr.brands)}" hidden>
+      <div class="hdr-dd-head hdr-dd-head--panel"><span>${esc(tr.brands)}</span><small>${list.length}</small></div>
+      <ul class="hdr-brand-grid">${items}</ul>
+      <div class="hdr-dd-foot"><a href="${prefix}brand.html">${esc(tr.allBrands)}</a></div>
     </div>`;
   }
 
@@ -232,6 +305,16 @@
     };
     activeClosers.add(closeScoped);
 
+    // A link inside a panel/popover may only change the hash of the current page (e.g. clicking
+    // "Каучукови плочи" while already on catalog.html): no page load happens, so close the panels
+    // explicitly, otherwise the open panel stays on top of the freshly filtered results.
+    if (typeof scopeEl.addEventListener === "function") {
+      scopeEl.addEventListener("click", e => {
+        const t = e && e.target;
+        if (t && typeof t.closest === "function" && t.closest(".hdr-dd-panel a, .aud-popover a")) closeAll();
+      });
+    }
+
     if (audBtn && audPop) {
       audBtn.addEventListener("click", e => {
         if (e && typeof e.stopPropagation === "function") e.stopPropagation();
@@ -252,6 +335,8 @@
         closeScoped();
         b.setAttribute("aria-expanded", willOpen ? "true" : "false");
         panel.hidden = !willOpen;
+        // logos in hidden panels are fetched on first open only (no 20 image requests per page view)
+        if (willOpen) panel.querySelectorAll("img[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
       });
     }
   }
@@ -272,7 +357,7 @@
       existingNav.innerHTML = navHtml;
       wireInteractions(existingNav);
     } else {
-      host.innerHTML = `<a class="logo" href="${prefix}index.html" aria-label="Инфра Концепт"><span class="logo-word">Инфра<b>Концепт</b></span></a>` +
+      host.innerHTML = `<a class="logo" href="${prefix}index.html" aria-label="Инфра Концепт"><img class="logo-img" src="${prefix}img/logo-infraconcept.png" alt="Инфра Концепт ООД"></a>` +
         `<nav class="hdr-nav" id="hdrNav" aria-label="Основна навигация">${navHtml}</nav>`;
       wireInteractions(host);
     }

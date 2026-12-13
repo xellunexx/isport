@@ -44,12 +44,10 @@
       <div class="ftr-col">
         <h4>Услуги</h4>
         <ul>
-          <li><a href="${prefix}uslugi.html">Всички услуги</a></li>
-          <li><a href="${prefix}uslugi-regioni.html">Във вашия регион</a></li>
-          <li><a href="${prefix}uslugi-personalizirani.html">Персонализирани площадки</a></li>
-          <li><a href="${prefix}uslugi-montazh.html">Монтаж от наши екипи</a></li>
-          <li><a href="${prefix}uslugi-nastilki-narachnik.html">Наръчник за настилки</a></li>
-          <li><a href="${prefix}uslugi-poseshtaemost-gdpr.html">Посещаемост SportKapt (GDPR)</a></li>
+          <li><a href="${prefix}uslugi-personalizirani.html">Персонализирана площадка: дизайн и монтаж</a></li>
+          <li><a href="${prefix}uslugi-montazh.html">Инсталиране от наши екипи</a></li>
+          <li><a href="${prefix}uslugi-nastilki-narachnik.html">Омекотяващ под: как да го изберете</a></li>
+          <li><a href="${prefix}uslugi-poseshtaemost-gdpr.html">Измерване на посещаемостта (GDPR)</a></li>
         </ul>
       </div>
 

@@ -50,6 +50,12 @@ test("Items 11-14, 20: all 5 franchise service pages exist, share unified #hdr +
     assert.match(html, /assets\/css\/services-pages\.css/, `${page} must load assets/css/services-pages.css`);
     assert.match(html, /assets\/js\/services-pages\.js/, `${page} must load assets/js/services-pages.js`);
     assert.ok(hubHtml.includes(page), `uslugi.html hub must link to ${page}`);
+    // CLIENT OVERRIDE 2026-12-13: "remove Всички услуги + Във вашия регион" from the УСЛУГИ dropdown.
+    // uslugi-regioni.html stays online and linked from the uslugi.html hub, but not from header.js.
+    if (page === "uslugi-regioni.html") {
+      assert.ok(!hdrSrc.includes(`"${page}"`), `client override: header.js Услуги dropdown must NOT link ${page}`);
+      continue;
+    }
     assert.ok(hdrSrc.includes(page), `assets/js/header.js Услуги dropdown must link to ${page}`);
   }
 });

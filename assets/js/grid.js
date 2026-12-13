@@ -117,8 +117,9 @@ window.ICG = (function () {
   const DIVS = [ /* same curated division photography as the fullscreen chooser */
     { id: "play", img: "img/fac/hotel-voya-beach_1.webp" },
     { id: "sport", img: "img/fac/sportno-igrishte-ou-hristo-botev_1.webp" },
+    { id: "flooring", img: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp" }, /* Сайт.docx item 7 order: play, sport, flooring, park, pieto */
     { id: "park", img: "img/fac/prostranstvo-za-otdih-igri-i-sport_1.webp" },
-    { id: "flooring", img: "img/fac/podmyana-na-nastilka-na-igrishte_1.webp" },
+    { id: "pieto", img: "img/p/pieto-scene-mairie.webp" }, /* Сайт.docx item 7: 5th category */
   ];
   const SERIES_CAP = 18;
 
@@ -161,7 +162,7 @@ window.ICG = (function () {
         ${POPULAR.map(([c, p]) => `<a class="chero-pop" href="#/c?cat=${c}&purp=${p}">${esc(T("p_" + p))}</a>`).join("")}
       </div>
     </div>
-    <div class="dcards">` + DIVS.map(d => `
+    <div class="dcards" style="--dcols:${DIVS.length}">` + DIVS.map(d => `
       <button type="button" class="dcard" data-tcat="${d.id}">
         <span class="dc-im"><img src="${esc(d.img)}" alt="${esc(T("cat_" + d.id))}" loading="lazy" decoding="async"></span>
         <b class="dc-t">${esc(T("cat_" + d.id))}</b>
