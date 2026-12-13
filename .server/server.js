@@ -17,47 +17,61 @@ const ROOT = path.resolve(__dirname, "webroot");
 const PORT = process.env.IC_PORT ? parseInt(process.env.IC_PORT, 10) : 8043;
 const HOST = "127.0.0.1";
 const LOG = path.join(__dirname, "logs", "origin.log");
-const FEEDBACK_DIR = path.join(__dirname, "feedback");
-const FEEDBACK_FILE = path.join(FEEDBACK_DIR, "messages.jsonl");
-const OPERATOR_TOKEN_FILE = path.join(FEEDBACK_DIR, "operator-token.txt");
+const FEEDBACK_DIR = process.env.IC_DATA_DIR || path.join(__dirname, "feedback");
 const FEEDBACK_MAX_BYTES = 2 * 1024 * 1024;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function operatorToken() {
-  fs.mkdirSync(FEEDBACK_DIR, { recursive: true });
-  try { return fs.readFileSync(OPERATOR_TOKEN_FILE, "utf8").trim(); } catch (_) {}
-  const token = crypto.randomBytes(24).toString("base64url");
-  fs.writeFileSync(OPERATOR_TOKEN_FILE, token + "\n", { encoding: "utf8", mode: 0o600 });
-  return token;
+function createStore(dataDir) {
+  const dir = dataDir || FEEDBACK_DIR;
+  const feedbackFile = path.join(dir, "messages.jsonl");
+  const contactFile = path.join(dir, "contacts.jsonl");
+  const tokenFile = path.join(dir, "operator-token.txt");
+
+  function operatorToken() {
+    fs.mkdirSync(dir, { recursive: true });
+    try { return fs.readFileSync(tokenFile, "utf8").trim(); } catch (_) {}
+    const token = crypto.randomBytes(24).toString("base64url");
+    fs.writeFileSync(tokenFile, token + "\n", { encoding: "utf8", mode: 0o600 });
+    return token;
+  }
+
+  function readFeedback() {
+    try {
+      const records = fs.readFileSync(feedbackFile, "utf8").trim().split("\n")
+        .filter(Boolean).map(line => { try { return JSON.parse(line); } catch (_) { return null; } }).filter(Boolean);
+      const messages = records.filter(item => item.message && item.id);
+      for (const item of records.filter(item => item.type === "attendance" && item.id)) {
+        const message = messages.find(entry => entry.id === item.id);
+        if (message) { message.status = "attended"; message.attendedAt = item.attendedAt; }
+      }
+      return messages;
+    } catch (_) { return []; }
+  }
+
+  function appendJsonl(filePath, record) {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(filePath, JSON.stringify(record) + "\n", "utf8");
+    try {
+      if (fs.statSync(filePath).size > FEEDBACK_MAX_BYTES) {
+        fs.renameSync(filePath, filePath + ".1");
+      }
+    } catch (_) {}
+  }
+
+  return {
+    feedbackFile,
+    contactFile,
+    operatorToken: operatorToken(),
+    readFeedback,
+    writeFeedback: record => appendJsonl(feedbackFile, record),
+    writeContact: record => appendJsonl(contactFile, record),
+  };
 }
-const OPERATOR_TOKEN = operatorToken();
 
 function json(res, status, payload) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(payload));
   return true;
-}
-
-function readFeedback() {
-  try {
-    const records = fs.readFileSync(FEEDBACK_FILE, "utf8").trim().split("\n")
-      .filter(Boolean).map(line => { try { return JSON.parse(line); } catch (_) { return null; } }).filter(Boolean);
-    const messages = records.filter(item => item.message && item.id);
-    for (const item of records.filter(item => item.type === "attendance" && item.id)) {
-      const message = messages.find(entry => entry.id === item.id);
-      if (message) { message.status = "attended"; message.attendedAt = item.attendedAt; }
-    }
-    return messages;
-  } catch (_) { return []; }
-}
-
-function writeFeedback(record) {
-  fs.mkdirSync(FEEDBACK_DIR, { recursive: true });
-  fs.appendFileSync(FEEDBACK_FILE, JSON.stringify(record) + "\n", "utf8");
-  try {
-    if (fs.statSync(FEEDBACK_FILE).size > FEEDBACK_MAX_BYTES) {
-      fs.renameSync(FEEDBACK_FILE, FEEDBACK_FILE + ".1");
-    }
-  } catch (_) {}
 }
 
 function operatorHtml(key) {
@@ -127,7 +141,55 @@ function getJson(url, timeoutMs) {
     q.on("error", e => resolve({ status: 502, body: JSON.stringify({ error: String(e).slice(0, 120) }) }));
   });
 }
-async function handleLlm(req, res, u) {
+async function handleApi(req, res, u, store, log) {
+  if (req.method === "POST" && u === "/api/contact") {
+    const body = await readBody(req).catch(() => null);
+    if (!body) { return json(res, 413, { ok: false, error: "Payload too large." }); }
+    let input;
+    try { input = JSON.parse(body); } catch (_) { return json(res, 400, { ok: false, error: "Invalid JSON payload." }); }
+    if (!input || typeof input !== "object") {
+      return json(res, 400, { ok: false, error: "Invalid payload." });
+    }
+    const formType = String(input.formType || "contact").trim().slice(0, 40);
+    const name = String(input.name || "").trim().slice(0, 140);
+    const organization = String(input.organization || "").trim().slice(0, 160);
+    const location = String(input.location || "").trim().slice(0, 120);
+    const email = String(input.email || "").trim().slice(0, 160);
+    const phone = String(input.phone || "").trim().slice(0, 60);
+    const topic = String(input.topic || "").trim().slice(0, 180);
+    const message = String(input.message || "").trim().slice(0, 4000);
+    const attachmentNote = String(input.attachmentNote || "").trim().slice(0, 200);
+    const consent = input.consent !== false;
+
+    if (!EMAIL_RE.test(email)) {
+      return json(res, 400, { ok: false, error: "Моля, въведете валиден имейл адрес." });
+    }
+    if (formType !== "newsletter" && (name.length < 2 || message.length < 5)) {
+      return json(res, 400, { ok: false, error: "Моля, попълнете име и съобщение." });
+    }
+    if (!consent) {
+      return json(res, 400, { ok: false, error: "Необходимо е съгласие с Общите условия." });
+    }
+
+    const record = {
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      formType,
+      name,
+      organization,
+      location,
+      email,
+      phone,
+      topic,
+      message,
+      attachmentNote,
+      consent: true,
+      page: String(input.page || "/").slice(0, 300),
+    };
+    store.writeContact(record);
+    log(`contact ${record.id} ${formType}`);
+    return json(res, 200, { ok: true, id: record.id });
+  }
   if (req.method === "POST" && u === "/api/feedback") {
     const body = await readBody(req).catch(() => null);
     if (!body) { return json(res, 413, { ok: false, error: "Message is too large." }); }
@@ -158,27 +220,27 @@ async function handleLlm(req, res, u) {
       id: crypto.randomUUID(), createdAt: new Date().toISOString(), status: "new",
       name, email, message: displayMessage, page: String(input.page || "/").slice(0, 300), context,
     };
-    writeFeedback(record);
+    store.writeFeedback(record);
     log(`feedback ${record.id} ${record.message.length}`);
     return json(res, 201, { ok: true, id: record.id });
   }
   if (u === "/api/operator/feedback") {
     const query = new URL(req.url, "http://local").searchParams;
-    if (query.get("key") !== OPERATOR_TOKEN) { return json(res, 403, { ok: false, error: "Operator access required." }); }
+    if (query.get("key") !== store.operatorToken) { return json(res, 403, { ok: false, error: "Operator access required." }); }
     if (req.method === "GET") {
       const after = query.get("after") || "";
-      const messages = readFeedback().filter(item => !after || item.createdAt > after).slice(-200);
+      const messages = store.readFeedback().filter(item => !after || item.createdAt > after).slice(-200);
       return json(res, 200, { ok: true, messages });
     }
     if (req.method === "POST") {
       const body = await readBody(req).catch(() => null);
       let input; try { input = JSON.parse(body || ""); } catch (_) { return json(res, 400, { ok: false, error: "Invalid update." }); }
       const id = String(input.id || "");
-      const records = readFeedback();
+      const records = store.readFeedback();
       const record = records.find(item => item.id === id);
       if (!record) { return json(res, 404, { ok: false, error: "Message not found." }); }
       record.status = "attended"; record.attendedAt = new Date().toISOString();
-      writeFeedback({ type: "attendance", id, attendedAt: record.attendedAt });
+      store.writeFeedback({ type: "attendance", id, attendedAt: record.attendedAt });
       return json(res, 200, { ok: true, id });
     }
   }
@@ -210,64 +272,77 @@ async function handleLlm(req, res, u) {
   return false;
 }
 
-function log(line) {
-  try { fs.appendFileSync(LOG, new Date().toISOString() + " " + line + "\n"); } catch (e) {}
-}
+function createAppServer(opts = {}) {
+  const rootDir = opts.root || ROOT;
+  const logFile = opts.logFile !== undefined ? opts.logFile : (opts.dataDir ? null : LOG);
+  const store = createStore(opts.dataDir);
+  const log = line => {
+    if (!logFile) return;
+    try { fs.appendFileSync(logFile, new Date().toISOString() + " " + line + "\n"); } catch (e) {}
+  };
 
-const server = http.createServer({ keepAliveTimeout: 30000 }, (req, res) => {
-  let u = decodeURIComponent(req.url.split("?")[0]);
-  if (u.includes("..") || u.includes("\0")) { res.writeHead(403); res.end("403"); return; }
-  if (u === "/__operator") {
-    const key = new URL(req.url, "http://local").searchParams.get("key");
-    if (key !== OPERATOR_TOKEN) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Operator access required."); return; }
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-    res.end(operatorHtml(key));
-    return;
-  }
-  // LLM sidecar endpoints first (they're not files)
-  if (u.startsWith("/api/")) {
-    handleLlm(req, res, u).then(handled => { if (!handled) { res.writeHead(404); res.end('{"error":"not found"}'); } })
-      .catch(e => { res.writeHead(500); res.end('{"error":"server"}'); log("api err " + e); });
-    return;
-  }
-  if (REDIRECTS[u]) { res.writeHead(301, { Location: REDIRECTS[u] }); res.end(); log(`301 ${u} -> ${REDIRECTS[u]}`); return; }
-  let fp = path.join(ROOT, u);
-  if (u.endsWith("/")) fp = path.join(fp, "index.html");
-  fs.stat(fp, (err, st) => {
-    if (err || !st.isFile()) {
-      // no directory listing; clean 404
-      log(`404 ${u}`);
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("404");
+  const server = http.createServer({ keepAliveTimeout: 30000 }, (req, res) => {
+    let u = decodeURIComponent(req.url.split("?")[0]);
+    if (u.includes("..") || u.includes("\0")) { res.writeHead(403); res.end("403"); return; }
+    if (u === "/__operator") {
+      const key = new URL(req.url, "http://local").searchParams.get("key");
+      if (key !== store.operatorToken) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Operator access required."); return; }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(operatorHtml(key));
       return;
     }
-    const ext = path.extname(fp).toLowerCase();
-    const type = MIME[ext] || "application/octet-stream";
-    const etag = `"${st.size}-${Math.floor(st.mtimeMs)}"`;
-    if (req.headers["if-none-match"] === etag) { res.writeHead(304); res.end(); return; }
-    const isText = GZIP_OK.has(ext);
-    const cacheable = /^\/(img|assets|data)\//.test(u) && !/index\.html$/.test(u);
-    const headers = {
-      "Content-Type": type,
-      "ETag": etag,
-      "Cache-Control": isText && ext === ".html" ? "no-cache" : `public, max-age=${cacheable ? CACHE_MS.long : CACHE_MS.short}`,
-      "X-Content-Type-Options": "nosniff",
-      "Accept-Ranges": "bytes",
-    };
-    const acceptsGzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
-    if (isText && acceptsGzip && st.size > 1400) {
-      headers["Content-Encoding"] = "gzip";
-      res.writeHead(200, headers);
-      fs.createReadStream(fp).pipe(zlib.createGzip({ level: 6 })).pipe(res);
-    } else {
-      headers["Content-Length"] = st.size;
-      res.writeHead(200, headers);
-      fs.createReadStream(fp).pipe(res);
+    // API endpoints first (they're not files)
+    if (u.startsWith("/api/")) {
+      handleApi(req, res, u, store, log).then(handled => { if (!handled) { res.writeHead(404); res.end('{"error":"not found"}'); } })
+        .catch(e => { res.writeHead(500); res.end('{"error":"server"}'); log("api err " + e); });
+      return;
     }
-    log(`${res.statusCode} ${u} ${st.size}`);
+    if (REDIRECTS[u]) { res.writeHead(301, { Location: REDIRECTS[u] }); res.end(); log(`301 ${u} -> ${REDIRECTS[u]}`); return; }
+    let fp = path.join(rootDir, u);
+    if (u.endsWith("/")) fp = path.join(fp, "index.html");
+    fs.stat(fp, (err, st) => {
+      if (err || !st.isFile()) {
+        // no directory listing; clean 404
+        log(`404 ${u}`);
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("404");
+        return;
+      }
+      const ext = path.extname(fp).toLowerCase();
+      const type = MIME[ext] || "application/octet-stream";
+      const etag = `"${st.size}-${Math.floor(st.mtimeMs)}"`;
+      if (req.headers["if-none-match"] === etag) { res.writeHead(304); res.end(); return; }
+      const isText = GZIP_OK.has(ext);
+      const cacheable = /^\/(img|assets|data)\//.test(u) && !/index\.html$/.test(u);
+      const headers = {
+        "Content-Type": type,
+        "ETag": etag,
+        "Cache-Control": isText && ext === ".html" ? "no-cache" : `public, max-age=${cacheable ? CACHE_MS.long : CACHE_MS.short}`,
+        "X-Content-Type-Options": "nosniff",
+        "Accept-Ranges": "bytes",
+      };
+      const acceptsGzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+      if (isText && acceptsGzip && st.size > 1400) {
+        headers["Content-Encoding"] = "gzip";
+        res.writeHead(200, headers);
+        fs.createReadStream(fp).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+      } else {
+        headers["Content-Length"] = st.size;
+        res.writeHead(200, headers);
+        fs.createReadStream(fp).pipe(res);
+      }
+      log(`${res.statusCode} ${u} ${st.size}`);
+    });
   });
-});
 
-server.keepAliveTimeout = 30000;
-server.headersTimeout = 35000;
-server.listen(PORT, HOST, () => log(`origin up http://${HOST}:${PORT} root=${ROOT}`));
+  server.keepAliveTimeout = 30000;
+  server.headersTimeout = 35000;
+  return { server, contactFile: store.contactFile, feedbackFile: store.feedbackFile, log };
+}
+
+module.exports = { createAppServer };
+
+if (require.main === module) {
+  const { server, log } = createAppServer();
+  server.listen(PORT, HOST, () => log(`origin up http://${HOST}:${PORT} root=${ROOT}`));
+}

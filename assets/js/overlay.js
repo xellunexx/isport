@@ -281,6 +281,14 @@ window.ICO = (function () {
       if (e && typeof e.preventDefault === "function") e.preventDefault();
       window.location.href = `brand.html?b=${encodeURIComponent(slug)}`;
     });
+    const trayNote = $("#trayNote");
+    if (trayNote && trayNote.parentNode && typeof trayNote.parentNode.insertBefore === "function" && (!trayNote.dataset || !trayNote.dataset.cgvBound)) {
+      if (trayNote.dataset) trayNote.dataset.cgvBound = "1";
+      const p = document.createElement("p");
+      p.className = "tray-cgv";
+      p.innerHTML = `С изпращането на запитване приемате <a href="obshi-usloviya.html">Общите условия за продажба</a> на Инфра Концепт ООД.`;
+      trayNote.parentNode.insertBefore(p, trayNote.nextSibling || null);
+    }
     trayBadge();
     IC.on(() => trayBadge());
   }

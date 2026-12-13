@@ -38,6 +38,14 @@
     ["uslugi-poseshtaemost-gdpr.html", "Измерване на посещаемостта (SportKapt)", "Attendance & GDPR (SportKapt)"],
   ];
 
+  const ABOUT_LINKS = [
+    ["about.html", "За Инфра Концепт", "About Infraconcept"],
+    ["filosofiya.html", "Нашата философия (Активен дизайн)", "Our Philosophy (Active Design)"],
+    ["matinale.html", "La Matinale (Общински преглед)", "La Matinale (Municipal Briefing)"],
+    ["karieri.html", "Кариери", "Careers"],
+    ["obshi-usloviya.html", "Общи условия за продажба", "General Terms of Sale"],
+  ];
+
   const NAV_LABELS = {
     bg: { products: "Продукти", flooring: "Настилки", aud: "За кого", services: "Услуги", projects: "Обекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакти", appCol: "Приложение", typeCol: "Видове настилки", audTitle: "Изберете своята сфера", allCatalog: "Всички продукти →" },
     en: { products: "Products", flooring: "Flooring", aud: "Who for", services: "Services", projects: "Projects", brands: "Manufacturers", catalogs: "Catalogs", about: "About", contacts: "Contacts", appCol: "Application", typeCol: "Surfacing types", audTitle: "Choose your sector", allCatalog: "All products →" },
@@ -109,6 +117,15 @@
     </div>`;
   }
 
+  function renderAboutDropdown(prefix, L, tr) {
+    const items = ABOUT_LINKS.map(([href, bg, en]) =>
+      `<li><a href="${prefix}${href}">${esc(L === "bg" ? bg : en)}</a></li>`
+    ).join("");
+    return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddAbout" role="region" aria-label="${esc(tr.about)}" hidden>
+      <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.about)}</span><ul>${items}</ul></div>
+    </div>`;
+  }
+
   function renderAudPopover(prefix, L, tr) {
     const icons = window.IC_AUD_ICONS || {};
     const list = window.IC_AUD_LIST || Object.keys(icons).map(slug => ({ slug, label: { bg: slug, en: slug }, sub: { bg: "", en: "" } }));
@@ -150,9 +167,12 @@
       </div>
       <a class="hdr-link" href="${prefix}projects.html">${esc(tr.projects)}</a>
       <a class="hdr-link" href="${toHome("#brands")}">${esc(tr.brands)}</a>
-      <a class="hdr-link" href="${prefix}catalog.html">${esc(tr.catalogs)}</a>
-      <a class="hdr-link" href="${prefix}about.html">${esc(tr.about)}</a>
-      <a class="hdr-link" href="${toHome("#contacts")}">${esc(tr.contacts)}</a>`;
+      <a class="hdr-link" href="${prefix}catalogs.html">${esc(tr.catalogs)}</a>
+      <div class="hdr-item hdr-item--dd">
+        <button type="button" class="hdr-btn" data-dd-trigger="ddAbout" aria-expanded="false" aria-controls="ddAbout">${esc(tr.about)} <span class="hdr-caret" aria-hidden="true">▾</span></button>
+        ${renderAboutDropdown(prefix, L, tr)}
+      </div>
+      <a class="hdr-link" href="${prefix}kontakti.html">${esc(tr.contacts)}</a>`;
   }
 
   const activeClosers = new Set();
