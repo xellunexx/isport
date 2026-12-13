@@ -7571,3 +7571,81 @@ html[data-concept="monograph"] :is([class^="corp-"], [class*=" corp-"], [class^=
 html[data-concept="monograph"] :is(input:not([type="radio"]):not([type="checkbox"]), select, textarea) {
   border-radius: 0;
 }
+
+/* ═════ MONOGRAPH — QA round 2 (2026-12-13): footer, demo note, cart badge, map stage ═════ */
+/* Global footer (#ftr, footer.js) was only styled by the pre-Concept-4 corporate-pages.css (cream
+   --bg2, grey --mut text, orange wordmark). Monograph: white canvas, ink text, hairlines, logo image. */
+html[data-concept="monograph"] .ftr {
+  margin-top: 0;
+  background: #ffffff;
+  border-top: 1px solid #151515;
+  color: #151515;
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
+}
+html[data-concept="monograph"] .ftr-logo { display: inline-block; margin-bottom: 18px; line-height: 0; }
+html[data-concept="monograph"] .ftr-logo-img { display: block; height: 36px; width: auto; }
+html[data-concept="monograph"] .ftr-desc,
+html[data-concept="monograph"] .ftr-offices,
+html[data-concept="monograph"] .ftr-bar { color: #555555; }
+html[data-concept="monograph"] .ftr-offices strong,
+html[data-concept="monograph"] .ftr-offices a,
+html[data-concept="monograph"] .ftr-col li a,
+html[data-concept="monograph"] .ftr-legal a { color: #151515; text-decoration: none; }
+html[data-concept="monograph"] .ftr-offices a:hover,
+html[data-concept="monograph"] .ftr-col li a:hover,
+html[data-concept="monograph"] .ftr-legal a:hover { color: #151515; text-decoration: underline; text-underline-offset: 3px; }
+html[data-concept="monograph"] .ftr-col h4 {
+  font-size: .74rem;
+  letter-spacing: .08em;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d9d9d5;
+  color: #151515;
+}
+html[data-concept="monograph"] .ftr-col li a { font-size: 14px; line-height: 1.45; }
+html[data-concept="monograph"] .ftr-bar { border-top: 1px solid #d9d9d5; }
+
+/* Demo note (#footNote host): a quiet hairline line above the footer, not a black slab. */
+html[data-concept="monograph"] .foot,
+html[data-concept="monograph"] .pg-foot {
+  margin-top: clamp(64px, 6vw, 96px);
+  padding: 12px clamp(16px, 2vw, 24px);
+  background: #ffffff;
+  color: #555555;
+  border: 0;
+  border-top: 1px solid #d9d9d5;
+  font-size: .78rem;
+  text-align: center;
+}
+html[data-concept="monograph"] .foot:not(:has(#footNote:not([hidden]):not(:empty))),
+html[data-concept="monograph"] .pg-foot:not(:has(#footNote:not([hidden]):not(:empty))) {
+  padding: 0;
+  border-top: 0;
+}
+
+/* Cart badge: inline after the label inside the button (was absolutely positioned on the divider). */
+html[data-concept="monograph"] .tray-btn::after { order: 1; }
+html[data-concept="monograph"] .tray-count {
+  position: static;
+  order: 2;
+  top: auto;
+  right: auto;
+}
+
+/* Map: outline + pins share one exact-aspect stage, sized by layoutHomeMap(). */
+html[data-concept="monograph"] .bg-map-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+html[data-concept="monograph"] .bg-map-stage .bg-map-shape,
+html[data-concept="monograph"] .bg-map-stage .bg-map-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html[data-concept="monograph"] .bg-map-leaders { pointer-events: none; z-index: 1; }
+html[data-concept="monograph"] .bg-map-leaders line { stroke: #151515; stroke-width: 1; }
+html[data-concept="monograph"] .bg-map-leaders circle { fill: #151515; }

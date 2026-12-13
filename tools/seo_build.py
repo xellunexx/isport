@@ -72,9 +72,9 @@ def head(title, desc, canon_path, extra=""):
 <link rel="canonical" href="{HOST}{canon_path}">
 <meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(desc[:158])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{HOST}{canon_path}">
-<link rel="stylesheet" href="/assets/css/fonts.css?v=20261213docx1">
-<link rel="stylesheet" href="/assets/css/header.css?v=20261213docx1">
-<link rel="stylesheet" href="/assets/css/concepts.css?v=20261213docx1">
+<link rel="stylesheet" href="/assets/css/fonts.css?v=20261213qa2">
+<link rel="stylesheet" href="/assets/css/header.css?v=20261213qa2">
+<link rel="stylesheet" href="/assets/css/concepts.css?v=20261213qa2">
 <script>try{{document.documentElement.dataset.concept="monograph";}}catch(e){{}}</script>
 <style>{CSS}</style>{extra}</head><body><div class="wrap">
 <header class="hdr" id="hdr" data-shell="static"><a class="logo" href="/">Инфра<b>Концепт</b></a>
@@ -82,9 +82,24 @@ def head(title, desc, canon_path, extra=""):
 """
 
 
+_HUB_BRANDS = []  # [(name, "/dir/")] from data/brands.js hubUrl — filled by main() before pages are written
+
+
+def hub_path(b):
+    """Public route of a brand's standalone hub site ("rosehill/index.html" -> "/rosehill/")."""
+    u = (b.get("hubUrl") or "").strip().lstrip("/")
+    if not u:
+        return ""
+    return "/" + (u[: -len("index.html")] if u.endswith("index.html") else u)
+
+
+def hub_footer_links():
+    return "".join(f' · <a href="{escape(path)}">{escape(name)}</a>' for name, path in _HUB_BRANDS)
+
+
 def foot():
-    return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg · <a href="/obshi-usloviya.html">Общи условия</a> · <a href="/rosehill/">Rosehill Group</a> · <a href="/sanisphere/">Sanisphere</a><br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div>
-<script src="/data/menu.js?v=20261213docx1"></script><script src="/data/brands.js?v=20261213docx1"></script><script src="/assets/js/aud-icons.js"></script><script src="/assets/js/header.js?v=20261213docx1"></script></body></html>"""
+    return """<footer>Инфра Концепт ООД · +359 894 445 492 · infraconcept.bg · <a href="/obshi-usloviya.html">Общи условия</a> · {HUB_LINKS}<br>Страница за търсачки и споделяне — пълното изживяване е в приложението.</footer></div>
+<script src="/data/menu.js?v=20261213qa2"></script><script src="/data/brands.js?v=20261213qa2"></script><script src="/assets/js/aud-icons.js"></script><script src="/assets/js/header.js?v=20261213qa2"></script></body></html>""".replace("{HUB_LINKS}", hub_footer_links())
 
 
 def write_page(web_root, rel, html):
@@ -123,6 +138,9 @@ def build_brand_page(bslug, b, plist, byid_index):
     certs_html = "".join(f'<span class="chip">{escape(c)}</span>' for c in (b.get("certs") or []))
     certs_block = f'<div class="chips">{certs_html}</div>' if certs_html else ""
     web_link = f'<a class="cta cta2" href="{escape(b["website"])}" target="_blank" rel="noopener">Официален сайт ↗</a>' if b.get("website") else ""
+    hub = hub_path(b)
+    if hub:
+        web_link = f'<a class="cta" href="{escape(hub)}">Сайтът на {escape(name)} →</a>' + web_link
 
     series_buckets = {}
     for pid in plist:
@@ -215,6 +233,7 @@ def main(argv=None):
     targets = data.get("targets", [])
     facilities = data.get("facilities", [])
     brands = load_brands()
+    _HUB_BRANDS[:] = sorted((b["name"], hub_path(b)) for b in brands.values() if b.get("enabled", True) and hub_path(b))
     byid_index = {p["id"]: p for p in data["products"]}
 
     if args.brands_only:
@@ -343,9 +362,7 @@ def main(argv=None):
         "/matinale.html",
         "/karieri.html",
         "/obshi-usloviya.html",
-        "/rosehill/",
-        "/sanisphere/",
-    ]
+    ] + [path for _, path in _HUB_BRANDS]
     site_urls.extend(canonical_pages)
 
     redirects.update({

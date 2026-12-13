@@ -1,5 +1,48 @@
 # CHANGELOG — Infraconcept ISport Redesign
 
+## 2026-12-13 — QA round 2: 7 operator screenshots (logo, panels, badge, footer, map, Innoflex, letter shapes)
+
+Each defect was reproduced on live before editing. Root cause first, then the fix:
+
+- **Old logo on 13 static pages (images 3, 7).** These pages ship hard-coded `.logo` markup (a text wordmark
+  "Инфра**Концепт**" and an orange SVG mark). `header.js` only filled an *empty* host, so the old logos survived.
+  Fix: `header.js` now normalises any existing `.logo` to the one logo image (`img/logo-infraconcept.png`), and the
+  13 pages carry the same markup statically (no flash). The footer logo is the image too.
+- **ПРОДУКТИ heads (image 1).** Uppercase heads wrapped to two lines, and the count floated to the column edge
+  (`justify-content: space-between` in fixed 135px columns). Fix: heads are one line, with the count right after the
+  label; product and flooring grids are `minmax(max-content, 1fr)` and the panels are content-sized. New
+  `fitToViewport()` shifts any opened panel or popover back inside the viewport, which a content-sized panel centred
+  on its trigger needs.
+- **"За нас" narrow (image 3).** The panel used class `hdr-dd-panel--services`, which has no CSS, so it shrank to
+  ~150px. Fix: it shares `--svc` (content width, 280–460px); every link fits on one line.
+- **ЗА КОГО (image 2).** The screenshot predates the 19:59 deploy (that version is fixed live). The popover is now
+  wider (900px), so subtitles take at most 2 lines.
+- **Cart badge on the divider (image 4).** `main.css` positions `.tray-count` absolutely at the top-right corner,
+  and the Monograph layer never reset it. Fix: static, inline after the "ЗАПИТВАНЕ" label.
+- **Footer in the old design (image 5).** `#ftr` was styled only by the pre-Concept-4 `corporate-pages.css` (cream,
+  grey `--mut` text, orange wordmark). The Monograph `.foot/.pg-foot` rule painted the demo note as a black slab.
+  Fix: a Monograph footer layer (white, ink links, hairlines, logo image) and the demo note as a quiet hairline line.
+- **Map (image 6).** The outline SVG was inset `7% 6%` while pins were placed in % of the *whole* canvas, so every
+  pin drifted outward (Русе north of the Danube, Крумовград south of the border). `preserveAspectRatio="none"` also
+  stretched the country. Fix: outline and pins share one exact-aspect `.bg-map-stage`, fitted by `layoutHomeMap()`
+  on every resize. Cities the 1:50m outline puts in the sea (Несебър, Поморие peninsulas) snap to the nearest land
+  point. Overlapping markers are pushed apart (the bigger one moves less), with a leader line to the true point.
+- **Innoflex (image 7).** Operator decision: publish `C:/lab/innoflex` as-is at `/innoflex/`. The demo
+  placeholders (phone, ЕИК) and its Google Fonts request go live unchanged. Hub links are no longer hand-listed:
+  `header.js` (ПРОИЗВОДИТЕЛИ) and `tools/seo_build.py` (SEO brand CTA, footer, canonical routes) read `hubUrl` from
+  `data/brands.js`, and Innoflex got `hubUrl: "innoflex/index.html"`. `deploy-isport-to-vm.ps1` (untracked, in
+  `C:/lab/isport`) copies and route-checks `innoflex/`.
+- **Letter shapes (operator decision).** Sofia Sans draws Bulgarian forms (д≈g, в≈b, т≈m), which read as italic, as
+  its *default* Cyrillic glyphs; only its `cyrl/RUS ` language system has the standard shapes. With `lang="bg"` the
+  browser used the default. CSS `font-feature-settings:"locl" 0` does nothing (measured: identical pixels).
+  Inter has no Bulgarian forms. Fix in the font itself: new `tools/font_cyrillic.py` copies the RUS language
+  system into the cyrl default (idempotent). `tools/fonts.py` runs it on every download, and it was applied to
+  `sofia-cyrillic(-ext)` and `sofia-italic-cyrillic`. `lang` stays `bg`.
+- **Gates:** `tools/test_site_docx_browser.py` `qa2()` covers 1280, 1366 and 1440px: one-line heads, count
+  adjacency, panels in viewport, За нас one-line links, ЗА КОГО ≤2-line subtitles, badge inside its button, map
+  markers on land with no overlap and the true aspect ratio, Monograph footer, one logo on 11 page types, the
+  Innoflex link + HTTP 200, and locl off proven by pixels.
+
 ## 2026-12-13 — Сайт.docx alignment: P0 live-screenshot fixes (fonts, header IA, flooring links, brand CTAs)
 
 Root causes found by reproducing each defect (local Playwright + live `isport.tenderops.io` probe) before editing:

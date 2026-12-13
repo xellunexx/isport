@@ -43,10 +43,11 @@
     ["uslugi-poseshtaemost-gdpr.html", "Измерване на посещаемостта в спортно съоръжение (SportKapt / GDPR)", "Measuring sports-facility attendance (SportKapt / GDPR)"],
   ];
 
-  /* Brands that also have a dedicated standalone hub site. */
-  const BRAND_HUBS = {
-    rosehill: ["rosehill/index.html", "Хъб", "Hub"],
-    sanisphere: ["sanisphere/index.html", "Хъб", "Hub"],
+  /* Brands with a dedicated standalone hub site: read from data/brands.js `hubUrl` (single source —
+     adding hubUrl to a brand adds its hub link here, on the brand page and in the CTA row). */
+  const brandHub = slug => {
+    const b = (window.IC_BRANDS || {})[slug];
+    return b && b.hubUrl ? b.hubUrl : "";
   };
 
   const menuData = () => window.IC_MENU || null;
@@ -86,13 +87,13 @@
   ];
 
   const NAV_LABELS = {
-    bg: { products: "Продукти", flooring: "Настилки", aud: "За кого", services: "Услуги", projects: "Обекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакти", appCol: "Приложение", typeCol: "Видове настилки", audTitle: "Изберете своята сфера", allCatalog: "Всички продукти →", sku: "бр.", allFlooring: "Всички настилки →", allBrands: "Всички производители →" },
-    en: { products: "Products", flooring: "Flooring", aud: "Who for", services: "Services", projects: "Projects", brands: "Manufacturers", catalogs: "Catalogs", about: "About", contacts: "Contacts", appCol: "Application", typeCol: "Surfacing types", audTitle: "Choose your sector", allCatalog: "All products →", sku: "SKUs", allFlooring: "All flooring →", allBrands: "All manufacturers →" },
-    ro: { products: "Produse", flooring: "Pardoseli", aud: "Pentru cine", services: "Servicii", projects: "Proiecte", brands: "Producători", catalogs: "Cataloage", about: "Despre", contacts: "Contact", appCol: "Aplicație", typeCol: "Tipuri de pardoseli", audTitle: "Alegeți sectorul", allCatalog: "Toate produsele →", sku: "produse", allFlooring: "Toate pardoselile →", allBrands: "Toți producătorii →" },
-    el: { products: "Προϊόντα", flooring: "Δάπεδα", aud: "Για ποιον", services: "Υπηρεσίες", projects: "Έργα", brands: "Κατασκευαστές", catalogs: "Κατάλογοι", about: "Η εταιρεία", contacts: "Επικοινωνία", appCol: "Εφαρμογή", typeCol: "Τύποι δαπέδων", audTitle: "Επιλέξτε τομέα", allCatalog: "Όλα τα προϊόντα →", sku: "προϊόντα", allFlooring: "Όλα τα δάπεδα →", allBrands: "Όλοι οι κατασκευαστές →" },
-    sr: { products: "Proizvodi", flooring: "Podovi", aud: "Za koga", services: "Usluge", projects: "Projekti", brands: "Proizvođači", catalogs: "Katalozi", about: "O nama", contacts: "Kontakt", appCol: "Primena", typeCol: "Vrste podova", audTitle: "Izaberite sektor", allCatalog: "Svi proizvodi →", sku: "proizvoda", allFlooring: "Svi podovi →", allBrands: "Svi proizvođači →" },
-    mk: { products: "Производи", flooring: "Подови", aud: "За кого", services: "Услуги", projects: "Проекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакт", appCol: "Примена", typeCol: "Видови подови", audTitle: "Изберете сектор", allCatalog: "Сите производи →", sku: "производи", allFlooring: "Сите подови →", allBrands: "Сите производители →" },
-    sq: { products: "Produkte", flooring: "Dysheme", aud: "Për kë", services: "Shërbime", projects: "Projekte", brands: "Prodhuesit", catalogs: "Katalogë", about: "Rreth nesh", contacts: "Kontakt", appCol: "Aplikimi", typeCol: "Llojet e dyshemeve", audTitle: "Zgjidhni sektorin", allCatalog: "Të gjitha produktet →", sku: "produkte", allFlooring: "Të gjitha dyshemetë →", allBrands: "Të gjithë prodhuesit →" },
+    bg: { hub: "Хъб", products: "Продукти", flooring: "Настилки", aud: "За кого", services: "Услуги", projects: "Обекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакти", appCol: "Приложение", typeCol: "Видове настилки", audTitle: "Изберете своята сфера", allCatalog: "Всички продукти →", sku: "бр.", allFlooring: "Всички настилки →", allBrands: "Всички производители →" },
+    en: { hub: "Hub", products: "Products", flooring: "Flooring", aud: "Who for", services: "Services", projects: "Projects", brands: "Manufacturers", catalogs: "Catalogs", about: "About", contacts: "Contacts", appCol: "Application", typeCol: "Surfacing types", audTitle: "Choose your sector", allCatalog: "All products →", sku: "SKUs", allFlooring: "All flooring →", allBrands: "All manufacturers →" },
+    ro: { hub: "Hub", products: "Produse", flooring: "Pardoseli", aud: "Pentru cine", services: "Servicii", projects: "Proiecte", brands: "Producători", catalogs: "Cataloage", about: "Despre", contacts: "Contact", appCol: "Aplicație", typeCol: "Tipuri de pardoseli", audTitle: "Alegeți sectorul", allCatalog: "Toate produsele →", sku: "produse", allFlooring: "Toate pardoselile →", allBrands: "Toți producătorii →" },
+    el: { hub: "Hub", products: "Προϊόντα", flooring: "Δάπεδα", aud: "Για ποιον", services: "Υπηρεσίες", projects: "Έργα", brands: "Κατασκευαστές", catalogs: "Κατάλογοι", about: "Η εταιρεία", contacts: "Επικοινωνία", appCol: "Εφαρμογή", typeCol: "Τύποι δαπέδων", audTitle: "Επιλέξτε τομέα", allCatalog: "Όλα τα προϊόντα →", sku: "προϊόντα", allFlooring: "Όλα τα δάπεδα →", allBrands: "Όλοι οι κατασκευαστές →" },
+    sr: { hub: "Hab", products: "Proizvodi", flooring: "Podovi", aud: "Za koga", services: "Usluge", projects: "Projekti", brands: "Proizvođači", catalogs: "Katalozi", about: "O nama", contacts: "Kontakt", appCol: "Primena", typeCol: "Vrste podova", audTitle: "Izaberite sektor", allCatalog: "Svi proizvodi →", sku: "proizvoda", allFlooring: "Svi podovi →", allBrands: "Svi proizvođači →" },
+    mk: { hub: "Хаб", products: "Производи", flooring: "Подови", aud: "За кого", services: "Услуги", projects: "Проекти", brands: "Производители", catalogs: "Каталози", about: "За нас", contacts: "Контакт", appCol: "Примена", typeCol: "Видови подови", audTitle: "Изберете сектор", allCatalog: "Сите производи →", sku: "производи", allFlooring: "Сите подови →", allBrands: "Сите производители →" },
+    sq: { hub: "Hub", products: "Produkte", flooring: "Dysheme", aud: "Për kë", services: "Shërbime", projects: "Projekte", brands: "Prodhuesit", catalogs: "Katalogë", about: "Rreth nesh", contacts: "Kontakt", appCol: "Aplikimi", typeCol: "Llojet e dyshemeve", audTitle: "Zgjidhni sektorin", allCatalog: "Të gjitha produktet →", sku: "produkte", allFlooring: "Të gjitha dyshemetë →", allBrands: "Të gjithë prodhuesit →" },
   };
 
   function getLang() {
@@ -193,8 +194,8 @@
     const items = list.map(([slug, b]) => {
       const n = skuN[slug] || 0;
       const meta = [b.country, n ? `${n.toLocaleString("bg-BG")} ${tr.sku}` : ""].filter(Boolean).join(" · ");
-      const hub = BRAND_HUBS[slug];
-      const hubLink = hub ? `<a class="hdr-brand-hub" href="${prefix}${hub[0]}">${esc(L === "bg" ? hub[1] : hub[2])} →</a>` : "";
+      const hub = brandHub(slug);
+      const hubLink = hub ? `<a class="hdr-brand-hub" href="${prefix}${esc(hub)}">${esc(tr.hub)} →</a>` : "";
       return `<li class="hdr-brand"><a class="hdr-brand-main" href="${prefix}brand.html?b=${encodeURIComponent(slug)}">
           <span class="hdr-brand-logo"><img data-src="${prefix}img/brands/${esc(slug)}.png" alt="" decoding="async"></span>
           <span class="hdr-brand-txt"><b>${esc(b.name || slug)}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span>
@@ -207,11 +208,15 @@
     </div>`;
   }
 
+  function logoImg(prefix) {
+    return `<img class="logo-img" src="${prefix}img/logo-infraconcept.png" alt="Инфра Концепт ООД">`;
+  }
+
   function renderAboutDropdown(prefix, L, tr) {
     const items = ABOUT_LINKS.map(([href, bg, en]) =>
       `<li><a href="${prefix}${href}">${esc(L === "bg" ? bg : en)}</a></li>`
     ).join("");
-    return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddAbout" role="region" aria-label="${esc(tr.about)}" hidden>
+    return `<div class="hdr-dd-panel hdr-dd-panel--services hdr-dd-panel--svc" id="ddAbout" role="region" aria-label="${esc(tr.about)}" hidden>
       <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.about)}</span><ul>${items}</ul></div>
     </div>`;
   }
@@ -273,6 +278,21 @@
     for (const fn of activeClosers) fn();
   }
 
+  /* Keep an opened panel/popover fully on screen: panels are anchored to (or centred on) their trigger, and
+     content-sized panels can be wider than the room left of/right of that trigger. Measure, then shift by the
+     overflow (16px gutter). Desktop only — the <=1120px drawer layout is static/full-width. */
+  function fitToViewport(el) {
+    if (!el || typeof el.getBoundingClientRect !== "function" || typeof window === "undefined") return;
+    el.style.marginLeft = "";
+    if (getComputedStyle(el).position !== "absolute") return;
+    const vw = document.documentElement.clientWidth, gut = 16;
+    const r = el.getBoundingClientRect();
+    let shift = 0;
+    if (r.right > vw - gut) shift = vw - gut - r.right;
+    if (r.left + shift < gut) shift = gut - r.left;
+    if (shift) el.style.marginLeft = `${Math.round(shift)}px`;
+  }
+
   let globalBound = false;
   function bindGlobal() {
     if (globalBound) return;
@@ -322,6 +342,7 @@
         closeScoped();
         audBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
         audPop.hidden = !willOpen;
+        if (willOpen) fitToViewport(audPop);
       });
     }
 
@@ -337,6 +358,7 @@
         panel.hidden = !willOpen;
         // logos in hidden panels are fetched on first open only (no 20 image requests per page view)
         if (willOpen) panel.querySelectorAll("img[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+        if (willOpen) fitToViewport(panel);
       });
     }
   }
@@ -355,9 +377,16 @@
     const existingNav = typeof host.querySelector === "function" ? host.querySelector("#hdrNav") : null;
     if (existingRight && existingNav) {
       existingNav.innerHTML = navHtml;
+      // One logo for every page: static hosts ship their own hard-coded .logo markup (old text wordmark /
+      // orange SVG mark); normalise it here so no page can drift from the brand logo again.
+      const logo = typeof host.querySelector === "function" ? host.querySelector(".logo") : null;
+      if (logo && !logo.querySelector("img.logo-img")) {
+        logo.setAttribute("aria-label", "Инфра Концепт");
+        logo.innerHTML = logoImg(prefix);
+      }
       wireInteractions(existingNav);
     } else {
-      host.innerHTML = `<a class="logo" href="${prefix}index.html" aria-label="Инфра Концепт"><img class="logo-img" src="${prefix}img/logo-infraconcept.png" alt="Инфра Концепт ООД"></a>` +
+      host.innerHTML = `<a class="logo" href="${prefix}index.html" aria-label="Инфра Концепт">${logoImg(prefix)}</a>` +
         `<nav class="hdr-nav" id="hdrNav" aria-label="Основна навигация">${navHtml}</nav>`;
       wireInteractions(host);
     }

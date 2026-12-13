@@ -11,7 +11,7 @@
   function buildFooterHtml(prefix) {
     return `<div class="ftr-inner">
       <div class="ftr-col ftr-col--brand">
-        <a class="ftr-logo" href="${prefix}index.html">Инфра<b>Концепт</b></a>
+        <a class="ftr-logo" href="${prefix}index.html" aria-label="Инфра Концепт"><img class="ftr-logo-img" src="${prefix}img/logo-infraconcept.png" alt="Инфра Концепт ООД" width="168" height="36"></a>
         <p class="ftr-desc">Проектиране, доставка и сертифициран монтаж на детски площадки, спортни съоръжения, градски мебели и ударопоглъщащи настилки в цяла България.</p>
         <div class="ftr-offices">
           <div>

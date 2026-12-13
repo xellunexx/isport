@@ -93,16 +93,18 @@ html:not([data-hdr-v2="0"]) .hdr-dd-panel--brands {
   transform: translateX(-50%);
 }
 
-html:not([data-hdr-v2="0"]) .hdr-dd-panel--products {
-  min-width: 780px;
-}
-
+/* Panels size to their content (every column head on ONE line) and never exceed the viewport. */
+html:not([data-hdr-v2="0"]) .hdr-dd-panel--products,
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring {
-  min-width: 720px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
 }
 
+/* Услуги + За нас: one-column link panels, as wide as their longest link (capped, then links wrap) */
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc {
-  width: 380px;
+  width: max-content;
+  min-width: 280px;
+  max-width: min(460px, calc(100vw - 32px));
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--brands {
@@ -111,8 +113,8 @@ html:not([data-hdr-v2="0"]) .hdr-dd-panel--brands {
 
 html:not([data-hdr-v2="0"]) .hdr-dd-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(135px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  gap: 2rem;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-grid--2 {
@@ -120,24 +122,23 @@ html:not([data-hdr-v2="0"]) .hdr-dd-grid--2 {
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-grid--3 {
-  grid-template-columns: repeat(3, minmax(200px, 1fr));
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  column-gap: 2rem;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: .6em;
   padding: 0 0 8px;
   margin: 0 0 8px;
   border-bottom: 1px solid var(--line, #d9d9d5);
-  /* long names (e.g. "Спортно оборудване", other languages) wrap inside their column instead of
-     running into the next one; min-height keeps all heads of a panel the same height */
-  white-space: normal;
+  /* one line per head: the count sits right after the label (never floats to the far edge), and the
+     panel/column widths grow to fit the head instead of wrapping it */
+  white-space: nowrap;
   box-sizing: border-box;
   line-height: 1.25;
-  min-height: calc(2.5em + 9px); /* 2 lines + 8px padding + 1px hairline */
-  align-items: flex-end;
   font-family: var(--fd, "Inter", system-ui, sans-serif);
   font-size: .74rem;
   font-weight: 700;
@@ -208,12 +209,8 @@ html:not([data-hdr-v2="0"]) .hdr-dd-foot a:hover {
 
 /* ---- Производители mega-panel: all enabled brands ---- */
 html:not([data-hdr-v2="0"]) .hdr-dd-head--panel {
-  min-height: 0;
+  justify-content: space-between;
   margin-bottom: 12px;
-}
-
-html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc .hdr-dd-head {
-  min-height: 0;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-brand-grid {
@@ -299,7 +296,7 @@ html:not([data-hdr-v2="0"]) .hdr-brand-hub {
 
 /* ---- "ЗА КОГО" 6-Pictogram Popover (Item 5) ---- */
 html:not([data-hdr-v2="0"]) .aud-popover {
-  width: min(740px, calc(100vw - 32px));
+  width: min(900px, calc(100vw - 32px));
   padding: 20px 24px;
   left: 50%;
   transform: translateX(-50%);
@@ -376,7 +373,7 @@ html:not([data-hdr-v2="0"]) .aud-pop-txt b {
 }
 
 html:not([data-hdr-v2="0"]) .aud-pop-txt small {
-  font-family: var(--fb, "Sofia Sans", "Inter", sans-serif);
+  font-family: var(--fd, "Inter", system-ui, sans-serif);
   font-size: .78rem;
   font-style: normal;
   white-space: normal;
@@ -396,8 +393,14 @@ html:not([data-hdr-v2="0"]) .aud-pop-txt small {
     margin-top: .35rem;
     box-shadow: none;
   }
-  html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc {
+  html:not([data-hdr-v2="0"]) .hdr-dd-panel--svc,
+  html:not([data-hdr-v2="0"]) .hdr-dd-panel--products,
+  html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring {
     width: 100%;
+    max-width: none;
+  }
+  html:not([data-hdr-v2="0"]) .hdr-dd-head {
+    white-space: normal;
   }
   html:not([data-hdr-v2="0"]) .hdr-dd-grid,
   html:not([data-hdr-v2="0"]) .hdr-dd-grid--3,

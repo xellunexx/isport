@@ -62,6 +62,129 @@ STATE_JS = """() => ({
 })"""
 
 
+LINES_JS = """el => { if (!el) return 0; const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.25;
+  const rg = document.createRange(); rg.selectNodeContents(el); const tops = new Set();
+  for (const q of rg.getClientRects()) if (q.width > 1) tops.add(Math.round(q.top / (lh * 0.6)));
+  return tops.size; }"""
+
+
+def qa2(br, B):
+    """Regression gates for the 7 operator screenshots of 2026-12-13 (QA round 2)."""
+    for vw in (1280, 1366, 1440):
+        ctx = br.new_context(viewport={"width": vw, "height": 860})
+        ctx.route("**/*", lambda r: r.abort() if not r.request.url.startswith(B) else r.continue_())
+        pg = ctx.new_page()
+        err = []
+        pg.on("pageerror", lambda e: err.append(str(e)))
+        pg.goto(B + "/", wait_until="networkidle")
+
+        # image 1 — ПРОДУКТИ / НАСТИЛКИ heads: one line, count right after the label, panel inside the viewport
+        for trig in ("ddProducts", "ddFlooring"):
+            pg.click(f"[data-dd-trigger={trig}]")
+            heads = pg.evaluate(f"""() => [...document.querySelectorAll('#{trig} .hdr-dd-col .hdr-dd-head')].map(h => {{
+              const s = h.querySelector('span') || h.firstChild, n = h.querySelector('small');
+              const sr = s.getBoundingClientRect ? s.getBoundingClientRect() : h.getBoundingClientRect();
+              return {{ t: h.innerText.replace(/\\s+/g, ' ').trim(), h: Math.round(h.getBoundingClientRect().height),
+                        gap: n ? Math.round(n.getBoundingClientRect().left - sr.right) : 0 }}; }})""")
+            lines = [pg.evaluate(LINES_JS, h) for h in pg.query_selector_all(f"#{trig} .hdr-dd-col .hdr-dd-head")]
+            box = pg.evaluate(f"(() => {{ const r = document.getElementById('{trig}').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }})()")
+            check(all(l == 1 for l in lines) and len({h["h"] for h in heads}) == 1,
+                  f"{vw}px {trig}: every column head on one line, equal height {[(h['t'], l) for h, l in zip(heads, lines)]}")
+            check(all(0 <= h["gap"] <= 16 for h in heads), f"{vw}px {trig}: count sits right after its label {[h['gap'] for h in heads]}")
+            check(box[0] >= 0 and box[1] <= vw, f"{vw}px {trig}: panel inside the viewport {box}")
+            if vw == 1366:
+                shot(pg, f"qa2_{trig}_{vw}")
+            pg.keyboard.press("Escape"); pg.mouse.click(5, 850)
+
+        # image 3 — За нас: wide enough that every link is one line
+        pg.click("[data-dd-trigger=ddAbout]")
+        about = pg.evaluate("(() => { const r = document.getElementById('ddAbout').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.left), Math.round(r.right)]; })()")
+        alines = [pg.evaluate(LINES_JS, a) for a in pg.query_selector_all("#ddAbout li a")]
+        check(about[0] >= 280 and about[1] >= 0 and about[2] <= vw and alines and all(l == 1 for l in alines),
+              f"{vw}px За нас: panel {about}, link lines {alines}")
+        if vw == 1366:
+            shot(pg, f"qa2_about_{vw}")
+        pg.keyboard.press("Escape"); pg.mouse.click(5, 850)
+
+        # image 2 — ЗА КОГО: wider cards, subtitles at most 2 lines, nothing outside its card
+        pg.click("[data-aud-trigger]")
+        sub = [pg.evaluate(LINES_JS, s) for s in pg.query_selector_all(".aud-pop-txt small")]
+        ov = pg.evaluate(OVERFLOW_JS, ".aud-pop-card")
+        check(len(sub) == 6 and max(sub) <= 2 and all(o["over"] <= 1 for o in ov), f"{vw}px ЗА КОГО: subtitle lines {sub}, overflow {[o['over'] for o in ov]}")
+        if vw == 1366:
+            shot(pg, f"qa2_aud_{vw}")
+        pg.keyboard.press("Escape"); pg.mouse.click(5, 850)
+
+        # image 4 — cart badge inside its button, never on the divider
+        badge = pg.evaluate("""() => { const c = document.querySelector('.tray-count'), b = document.querySelector('.tray-btn'); if (!c || !b) return null;
+          c.hidden = false; c.textContent = '1'; const q = c.getBoundingClientRect(), r = b.getBoundingClientRect();
+          return { inside: q.left >= r.left - 0.5 && q.right <= r.right + 0.5 && q.top >= r.top - 0.5 && q.bottom <= r.bottom + 0.5, pos: getComputedStyle(c).position }; }""")
+        check(badge and badge["inside"] and badge["pos"] == "static", f"{vw}px cart badge inside the ЗАПИТВАНЕ button {badge}")
+        if vw == 1366:
+            pg.locator(".hdr-right, .tray-btn").first.screenshot(path=os.path.join(SHOTS, f"qa2_badge_{vw}.png")) if SHOTS else None
+
+        # image 6 — map: every marker anchored inside Bulgaria, no two markers overlap, outline keeps its aspect
+        pg.evaluate("document.querySelector('.home-map-canvas') && document.querySelector('.home-map-canvas').scrollIntoView()")
+        pg.wait_for_timeout(300)
+        mp = pg.evaluate("""() => { const st = document.querySelector('.bg-map-stage'), M = window.IC_BGMAP; if (!st || !M) return null;
+          const path = st.querySelector('.bg-map-shape path'), sr = st.getBoundingClientRect();
+          const pins = [...st.querySelectorAll('.home-map-pin')];
+          const outside = pins.filter(p => !path.isPointInFill(new DOMPoint(parseFloat(p.dataset.ax) / 100 * M.W, parseFloat(p.dataset.ay) / 100 * M.H))).map(p => p.getAttribute('aria-label'));
+          const rs = pins.map(p => { const r = p.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
+          let overlaps = 0; for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+            const a = rs[i], b = rs[j]; if (a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1) overlaps++; }
+          return { n: pins.length, outside, overlaps, aspect: +(sr.width / sr.height).toFixed(3), want: +(M.W / M.H).toFixed(3) }; }""")
+        check(mp and mp["n"] >= 5 and not mp["outside"] and mp["overlaps"] == 0 and abs(mp["aspect"] - mp["want"]) < 0.01,
+              f"{vw}px map: {mp}")
+        if vw == 1366:
+            pg.locator(".home-map-canvas").screenshot(path=os.path.join(SHOTS, f"qa2_map_{vw}.png")) if SHOTS else None
+
+        # image 5 — footer in Monograph: white, ink links, logo image, no black demo slab
+        ft = pg.evaluate("""() => { const f = document.querySelector('.ftr'); if (!f) return null; const cs = getComputedStyle(f);
+          const a = f.querySelector('.ftr-col li a'), img = f.querySelector('.ftr-logo img');
+          const note = document.querySelector('.foot, .pg-foot');
+          return { bg: cs.backgroundColor, link: a && getComputedStyle(a).color, logo: !!(img && img.naturalWidth), word: !!f.querySelector('.ftr-logo b'),
+                   note: note ? getComputedStyle(note).backgroundColor : 'none' }; }""")
+        check(ft and ft["bg"] == "rgb(255, 255, 255)" and ft["link"] == "rgb(21, 21, 21)" and ft["logo"] and not ft["word"]
+              and ft["note"] in ("none", "rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"), f"{vw}px footer Monograph {ft}")
+        if vw == 1366:
+            pg.locator(".ftr").screenshot(path=os.path.join(SHOTS, f"qa2_footer_{vw}.png")) if SHOTS else None
+        check(not err, f"{vw}px home: no JS errors {err[:2]}")
+        ctx.close()
+
+    ctx = br.new_context(viewport={"width": 1366, "height": 860})
+    ctx.route("**/*", lambda r: r.abort() if not r.request.url.startswith(B) else r.continue_())
+    pg = ctx.new_page()
+    # images 3 + 7 — one logo on every page (static pages shipped a text wordmark / orange SVG mark)
+    for path in ["/", "/catalog.html", "/projects.html", "/filosofiya.html", "/kontakti.html", "/brand.html?b=innoflex",
+                 "/uslugi.html", "/catalogs.html", "/karieri.html", "/rosehill/index.html", "/.server/webroot/brand/proludic/index.html"]:
+        pg.goto(B + path, wait_until="networkidle")
+        lg = pg.evaluate("""() => { const l = document.querySelector('#hdr .logo, .hdr .logo, header .logo'); if (!l) return null;
+          const i = l.querySelector('img.logo-img'); return { img: !!(i && i.naturalWidth && /logo-infraconcept\\.png/.test(i.src)), old: !!l.querySelector('.logo-word, .logo-mark') }; }""")
+        check(lg is not None and lg["img"] and not lg["old"], f"{path}: header shows the Infraconcept logo image {lg}")
+    # image 7 — Innoflex brand page leads to the Innoflex site (/innoflex/)
+    pg.goto(B + "/brand.html?b=innoflex", wait_until="networkidle")
+    hub = pg.evaluate("[...document.querySelectorAll('.brand-hero a')].map(a => a.getAttribute('href')).filter(h => /^innoflex\\//.test(h))")
+    check(len(hub) >= 1, f"brand.html?b=innoflex links the Innoflex site {hub}")
+    r = pg.request.get(B + "/innoflex/index.html")
+    check(r.status == 200 and "Innoflex" in r.text(), f"/innoflex/index.html -> HTTP {r.status}")
+    shot(pg, "qa2_innoflex_brand")
+    pg.click("[data-dd-trigger=ddBrands]")
+    hubs = pg.evaluate("[...document.querySelectorAll('#ddBrands .hdr-brand-hub')].map(a => a.getAttribute('href'))")
+    check(any(h.endswith("innoflex/index.html") for h in hubs) and len(hubs) >= 3, f"ПРОИЗВОДИТЕЛИ hub links {hubs}")
+    pg.keyboard.press("Escape")
+    # standard Cyrillic letter shapes: Sofia Sans under lang="bg" must draw exactly the standard (RUS) glyphs,
+    # i.e. the font default is standard; a page-level CSS toggle cannot do this (verified)
+    pg.evaluate("""() => { const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#fff;padding:4px';
+      [['bg', 'bg'], ['ru', 'ru']].forEach(([k, lang]) => { const s = document.createElement('div'); s.id = 'cyr-' + k; s.lang = lang;
+        s.textContent = 'дтвлжгп Дълго време'; s.style.cssText = 'font:400 32px "Sofia Sans";line-height:40px;white-space:nowrap'; box.appendChild(s); });
+      document.body.appendChild(box); }""")
+    pg.wait_for_timeout(300)
+    px = {k: pg.locator(f"#cyr-{k}").screenshot() for k in ("bg", "ru")}
+    check(px["bg"] == px["ru"], f"standard Cyrillic shapes: Sofia Sans lang=bg renders identical to standard (RUS) glyphs ({px['bg'] == px['ru']})")
+    ctx.close()
+
+
 def main():
     for sub in ["cyrillic", "cyrillic-ext", "greek", "latin", "latin-ext"]:
         check(sha(f"assets/fonts/sofia-{sub}.woff2") != sha(f"assets/fonts/sofia-italic-{sub}.woff2"),
@@ -230,6 +353,9 @@ def main():
                     if tops:
                         check(len(set(tops)) == 1, f"{path}: hub hero CTAs on one row {tops}")
                     shot(pg, name)
+
+                # ---- QA round 2 (operator screenshots 2026-12-13)
+                qa2(br, B)
 
                 # ---- mobile: header still mounts, flooring link works from the burger
                 m = br.new_context(viewport={"width": 375, "height": 812})

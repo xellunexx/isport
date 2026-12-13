@@ -334,6 +334,61 @@
     if (/инфра концепт|infraplay/.test(hay)) return "infra";
     return "";
   }
+  /* Fit the map stage (exact W:H box) inside the canvas, then separate overlapping markers: each marker keeps
+     its true geographic anchor (dataset.x/y in % of the stage); markers that would overlap are pushed apart in
+     pixel space and joined to their anchor by a thin leader line. Runs again whenever the canvas resizes. */
+  function layoutHomeMap(canvas, M) {
+    const stage = canvas.querySelector(".bg-map-stage");
+    if (!stage) return;
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    const k = Math.min((cw * 0.92) / M.W, (ch * 0.9) / M.H);
+    const sw = M.W * k, sh = M.H * k;
+    stage.style.width = sw + "px";
+    stage.style.height = sh + "px";
+    const path = stage.querySelector(".bg-map-shape path");
+    const pins = [...stage.querySelectorAll(".home-map-pin")].map(el => {
+      // the 1:50m outline drops small peninsulas (Несебър, Поморие): a city that falls in the sea is anchored
+      // at the nearest point on land at map resolution, so every marker sits on the country it belongs to
+      let vx = (parseFloat(el.dataset.x) / 100) * M.W, vy = (parseFloat(el.dataset.y) / 100) * M.H;
+      if (path && typeof path.isPointInFill === "function" && typeof DOMPoint === "function" && !path.isPointInFill(new DOMPoint(vx, vy))) {
+        search: for (let rad = 1; rad <= 40; rad += 1) for (let a = 0; a < 32; a++) {
+          const tx = vx + rad * Math.cos(a * Math.PI / 16), ty = vy + rad * Math.sin(a * Math.PI / 16);
+          if (path.isPointInFill(new DOMPoint(tx, ty))) { vx = tx; vy = ty; break search; }
+        }
+      }
+      el.dataset.ax = (vx / M.W * 100).toFixed(3);
+      el.dataset.ay = (vy / M.H * 100).toFixed(3);
+      const ax = (vx / M.W) * sw, ay = (vy / M.H) * sh;
+      return { el, ax, ay, x: ax, y: ay, r: Math.max(el.offsetWidth, el.offsetHeight) / 2 + 3 };
+    });
+    for (let it = 0; it < 80; it++) {
+      let moved = false;
+      for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) {
+        const a = pins[i], b = pins[j];
+        let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        const need = a.r + b.r;
+        if (d >= need) continue;
+        if (d < 0.01) { dx = Math.cos(i + j); dy = Math.sin(i + j); d = 1; }
+        const push = need - d, wa = b.r / (a.r + b.r), wb = a.r / (a.r + b.r); // bigger marker moves less
+        a.x -= (dx / d) * push * wa; a.y -= (dy / d) * push * wa;
+        b.x += (dx / d) * push * wb; b.y += (dy / d) * push * wb;
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    const lines = [];
+    pins.forEach(p => {
+      p.el.style.left = ((p.x / sw) * 100).toFixed(3) + "%";
+      p.el.style.top = ((p.y / sh) * 100).toFixed(3) + "%";
+      if (Math.hypot(p.x - p.ax, p.y - p.ay) > 2) {
+        lines.push(`<line x1="${p.ax.toFixed(1)}" y1="${p.ay.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/><circle cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="2.5"/>`);
+      }
+    });
+    const lead = stage.querySelector(".bg-map-leaders");
+    if (lead) { lead.setAttribute("viewBox", `0 0 ${sw} ${sh}`); lead.innerHTML = lines.join(""); }
+  }
+
   function renderHomeMap() {
     const canvas = $("#homeMapCanvas"), list = $("#homeMapList");
     if (!canvas || !list) return;
@@ -383,10 +438,12 @@
         byCity.get(k).items.push(r);
       });
       canvas.style.aspectRatio = `${M.W} / ${M.H}`;
-      canvas.innerHTML = `<svg class="bg-map-shape" viewBox="0 0 ${M.W} ${M.H}" preserveAspectRatio="none" aria-hidden="true"><path d="${M.d}"/></svg>` + [...byCity.values()].map(({ city, items }) => {
+      // Outline and pins share ONE coordinate box (.bg-map-stage, exact map aspect ratio): pins are placed in
+      // % of the same box the SVG path is drawn in, so a pin can never drift off its city. layoutHomeMap()
+      // fits the stage into the canvas and separates overlapping markers.
+      canvas.innerHTML = `<div class="bg-map-stage"><svg class="bg-map-shape" viewBox="0 0 ${M.W} ${M.H}" aria-hidden="true"><path d="${M.d}"/></svg><svg class="bg-map-leaders" aria-hidden="true"></svg>` + [...byCity.values()].map(({ city, items }) => {
         const [x, y] = M.project(city[2], city[3]);
-        const px = Math.min(95, Math.max(5, x));
-        const py = Math.min(93, Math.max(7, y));
+        const px = x, py = y;
         if (items.length === 1) {
           const r = items[0];
           return `<button class="home-map-pin" data-map-project="${r.i}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(r.f.t)} (${esc(city[0])})"><span>${esc(r.f.t)}<small>${esc(city[0])}</small></span></button>`;
@@ -394,7 +451,13 @@
         const active = citySel.value === city[0] ? " is-active" : "";
         const sz = items.length >= 10 ? " is-lg" : items.length >= 4 ? " is-md" : "";
         return `<button class="home-map-pin home-map-cluster${sz}${active}" data-map-cluster="${esc(city[0])}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%" aria-label="${esc(city[0])}: ${items.length} проекта"><b>${items.length}</b><span>${esc(city[0])}<small>${items.length} реализирани обекта · кликни за списък</small></span></button>`;
-      }).join("");
+      }).join("") + "</div>";
+      canvas.querySelectorAll(".home-map-pin").forEach(b => { b.dataset.x = parseFloat(b.style.left); b.dataset.y = parseFloat(b.style.top); });
+      layoutHomeMap(canvas, M);
+      if (!canvas._mapRO && "ResizeObserver" in window) {
+        canvas._mapRO = new ResizeObserver(() => layoutHomeMap(canvas, M));
+        canvas._mapRO.observe(canvas);
+      }
     }
     const hasFilter = !!(citySel.value || typeSel.value || brandSel.value);
     const bar = hasFilter ? `<div class="home-map-listbar"><span><b>${esc(citySel.value || "Филтрирани обекти")}</b> · ${shown.length}</span><button type="button" data-map-reset>← Всички (${rows.length})</button></div>` : "";

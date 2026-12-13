@@ -1,5 +1,6 @@
 # Download Sofia Sans + Sofia Sans Extra Condensed woff2 (cyrillic/cyrillic-ext/greek/latin/latin-ext).
 import os, re, sys, requests
+from font_cyrillic import standardize  # standard Cyrillic shapes by default (see font_cyrillic.py)
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FDIR = os.path.join(BASE, "assets", "fonts")
@@ -29,5 +30,7 @@ for subset, body in blocks:
     r = requests.get(url, headers=UA, timeout=30)
     open(os.path.join(FDIR, fn), "wb").write(r.content)
     got[(famkey, style, subset)] = fn
+    if famkey == "sofia" and "cyrillic" in subset:
+        standardize(os.path.join(FDIR, fn))
     print(fn, len(r.content))
 print("total:", len(got))

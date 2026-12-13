@@ -161,6 +161,7 @@ window.IC_BRANDS = {
     ],
     certs: ["БДС EN 1177", "HIC Certified", "REACH", "ISO 9001"],
     website: "https://infraconcept.bg/product-manufacturers/",
+    hubUrl: "innoflex/index.html",
     featuredSeries: ["SBR Стандарт", "EPDM Премиум", "Антитравма плочи"]
   },
   corkeen: {
