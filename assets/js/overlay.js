@@ -16,7 +16,7 @@ window.ICO = (function () {
   function openModal(id) { lastFocus = document.activeElement; $(id).hidden = false; document.body.style.overflow = "hidden"; }
   function closeModal(el) { (typeof el === "string" ? $(el) : el).hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
   const MODALS = ["#qv", "#tray", "#brandModal", "#projModal", "#audModal"];
-  function anyModalOpen() { return MODALS.some(id => !$(id).hidden); }
+  function anyModalOpen() { return MODALS.some(id => $(id) && !$(id).hidden); }
 
   // Actual supplier drawings are delivered as product images.  Identify only near-white,
   // near-monochrome line art so alternate product renders are never mislabelled.
@@ -140,7 +140,7 @@ window.ICO = (function () {
       const p = IC.byId.get(id); if (!p) return "";
       return `<div class="tray-item">
         <img src="${esc(p.img[0] || "")}" alt="" loading="lazy">
-        <span class="ti-mid"><span class="ti-n">${esc(ICG.displayName(p))}</span><br><span class="ti-c">${esc(p.code || "")}</span>
+        <span class="ti-mid"><span class="ti-n">${esc(window.ICG ? ICG.displayName(p) : p.n)}</span><br><span class="ti-c">${esc(p.code || "")}</span>
         <span class="ti-qty"><button data-qty="-1" data-qid="${esc(id)}" aria-label="-">−</button><b>${qty}</b><button data-qty="1" data-qid="${esc(id)}" aria-label="+">+</button></span></span>
         <button class="ti-x" data-rm="${esc(id)}" aria-label="${esc(T("remove_one"))}">×</button></div>`;
     }).join("");
@@ -189,7 +189,7 @@ window.ICO = (function () {
 
   /* ---------------- brand modal ---------------- */
   function brandModal(slug) {
-    const b = IC_BRANDS[slug]; if (!b) return;
+    const b = IC_BRANDS[slug]; if (!b || b.enabled === false) return;
     $("#brandLogo").src = "img/brands/" + slug + ".png";
     $("#brandLogo").alt = b.name;
     $("#brandName").textContent = b.name;
@@ -229,17 +229,20 @@ window.ICO = (function () {
         if (t) projectView(parseInt(t.dataset.proj, 10));
       });
     });
-    $("#projThumbs").addEventListener("click", e => {
+    const projThumbs = $("#projThumbs");
+    if (projThumbs) projThumbs.addEventListener("click", e => {
       const b = e.target.closest("[data-pimg]"); if (!b) return;
       $("#projImg").src = b.dataset.pimg;
-      [...$("#projThumbs").children].forEach(x => x.classList.toggle("on", x === b));
+      [...projThumbs.children].forEach(x => x.classList.toggle("on", x === b));
     });
-    $("#qvThumbs").addEventListener("click", e => {
+    const qvThumbs = $("#qvThumbs");
+    if (qvThumbs) qvThumbs.addEventListener("click", e => {
       const b = e.target.closest("[data-img]"); if (!b) return;
       $("#qvImg").src = b.dataset.img;
-      [...$("#qvThumbs").children].forEach(x => x.classList.toggle("on", x === b));
+      [...qvThumbs.children].forEach(x => x.classList.toggle("on", x === b));
     });
-    $("#qvChips").addEventListener("click", e => {
+    const qvChips = $("#qvChips");
+    if (qvChips) qvChips.addEventListener("click", e => {
       const ch = e.target.closest("[data-ap]"); if (!ch) return;
       const f = ch.dataset.ap, v = ch.dataset.v;
       if (f === "brands") { IC.selectBrand(v); }
@@ -248,22 +251,35 @@ window.ICO = (function () {
       closeModal("#qv");
       document.querySelector("#grid").scrollIntoView({ behavior: "smooth" });
     });
-    $("#trayBtn").addEventListener("click", () => { renderTray(); openModal("#tray"); });
-    $("#trayList").addEventListener("click", e => {
+    const trayBtn = $("#trayBtn");
+    if (trayBtn) trayBtn.addEventListener("click", () => { renderTray(); openModal("#tray"); });
+    const trayList = $("#trayList");
+    if (trayList) trayList.addEventListener("click", e => {
       const qb = e.target.closest("[data-qty]");
       if (qb) { trayQtyD(qb.dataset.qid, parseInt(qb.dataset.qty, 10)); return; }
       const rm = e.target.closest("[data-rm]");
       if (rm) trayToggle(rm.dataset.rm);
     });
-    $("#traySend").addEventListener("click", sendTray);
-    $("#trayCopy").addEventListener("click", copyTray);
+    const traySend = $("#traySend");
+    if (traySend) traySend.addEventListener("click", sendTray);
+    const trayCopy = $("#trayCopy");
+    if (trayCopy) trayCopy.addEventListener("click", copyTray);
     const clr = $("#trayClear");
     if (clr) clr.addEventListener("click", () => { IC.trayClear(); trayBadge(); renderTray(); document.querySelectorAll("#grid [data-act='add'].added").forEach(b => b.classList.remove("added")); });
     const exBtn = $("#trayExport");
     if (exBtn) exBtn.addEventListener("click", exportTray);
-    $("#brandsGrid").addEventListener("click", e => {
+    const brandsGrid = $("#brandsGrid");
+    if (brandsGrid) brandsGrid.addEventListener("click", e => {
       const t = e.target.closest("[data-brand]");
-      if (t) brandModal(t.dataset.brand);
+      if (!t) return;
+      const slug = t.dataset.brand;
+      if (window.IC_BRAND_LANDING === false) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+        brandModal(slug);
+        return;
+      }
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      window.location.href = `brand.html?b=${encodeURIComponent(slug)}`;
     });
     trayBadge();
     IC.on(() => trayBadge());

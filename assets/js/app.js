@@ -63,7 +63,7 @@
 
   function heroStats() {
     const P = IC.products.length;
-    const brands = Object.keys(IC_BRANDS).length;
+    const brands = Object.values(IC_BRANDS).filter(b => b && b.enabled !== false).length;
     const series = new Set(IC.products.map(p => p.series).filter(Boolean)).size;
     $("#heroStats").innerHTML = [
       [P.toLocaleString(IC.state.lang), "stat_products"],
@@ -120,14 +120,19 @@
       <span class="ctapill">${esc(ICT("quick"))}</span></div></button>`).join("");
   }
   function renderBrands() {
-    $("#brandsGrid").innerHTML = Object.entries(IC_BRANDS).map(([slug, b]) => {
-      const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
-      return `<button class="brand-tile" data-brand="${slug}">
-        <img src="img/brands/${slug}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()">
-        <span class="bname">${esc(b.name)}</span>
-        <span class="bmeta">${b.country} · ${b.est}</span>
-        <span class="bcount">${n} ${esc(ICT("results"))}</span></button>`;
-    }).join("");
+    const grid = $("#brandsGrid");
+    if (!grid) return;
+    grid.innerHTML = Object.entries(IC_BRANDS)
+      .filter(([, b]) => b && b.enabled !== false)
+      .map(([slug, b]) => {
+        const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
+        const countTxt = n > 0 ? `${n} ${esc(ICT("results"))}` : esc(IC.state.lang === "bg" ? "Виж марката →" : "Explore brand →");
+        return `<a class="brand-tile" href="brand.html?b=${encodeURIComponent(slug)}" data-brand="${esc(slug)}" style="text-decoration:none">
+          <img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()">
+          <span class="bname">${esc(b.name)}</span>
+          <span class="bmeta">${esc(b.country)} · ${esc(String(b.est))}</span>
+          <span class="bcount">${countTxt}</span></a>`;
+      }).join("");
   }
   function renderContacts() {
     const T = ICT;
