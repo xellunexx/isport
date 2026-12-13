@@ -1,9 +1,11 @@
 /* footer.js — Unified global footer across all Infraconcept pages (Items 6, 15-18, 21). */
 (function () {
   function rootPrefix(el) {
+    if (el && el.dataset && typeof el.dataset.prefix === "string") return el.dataset.prefix;
     if (el && el.dataset && el.dataset.shell === "static") return "/";
     const p = (typeof window !== "undefined" && window.location && window.location.pathname) || "";
-    return /^\/(p|brand|series|cat|audience|project|rosehill|sanisphere)\//.test(p) ? "/" : "";
+    if (/^\/(rosehill|sanisphere)\//.test(p)) return "../";
+    return /^\/(p|brand|series|cat|audience|project)\//.test(p) ? "/" : "";
   }
 
   function buildFooterHtml(prefix) {
@@ -34,6 +36,8 @@
           <li><a href="${prefix}catalog.html#/c?cat=park">Градски дизайн</a></li>
           <li><a href="${prefix}catalog.html#/c?cat=pieto">PIETO® пътна безопасност</a></li>
           <li><a href="${prefix}catalogs.html">PDF Каталози</a></li>
+          <li><a href="${prefix}rosehill/index.html">Rosehill Group (7 дивизии)</a></li>
+          <li><a href="${prefix}sanisphere/index.html">Sanisphere (Сухи тоалетни)</a></li>
         </ul>
       </div>
 

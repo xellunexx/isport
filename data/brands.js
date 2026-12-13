@@ -395,6 +395,7 @@ window.IC_BRANDS = {
     ],
     certs: ["ISO 9001", "EN 1177", "UV Stabilized TPV®", "Non-Toxic / REACH"],
     website: "https://rosehill.group/",
+    hubUrl: "rosehill/index.html",
     featuredSeries: ["Rosehill TPV®", "Road Safety", "Rail Infrastructure", "Drainage Solutions"]
   },
   sanisphere: {
@@ -418,6 +419,7 @@ window.IC_BRANDS = {
     ],
     certs: ["ISO 14001", "PMR Accessible", "Zero Water & Chemicals", "Made in France"],
     website: "https://sanisphere-fr.com/",
+    hubUrl: "sanisphere/index.html",
     featuredSeries: ["Sanilight", "Sanimagine", "Sanimax", "Sanipop", "Saniter"]
   },
   pieto: {

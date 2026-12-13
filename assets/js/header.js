@@ -38,6 +38,12 @@
     ["uslugi-poseshtaemost-gdpr.html", "Измерване на посещаемостта (SportKapt)", "Attendance & GDPR (SportKapt)"],
   ];
 
+  const BRAND_HUB_LINKS = [
+    ["brand.html", "Всички производители", "All manufacturers"],
+    ["rosehill/index.html", "Rosehill Group (7 дивизии)", "Rosehill Group (7 divisions)"],
+    ["sanisphere/index.html", "Sanisphere (Сухи тоалетни)", "Sanisphere (Dry toilets)"],
+  ];
+
   const ABOUT_LINKS = [
     ["about.html", "За Инфра Концепт", "About Infraconcept"],
     ["filosofiya.html", "Нашата философия (Активен дизайн)", "Our Philosophy (Active Design)"],
@@ -69,8 +75,10 @@
   }
 
   function rootPrefix(hdr) {
+    if (hdr && hdr.dataset && typeof hdr.dataset.prefix === "string") return hdr.dataset.prefix;
     if (hdr && hdr.dataset && hdr.dataset.shell === "static") return "/";
     const p = (window.location && window.location.pathname) || "";
+    if (/^\/(rosehill|sanisphere)\//.test(p)) return "../";
     return /^\/(p|brand|series|cat|audience|project)\//.test(p) ? "/" : "";
   }
 
@@ -114,6 +122,15 @@
     ).join("");
     return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddServices" role="region" aria-label="${esc(tr.services)}" hidden>
       <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.services)}</span><ul>${items}</ul></div>
+    </div>`;
+  }
+
+  function renderBrandsDropdown(prefix, L, tr) {
+    const items = BRAND_HUB_LINKS.map(([href, bg, en]) =>
+      `<li><a href="${prefix}${href}">${esc(L === "bg" ? bg : en)}</a></li>`
+    ).join("");
+    return `<div class="hdr-dd-panel hdr-dd-panel--services" id="ddBrands" role="region" aria-label="${esc(tr.brands)}" hidden>
+      <div class="hdr-dd-col"><span class="hdr-dd-head">${esc(tr.brands)}</span><ul>${items}</ul></div>
     </div>`;
   }
 
@@ -166,7 +183,10 @@
         ${renderServicesDropdown(prefix, L, tr)}
       </div>
       <a class="hdr-link" href="${prefix}projects.html">${esc(tr.projects)}</a>
-      <a class="hdr-link" href="${toHome("#brands")}">${esc(tr.brands)}</a>
+      <div class="hdr-item hdr-item--dd">
+        <button type="button" class="hdr-btn" data-dd-trigger="ddBrands" aria-expanded="false" aria-controls="ddBrands">${esc(tr.brands)} <span class="hdr-caret" aria-hidden="true">▾</span></button>
+        ${renderBrandsDropdown(prefix, L, tr)}
+      </div>
       <a class="hdr-link" href="${prefix}catalogs.html">${esc(tr.catalogs)}</a>
       <div class="hdr-item hdr-item--dd">
         <button type="button" class="hdr-btn" data-dd-trigger="ddAbout" aria-expanded="false" aria-controls="ddAbout">${esc(tr.about)} <span class="hdr-caret" aria-hidden="true">▾</span></button>

@@ -19,6 +19,7 @@ window.IC_BRAND_PAGE = (function () {
       solutionsHeading: "Ключови линии и решения",
       certsLabel: "Сертификати и стандарти",
       websiteBtn: "Официален сайт ↗",
+      hubBtn: "Отвори хъба на",
       ctaQuote: "Поискай оферта за",
       ctaEmail: "Изпрати запитване по имейл",
       editorialTitle: "Индивидуален подбор и доставка за вашия обект",
@@ -45,6 +46,7 @@ window.IC_BRAND_PAGE = (function () {
       solutionsHeading: "Key lines and solutions",
       certsLabel: "Certifications & standards",
       websiteBtn: "Official website ↗",
+      hubBtn: "Open dedicated hub:",
       ctaQuote: "Request quote for",
       ctaEmail: "Email inquiry",
       editorialTitle: "Project specification & turnkey delivery",
@@ -216,7 +218,10 @@ window.IC_BRAND_PAGE = (function () {
     const catalogBtn = products.length > 0
       ? `<a class="btn solid" href="catalog.html#/c?brand=${encodeURIComponent(slug)}">${esc(tr.viewCatalog)} (${products.length})</a>`
       : "";
-    const inqBtnClass = products.length > 0 ? "btn ghost brand-inq-btn" : "btn solid brand-inq-btn";
+    const hubBtn = b.hubUrl
+      ? `<a class="btn solid brand-hub-btn" href="${esc(b.hubUrl)}">${esc(tr.hubBtn)} ${esc(b.name)} →</a>`
+      : "";
+    const inqBtnClass = (products.length > 0 || b.hubUrl) ? "btn ghost brand-inq-btn" : "btn solid brand-inq-btn";
     const inqBtn = `<button type="button" class="${inqBtnClass}" data-brand-inquiry="${esc(slug)}">${esc(tr.ctaQuote)} ${esc(b.name)}</button>`;
     const webBtn = b.website
       ? `<a class="btn ghost" href="${esc(b.website)}" target="_blank" rel="noopener">${esc(tr.websiteBtn)}</a>`
@@ -314,7 +319,7 @@ window.IC_BRAND_PAGE = (function () {
           <p class="brand-tagline">${esc(txt(b.tagline, L) || txt(b.d, L))}</p>
           <p class="brand-longdesc">${esc(txt(b.longDesc, L) || txt(b.d, L))}</p>
           ${certsHtml ? `<div class="brand-certs" aria-label="${esc(tr.certsLabel)}">${certsHtml}</div>` : ""}
-          <div class="brand-hero-actions">${catalogBtn}${inqBtn}${webBtn}</div>
+          <div class="brand-hero-actions">${catalogBtn}${hubBtn}${inqBtn}${webBtn}</div>
         </div>
         ${mediaHtml}
       </section>
