@@ -93,13 +93,19 @@ window.ICH = (function () {
   }
   function ghostChips(sig, on) {
     document.querySelectorAll(".chip.ghosted").forEach(c => c.classList.remove("ghosted"));
+    document.querySelectorAll(".ff-opt.ghosted").forEach(c => c.classList.remove("ghosted"));
     if (!on || !sig) return;
     const keys = new Set([`purp:${sig.purp}`, `brands:${sig.brand}`, ...sig.mats.map(m => "mats:" + m)]);
     document.querySelectorAll(".chip[data-facet]").forEach(c => {
       if (keys.has(c.dataset.facet + ":" + c.dataset.value)) c.classList.add("ghosted");
     });
+    document.querySelectorAll(".ff-opt[data-rf]").forEach(b => {
+      if (keys.has(b.dataset.rf + ":" + b.dataset.rv)) b.classList.add("ghosted");
+    });
     const catTile = document.querySelector(`.cat-tile[data-cat="${sig.cat}"]`);
     if (catTile) catTile.classList.add("ghosted");
+    const catOpt = document.querySelector(`.ff-opt[data-rf="cat"][data-rv="${sig.cat}"]`);
+    if (catOpt) catOpt.classList.add("ghosted");
   }
 
   function resetTimers() { clearTimeout(tA); clearTimeout(tB); }

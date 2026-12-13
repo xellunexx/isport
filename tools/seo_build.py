@@ -45,19 +45,19 @@ h1{font-size:1.9rem;margin:.2rem 0 .6rem;line-height:1.15}
 h2{font-size:1.15rem;margin:2rem 0 .7rem;text-transform:uppercase;letter-spacing:.05em;color:#5c584b}
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:1.6rem;align-items:start}
 @media(max-width:800px){.hero{grid-template-columns:1fr}}
-.pimg{background:#fff;border:1px solid #e2ded2;border-radius:14px;padding:.8rem}
+.pimg{background:#fff;border:1px solid #d9d9d5;border-radius:0;padding:.8rem}
 .pimg img{width:100%;object-fit:contain}
 .brand-head{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:.5rem 0 1rem}
-.brand-logo{background:#fff;border:1px solid #e2ded2;border-radius:12px;padding:.55rem .9rem;max-height:70px;object-fit:contain}
-table.specs{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff;border-radius:12px;overflow:hidden}
-table.specs td{padding:.55rem .8rem;border-bottom:1px solid #eeeade}
-table.specs td:first-child{color:#8b8677;width:42%}
+.brand-logo{background:#fff;border:1px solid #d9d9d5;border-radius:0;padding:.55rem .9rem;max-height:70px;object-fit:contain}
+table.specs{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff;border-radius:0;overflow:hidden}
+table.specs td{padding:.55rem .8rem;border-bottom:1px solid #e6e6e2}
+table.specs td:first-child{color:#7a7a7a;width:42%}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .9rem}
-.chip{background:#fff;border:1px solid #ddd6c7;border-radius:99px;padding:.25rem .8rem;font-size:.82rem;text-decoration:none;color:#44413a}
+.chip{background:#fff;border:1px solid #d9d9d5;border-radius:99px;padding:.25rem .8rem;font-size:.82rem;text-decoration:none;color:#151515}
 .chip:hover{border-color:#d14d0f;color:#d14d0f}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem;margin-top:.6rem}
-.mic{background:#fff;border:1px solid #e2ded2;border-radius:10px;padding:.55rem;text-decoration:none;color:#22241d;font-size:.82rem}
-.mic img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:6px;background:#faf8f3}
+.mic{background:#fff;border:1px solid #d9d9d5;border-radius:0;padding:.55rem;text-decoration:none;color:#151515;font-size:.82rem}
+.mic img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:0;background:#f4f4f1}
 .mic span{display:block;margin-top:.35rem}
 .mic small{display:block;color:#8b8677;font-size:.76rem;margin-top:.15rem}
 a.cta{display:inline-block;background:#d14d0f;color:#fff;text-decoration:none;padding:.75rem 1.5rem;border-radius:99px;font-weight:700;margin:.9rem .5rem 0 0}
@@ -74,6 +74,8 @@ def head(title, desc, canon_path, extra=""):
 <meta property="og:type" content="website"><meta property="og:url" content="{HOST}{canon_path}">
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/header.css">
+<link rel="stylesheet" href="/assets/css/concepts.css?v=20261129m14">
+<script>try{{document.documentElement.dataset.concept="monograph";}}catch(e){{}}</script>
 <style>{CSS}</style>{extra}</head><body><div class="wrap">
 <header class="hdr" id="hdr" data-shell="static"><a class="logo" href="/">Инфра<b>Концепт</b></a>
 <nav class="hdr-nav" id="hdrNav"><a href="/catalog.html">Продукти</a><a href="/catalog.html#/c?cat=flooring">Настилки</a><a href="/#aud">За кого</a><a href="/uslugi.html">Услуги</a><a href="/projects.html">Обекти</a><a href="/brand.html">Производители</a><a href="/catalogs.html">Каталози</a><a href="/about.html">За нас</a><a href="/kontakti.html">Контакти</a></nav></header>

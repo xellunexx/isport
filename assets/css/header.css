@@ -40,8 +40,8 @@ html:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn {
 html:not([data-hdr-v2="0"]) .hdr-nav .hdr-link:hover,
 html:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn:hover,
 html:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn[aria-expanded="true"] {
-  color: var(--ink, #22241d);
-  background: var(--panel2, #f4f1e8);
+  color: var(--ink, #151515);
+  background: var(--panel2, #f4f4f1);
 }
 
 html:not([data-hdr-v2="0"]) .hdr-aud-btn[aria-expanded="true"] {
@@ -74,7 +74,7 @@ html:not([data-hdr-v2="0"]) .aud-popover {
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--products {
-  min-width: 580px;
+  min-width: 680px;
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring {
@@ -83,7 +83,7 @@ html:not([data-hdr-v2="0"]) .hdr-dd-panel--flooring {
 
 html:not([data-hdr-v2="0"]) .hdr-dd-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  grid-template-columns: repeat(5, minmax(110px, 1fr));
   gap: 1rem;
 }
 
@@ -126,7 +126,7 @@ html:not([data-hdr-v2="0"]) .hdr-dd-col li a {
 }
 
 html:not([data-hdr-v2="0"]) .hdr-dd-col li a:hover {
-  background: var(--panel2, #f4f1e8);
+  background: var(--panel2, #f4f4f1);
   color: var(--acc2, #c9480a);
 }
 
@@ -174,9 +174,9 @@ html:not([data-hdr-v2="0"]) .aud-pop-card {
   padding: .7rem .75rem;
   border: 1px solid var(--line, rgba(34, 36, 29, .12));
   border-radius: var(--r-md, 12px);
-  background: var(--bg2, #faf8f3);
+  background: var(--bg2, #f6f6f4);
   text-decoration: none;
-  color: var(--ink, #22241d);
+  color: var(--ink, #151515);
   transition: border-color .16s ease, transform .16s ease, background .16s ease;
 }
 
@@ -246,5 +246,67 @@ html:not([data-hdr-v2="0"]) .aud-pop-txt small {
   html:not([data-hdr-v2="0"]) .hdr-dd-grid,
   html:not([data-hdr-v2="0"]) .aud-pop-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Snow-White Monograph header overrides ---- */
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-nav .hdr-link,
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn {
+  padding: .55rem clamp(.28rem, .46vw, .6rem);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #242424;
+  font-size: clamp(.64rem, .68vw, .76rem);
+  font-weight: 560;
+  letter-spacing: .005em;
+  text-transform: none;
+  cursor: pointer;
+}
+
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-nav .hdr-link:hover,
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn:hover,
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-nav .hdr-btn[aria-expanded="true"] {
+  color: #000000;
+  background: transparent;
+  border-bottom-color: #151515;
+}
+
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .hdr-dd-panel,
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-popover {
+  border-radius: 0;
+  border: 1px solid #d9d9d5;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-pop-card {
+  border-radius: 0;
+  background: #ffffff;
+  border-color: #d9d9d5;
+}
+
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-pop-card:hover {
+  border-color: #151515;
+  transform: none;
+}
+
+html[data-concept="monograph"]:not([data-hdr-v2="0"]) .aud-pop-ic {
+  border-radius: 0;
+  background: #f4f4f1;
+}
+
+@media (max-width: 1240px) {
+  html[data-concept="monograph"]:not([data-hdr-v2="0"]) #hdr .hdr-nav {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-concept="monograph"]:not([data-hdr-v2="0"]) #hdr .hdr-nav::-webkit-scrollbar {
+    display: none;
   }
 }

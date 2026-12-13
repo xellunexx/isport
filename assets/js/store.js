@@ -12,14 +12,30 @@ window.IC = (function () {
     { id: "a7", lo: 7, hi: 12 },
     { id: "a12", lo: 12, hi: 99 },
   ];
+  /* safety-zone m² buckets (Gebal "Volume Area" analogue); sp.z is a "12,1 m2" string */
+  const ZONE_BUCKETS = [
+    { id: "z20", lo: 0, hi: 20 },
+    { id: "z40", lo: 20, hi: 40 },
+    { id: "z70", lo: 40, hi: 70 },
+    { id: "z100", lo: 70, hi: 100 },
+    { id: "zmax", lo: 100, hi: Infinity },
+  ];
+  const zoneVal = p => {
+    const v = p.sp && p.sp.z;
+    if (v == null) return NaN;
+    const m = String(v).replace(",", ".").match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : NaN;
+  };
 
   const state = {
     lang: "bg",
     cat: null,
+    series: new Set(),          // multi-select collections, cleared on cat change like purp
     purp: new Set(),
     mats: new Set(),
     brands: new Set(),
     ages: new Set(),
+    zones: new Set(),
     q: "",
     sort: "rel",
     auto: new Map(), // "facet:value" -> productId (source of hover-commit)
@@ -70,12 +86,32 @@ window.IC = (function () {
   const recAgeSet = () => state.rec && state.rec.ages && state.rec.ages.length ? new Set(state.rec.ages) : null;
   const recPurpSet = () => state.rec && state.rec.purps && state.rec.purps.length ? new Set(state.rec.purps) : null;
 
+  /* "__none" sentinel: series-less products (476 items carry no series slug).
+     Lets the series facet/cards address them without per-callout hacks. */
+  const serHit = (p, v) => v === "__none" ? !p.series : p.series === v;
+
+  /* does a division have real series to browse? series-less divisions
+     (flooring: every product has no series slug) skip the cards pane. */
+  const _hasSer = new Map();
+  function hasSeries(cat) {
+    if (!_hasSer.has(cat)) _hasSer.set(cat, products.some(p => p.cat === cat && p.series));
+    return _hasSer.get(cat);
+  }
+
   function matches(p, except) {
     if (except !== "cat" && state.cat && p.cat !== state.cat) return false;
+    if (except !== "series" && state.series.size && ![...state.series].some(v => serHit(p, v))) return false;
     if (except !== "purp" && state.purp.size && !state.purp.has(p.purp)) return false;
     if (except !== "mats" && state.mats.size && !p.mats.some(m => state.mats.has(m))) return false;
     if (except !== "brands" && state.brands.size && !state.brands.has(p.brand)) return false;
     if (except !== "ages" && !matchAge(p, state.ages)) return false;
+    if (except !== "zones" && state.zones.size) {
+      const z = zoneVal(p);
+      if (isNaN(z) || ![...state.zones].some(id => {
+        const b = ZONE_BUCKETS.find(x => x.id === id);
+        return b && z >= b.lo && z < b.hi;
+      })) return false;
+    }
     // system recommendations (never rendered as user-selected filters):
     if (except !== "rec") {
       const ra = recAgeSet(); if (ra && !matchAge(p, ra)) return false;
@@ -92,12 +128,18 @@ window.IC = (function () {
     for (const p of products) {
       if (!matches(p, facet)) continue;
       if (facet === "cat" && p.cat !== value) continue;
+      if (facet === "series" && !serHit(p, value)) continue;
       if (facet === "purp" && p.purp !== value) continue;
       if (facet === "mats" && !p.mats.includes(value)) continue;
       if (facet === "brands" && p.brand !== value) continue;
       if (facet === "ages") {
         const b = AGE_BUCKETS.find(x => x.id === value);
         if (!(p.age && p.age[0] <= b.hi && p.age[1] >= b.lo)) continue;
+      }
+      if (facet === "zones") {
+        const b = ZONE_BUCKETS.find(x => x.id === value);
+        const z = zoneVal(p);
+        if (!(b && !isNaN(z) && z >= b.lo && z < b.hi)) continue;
       }
       n++;
     }
@@ -110,7 +152,9 @@ window.IC = (function () {
   function setCat(cat) {
     state.cat = state.cat === cat ? null : cat;
     state.purp.clear();
+    state.series.clear();
     dropAutoOf("purp");
+    dropAutoOf("series");
     if (state.cat && cat) state.lastOp = { facet: "cat", value: cat };
     emit("filter");
   }
@@ -130,14 +174,37 @@ window.IC = (function () {
     }
     emit("filter");
   }
+  function setSeries(v) { toggle("series", v); }
+  /* Gebal rail "Приложи": replace a whole facet's selection in one emit.
+     cat is scalar — last checked wins; changing cat clears cat-scoped facets. */
+  function applyFacet(facet, values) {
+    const vals = (values || []).filter(Boolean);
+    if (facet === "cat") {
+      const v = vals[vals.length - 1] || null;
+      if (v === state.cat) return;
+      state.cat = v;
+      state.purp.clear(); state.series.clear();
+      dropAutoOf("purp"); dropAutoOf("series"); dropAutoOf("cat");
+      if (v) state.lastOp = { facet: "cat", value: v };
+      emit("filter"); return;
+    }
+    const set = state[facet];
+    if (!(set instanceof Set)) return;
+    const want = new Set(vals);
+    if (want.size === set.size && [...want].every(x => set.has(x))) return;
+    set.clear(); want.forEach(x => set.add(x));
+    dropAutoOf(facet);
+    if (want.size) state.lastOp = { facet, value: vals[vals.length - 1] };
+    emit("filter");
+  }
   function clearFacet(facet, value) {
-    if (facet === "cat") { state.cat = null; state.purp.clear(); dropAutoOf("purp"); dropAutoOf("cat"); emit("filter"); return; }
+    if (facet === "cat") { state.cat = null; state.purp.clear(); state.series.clear(); dropAutoOf("purp"); dropAutoOf("cat"); dropAutoOf("series"); emit("filter"); return; }
     if (value === undefined) { state[facet].clear(); dropAutoOf(facet); emit("filter"); return; }
     state[facet].delete(value); state.auto.delete(facet + ":" + value); emit("filter");
   }
   function clearAll(includeQ) {
     snapshotUndo();
-    state.cat = null; state.purp.clear(); state.mats.clear(); state.brands.clear(); state.ages.clear();
+    state.cat = null; state.series.clear(); state.purp.clear(); state.mats.clear(); state.brands.clear(); state.ages.clear(); state.zones.clear();
     state.auto.clear(); if (includeQ) state.q = "";
     state.rec = null; state.lastOp = null;
     emit("filter");
@@ -146,7 +213,7 @@ window.IC = (function () {
     const op = state.lastOp;
     if (!op) return false;
     state.lastOp = null;
-    if (op.facet === "cat") { state.cat = null; state.purp.clear(); dropAutoOf("purp"); }
+    if (op.facet === "cat") { state.cat = null; state.purp.clear(); state.series.clear(); dropAutoOf("purp"); }
     else if (op.facet === "q") state.q = "";
     else if (state[op.facet] instanceof Set) state[op.facet].delete(op.value);
     else if (op.facet === "brands") state.brands.delete(op.value);
@@ -202,24 +269,26 @@ window.IC = (function () {
   /* snapshot current facet state for one-shot undo (ribbon shows what vanished) */
   function snapshotUndo() {
     state.undo = {
-      cat: state.cat, purp: [...state.purp], mats: [...state.mats],
-      brands: [...state.brands], ages: [...state.ages], q: state.q,
+      cat: state.cat, series: [...state.series], purp: [...state.purp], mats: [...state.mats],
+      brands: [...state.brands], ages: [...state.ages], zones: [...state.zones], q: state.q,
     };
   }
   function undoReset() {
     if (!state.undo) return;
     const u = state.undo;
-    state.cat = u.cat; state.purp = new Set(u.purp); state.mats = new Set(u.mats);
-    state.brands = new Set(u.brands); state.ages = new Set(u.ages); state.q = u.q;
+    state.cat = u.cat; state.series = new Set(u.series); state.purp = new Set(u.purp); state.mats = new Set(u.mats);
+    state.brands = new Set(u.brands); state.ages = new Set(u.ages); state.zones = new Set(u.zones || []); state.q = u.q;
     state.undo = null; state.resetNote = null;
     emit("filter");
   }
   /* deliberate resets note what was cleared so the user can UNDO it */
   function noteCleared() {
     const cleared = [];
-    if (state.undo && (state.cat !== state.undo.cat || state.purp.size !== [...state.undo.purp||[]].length ||
+    if (state.undo && (state.cat !== state.undo.cat || state.series.size !== (state.undo.series || []).length ||
+        state.purp.size !== [...state.undo.purp||[]].length ||
         state.mats.size !== state.undo.mats.length || state.brands.size !== state.undo.brands.length ||
-        state.ages.size !== state.undo.ages.length || state.q !== state.undo.q)) {
+        state.ages.size !== state.undo.ages.length || state.zones.size !== (state.undo.zones || []).length ||
+        state.q !== state.undo.q)) {
       // show "what got cleared" as human labels of previous context
       cleared.push(...(state.undo.cat && state.cat !== state.undo.cat ? ["cat_" + state.undo.cat] : []));
       cleared.push(...(state.undo.mats || []).filter(v => !state.mats.has(v)).map(v => "mat_" + v));
@@ -270,6 +339,12 @@ window.IC = (function () {
 
   /* Направи си сам / composer plan */
   function planToggle(id) { if (state.plan.has(id)) state.plan.delete(id); else state.plan.set(id, 1); emitPersist("plan"); }
+  function planQty(id, delta) {
+    if (!state.plan.has(id)) return;
+    const qty = (state.plan.get(id) || 1) + delta;
+    if (qty <= 0) state.plan.delete(id); else state.plan.set(id, Math.min(qty, 99));
+    emitPersist("plan");
+  }
   function planRemove(id) { state.plan.delete(id); emitPersist("plan"); }
   function planClear() { state.plan.clear(); emitPersist("plan"); }
 
@@ -285,10 +360,12 @@ window.IC = (function () {
     hashT = setTimeout(() => {
       const ps = new URLSearchParams();
       if (state.cat) ps.set("cat", state.cat);
+      if (state.series.size) ps.set("series", [...state.series].join("."));
       if (state.purp.size) ps.set("purp", [...state.purp].join("."));
       if (state.mats.size) ps.set("mat", [...state.mats].join("."));
       if (state.brands.size) ps.set("brand", [...state.brands].join("."));
       if (state.ages.size) ps.set("age", [...state.ages].join("."));
+      if (state.zones.size) ps.set("zone", [...state.zones].join("."));
       if (state.q) ps.set("q", state.q);
       if (state.sort !== "rel") ps.set("sort", state.sort);
       if (state.rec) ps.set("rec", state.rec.slug || "1");
@@ -306,10 +383,12 @@ window.IC = (function () {
     if (!m) return;
     const ps = new URLSearchParams(m[1]);
     state.cat = ps.get("cat") || null;
+    state.series = new Set((ps.get("series") || "").split(".").filter(Boolean));
     state.purp = new Set((ps.get("purp") || "").split(".").filter(Boolean));
     state.mats = new Set((ps.get("mat") || "").split(".").filter(Boolean));
     state.brands = new Set((ps.get("brand") || "").split(".").filter(Boolean));
     state.ages = new Set((ps.get("age") || "").split(".").filter(Boolean));
+    state.zones = new Set((ps.get("zone") || "").split(".").filter(Boolean));
     state.q = ps.get("q") || "";
     state.sort = ps.get("sort") || "rel";
     if (ps.get("lang")) state.lang = ps.get("lang");
@@ -329,11 +408,11 @@ window.IC = (function () {
   try { const saved = localStorage.getItem("ic-lang"); if (saved && !/lang=/.test(location.hash)) state.lang = saved; } catch (e) {}
 
   return {
-    state, products, byId, AGE_BUCKETS,
-    on, matches, filtered, countFor,
-    setLang, setCat, toggle, clearFacet, clearAll, clearAuto, applySignature, setQ, setSort, selectBrand, applyPreset,
+    state, products, byId, AGE_BUCKETS, ZONE_BUCKETS,
+    on, matches, filtered, countFor, hasSeries,
+    setLang, setCat, setSeries, toggle, applyFacet, clearFacet, clearAll, clearAuto, applySignature, setQ, setSort, selectBrand, applyPreset,
     clearRec, clearLastOp, setMode, loadHash, persist, undoReset,
     trayToggle, trayAdd, trayRemove, trayQty, trayClear,
-    planToggle, planRemove, planClear,
+    planToggle, planQty, planRemove, planClear,
   };
 })();

@@ -3,30 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Инфра Концепт — Каталог: ВИЖ всичко. ИЗБЕРИ за секунди.</title>
+<title>Инфра Концепт — ВИЖ всичко. ИЗБЕРИ за секунди.</title>
 <meta name="description" content="2 500+ продукта за детски площадки, спорт, паркове и настилки — до всички само с два клика.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%23ff7a1a'/%3E%3Cpath d='M9 23V9h4v14zm10 0V9h4v14z' fill='%23101214'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/main.css?v=20261213s1">
-<link rel="stylesheet" href="assets/css/header.css?v=20261213s1">
+<link rel="stylesheet" href="assets/css/main.css?v=20261202mobile2">
+<link rel="stylesheet" href="assets/css/header.css?v=20261213m1">
 <link rel="stylesheet" href="assets/css/corporate-pages.css?v=20261213s6">
-<link rel="stylesheet" href="assets/configurator/sports.css?v=20260920ic1">
-<link rel="stylesheet" href="assets/configurator/theme.css?v=20260920ic1">
+<link rel="stylesheet" href="assets/configurator/sports.css?v=20261129m14">
+<link rel="stylesheet" href="assets/configurator/theme.css?v=20261202render3">
+<link rel="stylesheet" href="assets/css/feedback-ui.css?v=20261015fb3">
+<link rel="stylesheet" href="assets/css/concepts.css?v=20261129m14">
+<script>try{var __c=new URLSearchParams(location.search).get("concept");document.documentElement.dataset.concept=["heritage","precision","kinetic","monograph"].includes(__c)?__c:"monograph";}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"./assets/configurator/vendor/three.module.js"}}</script>
+<script src="/assets/js/intro.js?v=20261202intro5"></script>
 </head>
 <body>
 
 <!-- ══════════ HEADER ══════════ -->
 <header class="hdr" id="hdr">
   <a class="logo" href="#top" aria-label="Infraconcept">
-    <svg viewBox="0 0 32 32" class="logo-mark" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--acc)"/><path d="M9 23V9h4v14zm10 0V9h4v14z" fill="#101214"/></svg>
-    <span class="logo-word">Инфра<b>Концепт</b></span>
+    <img class="logo-img" src="img/logo-infraconcept.png" alt="Инфра Концепт ООД">
   </a>
   <nav class="hdr-nav" id="hdrNav" aria-label="Sections"></nav>
     <div class="hdr-right">
-    <button class="live-btn" id="liveBtn" aria-pressed="false" title="">
-      <svg viewBox="0 0 22 22" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 9.5l4-2.6v8.2l-4-2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <span class="live-btn-t">на живо</span>
-    </button>
     <button class="hdr-search" id="hdrSearch" aria-label="Search" title="/ — търсене">
       <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="9" cy="9" r="6.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13.8 13.8 18 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     </button>
@@ -48,126 +47,210 @@
 
 <main id="top">
   <!-- ══════════ HERO ══════════ -->
-  <section class="hero" id="hero">
+  <section class="hero has-video" id="hero">
+    <div class="hero-media">
+      <div class="hero-reel" id="heroReel" aria-hidden="true"></div>
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.webp" src="img/hero.mp4" aria-hidden="true" tabindex="-1"></video>
+      <div class="hero-scrim" aria-hidden="true"></div>
+    </div>
     <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-grain" aria-hidden="true"></div>
     <div class="hero-in">
-      <p class="hero-kicker" id="heroKicker">Инфра Концепт — инженеринг на открито, от 2008</p>
+      <p class="hero-kicker" id="heroKicker">Инфра Концепт — пространства за игра, спорт и отдих, от 2008</p>
       <h1 class="hero-title" id="heroTitle">ВИЖ всичко.<br><em>ИЗБЕРИ за секунди.</em></h1>
       <p class="hero-sub" id="heroSub">До всички продукти — само с два клика.</p>
       <div class="hero-stats" id="heroStats"></div>
       <p class="hero-trust" id="heroTrust">ISO 9001 · ISO 14001 · ISO 45001 · ЦПР — Камарата на строителите в България</p>
       <div class="hero-cta">
-        <a class="btn solid" href="#catalog" id="ctaCatalog">Към каталога</a>
-        <a class="btn ghost" href="#how" id="ctaHow">Как работи</a>
-        <button class="btn ghost" id="diyOpenHero" type="button">Направи си сам</button>
+        <a class="btn solid" href="./catalog.html">Каталог</a>
+        <a class="btn ghost" href="projects.html">Проекти</a>
       </div>
-      <p class="hero-hint" id="heroHint">
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="8" y="2.5" width="8" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 6v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 19c2.5 2.5 9.5 2.5 12 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <span id="heroHintTxt">Задръж курсора върху продукт — филтрите се прилагат сами.</span>
-      </p>
+      <button type="button" class="hero-studio-link" data-open-cfg="open_park"><span>3D Студио</span><b>Направи си сам — проектирай терен в 3D →</b></button>
     </div>
-    <a class="hero-scroll" href="#catalog" aria-hidden="true"><span></span></a>
+    <a class="hero-scroll" href="#homeCats" aria-hidden="true"><span></span></a>
   </section>
 
-  <!-- ══════════ CATALOG ══════════ -->
-  <section class="catalog" id="catalog">
-    <div class="deck-wrap" id="deckWrap">
-      <div class="deck" id="deck">
-        <div class="deck-row deck-top">
-          <h2 class="deck-title" id="deckTitle">Каталог</h2>
-          <span class="deck-count" id="deckCount"></span>
-          <div class="mode-seg" id="modeSeg" role="group"></div>
-          <button class="deck-filters-btn chip" id="deckFiltersBtn" aria-expanded="false" type="button">
-            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M3 4h14l-5.2 6v5l-3.6 1.8V10z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-            <span id="deckFiltersLbl">Филтри</span><span class="n" id="deckFiltersN" hidden>0</span>
-          </button>
-          <button class="deck-side-btn chip" id="deckSideBtn" aria-pressed="false" type="button" title="Филтри отстрани">
-            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 3v14" stroke="currentColor" stroke-width="1.5"/></svg>
-          </button>
-          <div class="deck-spacer"></div>
-          <label class="search-field">
-            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="9" cy="9" r="6.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13.8 13.8 18 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Търси…">
-            <button class="search-x" id="searchX" hidden aria-label="×">×</button>
-          </label>
-          <label class="sort-field">
-            <span id="sortLbl">Сортиране</span>
-            <select id="sortSel"></select>
-          </label>
-        </div>
-        <div class="deck-row deck-cats" id="deckCats" role="group"></div>
-        <div class="deck-row deck-purps" id="deckPurps" role="group" hidden></div>
-        <div class="deck-group" id="deckGroup2">
-          <div class="deck-row deck-mats" id="deckMats" role="group"></div>
-          <div class="deck-row deck-ages" id="deckAges" role="group"></div>
-          <div class="deck-row deck-brands" id="deckBrands" role="group"></div>
-        </div>
-        <div class="deck-row deck-active" id="deckActive" hidden></div>
+  <!-- ══════════ 1. КАТЕГОРИИ ПРОДУКТИ (infraconcept.bg landing logic) ══════════ -->
+  <section class="sec home-cats" id="homeCats">
+    <div class="sec-head-row">
+      <div>
+        <p class="pg-kicker" id="homeCatsK">Каталог</p>
+        <h2 class="sec-t" id="homeCatsT">Категории продукти</h2>
+        <p class="sec-d" id="homeCatsD"></p>
       </div>
     </div>
+    <div class="ab-do home-cats-grid" id="homeCatsGrid"></div>
+  </section>
 
-    <div class="catalog-body" id="catalogBody">
-      <aside class="filter-side" id="filterSide" hidden></aside>
-      <div class="grid-note" id="gridNote" hidden></div>
-      <div class="irl-bar" id="irlBar" hidden>
-        <div class="irl-head"><span class="irl-t" id="irlT"></span><span class="irl-d" id="irlD"></span></div>
-        <div class="irl-rail" id="irlRail"></div>
+  <!-- ══════════ ИЗБРАНИ СЕРИИ ══════════ -->
+  <section class="sec home-series" id="homeSeries">
+    <div class="sec-head-row">
+      <div>
+        <p class="pg-kicker">Избрани продуктови линии</p>
+        <h2 class="sec-t">Серии с характер</h2>
+        <p class="sec-d">Селекция от реалния каталог на нашите производители.</p>
       </div>
-      <div class="grid" id="grid" aria-live="polite"></div>
-      <div class="grid-more" id="gridMore"></div>
+      <a class="btn ghost" href="./catalog.html">Целият каталог →</a>
     </div>
-    <div class="empty" id="empty" hidden>
-      <p class="empty-t" id="emptyT">Нищо по тези филтри</p>
-      <p class="empty-d" id="emptyD">Махнете последния филтър или нулирайте.</p>
-      <div class="empty-actions">
-        <button class="btn ghost" id="emptyLast">Махни последния филтър</button>
-        <button class="btn solid" id="emptyReset">Нулирай</button>
+    <div class="home-series-grid" id="homeSeriesGrid"></div>
+  </section>
+
+  <!-- ══════════ 2. ЗА КОГО (isolated #aud hub) ══════════ -->
+  <section class="sec aud hub-sec" id="aud">
+    <div id="audHome">
+      <div class="hub-sec-head">
+        <p class="pg-kicker" id="audK">За Кого</p>
+        <h2 class="sec-t" id="audT">Вие сте ...</h2>
+        <p class="sec-d" id="audD"></p>
       </div>
-      <div class="empty-sugg" id="emptySugg"></div>
+      <div class="aud-grid" id="audGrid"></div>
+    </div>
+    <article id="audView" hidden></article>
+  </section>
+
+  <!-- ══════════ 3. НОВИ ПРОЕКТИ ══════════ -->
+  <section class="sec home-proj" id="homeProj">
+    <div class="home-proj-grid">
+      <div class="home-proj-intro">
+        <p class="pg-kicker" id="homeProjK">Реализирани обекти</p>
+        <h2 class="sec-t" id="homeProjT">Нови проекти</h2>
+        <p class="sec-d" id="homeProjD"></p>
+        <a class="btn ghost" href="projects.html" id="homeProjAll">Всички проекти →</a>
+      </div>
+      <div class="home-proj-cards" id="homeProjGrid"></div>
     </div>
   </section>
 
-  <!-- ══════════ HOW ══════════ -->
-  <section class="how sec" id="how">
-    <h2 class="sec-t" id="howT">Как работи</h2>
-    <div class="how-grid">
-      <article class="how-card"><span class="how-n">01</span><h3 id="how1T"></h3><p id="how1D"></p></article>
-      <article class="how-card"><span class="how-n">02</span><h3 id="how2T"></h3><p id="how2D"></p></article>
-      <article class="how-card"><span class="how-n">03</span><h3 id="how3T"></h3><p id="how3D"></p></article>
+  <!-- ══════════ КАРТА НА РЕАЛИЗИРАНИТЕ ОБЕКТИ ══════════ -->
+  <section class="sec home-map" id="homeMap">
+    <div class="home-map-head">
+      <div>
+        <p class="pg-kicker">Реализирани проекти</p>
+        <h2 class="sec-t">Инфра Концепт в България</h2>
+        <p class="sec-d" id="homeMapDesc">Реални обекти от наличния архив. Изберете маркер, за да разгледате проекта.</p>
+      </div>
+      <div class="home-map-filters" aria-label="Филтри на картата">
+        <label>Град<select id="mapCity"><option value="">Всички</option></select></label>
+        <label>Тип<select id="mapType"><option value="">Всички</option></select></label>
+        <label>Производител<select id="mapBrand"><option value="">Всички</option></select></label>
+      </div>
+    </div>
+    <div class="home-map-layout">
+      <div class="home-map-canvas" id="homeMapCanvas" aria-label="Карта на България"></div>
+      <div class="home-map-list" id="homeMapList"></div>
     </div>
   </section>
 
-  <!-- ══════════ AUDIENCES (target-grupi) ══════════ -->
-  <section class="sec aud" id="aud">
-    <h2 class="sec-t" id="audT">За кого</h2>
-    <p class="sec-d" id="audD"></p>
-    <div class="aud-grid" id="audGrid"></div>
+  <!-- ══════════ 4. ВЕЧЕ ПОВЕЧЕ ОТ 17 ГОДИНИ ВИСОК СТАНДАРТ! ══════════ -->
+  <section class="sec home-about" id="homeAbout">
+    <div class="home-std-card">
+      <div class="home-std-main">
+        <p class="pg-kicker" id="homeAboutK">Сертифицирано качество · от 2008 г.</p>
+        <h2 class="sec-t" id="aboutT">Вече повече от 17 години висок стандарт!</h2>
+        <p class="sec-d home-std-d" id="aboutD"></p>
+        <a class="btn solid" href="about.html" id="homeAboutCta">За нас →</a>
+      </div>
+      <div class="ab-certs home-std-certs">
+        <div class="ab-cert"><b>ISO 9001:2015</b><span id="hc1">Управление на качеството</span></div>
+        <div class="ab-cert"><b>ISO 14001:2015</b><span id="hc2">Управление на околната среда</span></div>
+        <div class="ab-cert"><b>ISO 45001:2018</b><span id="hc3">Здраве и безопасност при работа</span></div>
+        <div class="ab-cert"><b>ЦПР — КСБ</b><span id="hc4">Камара на строителите в България</span></div>
+      </div>
+    </div>
   </section>
 
-  <!-- ══════════ PROJECTS ══════════ -->
-  <section class="sec proj" id="proj">
-    <h2 class="sec-t" id="projT">Реализирани проекти</h2>
-    <p class="sec-d" id="projD"></p>
-    <div class="proj-rail" id="projRail"></div>
-  </section>
-
-  <!-- ══════════ BRANDS ══════════ -->
-  <section class="sec brands" id="brands">
-    <h2 class="sec-t" id="brandsT">Производители</h2>
-    <p class="sec-d" id="brandsD"></p>
+  <!-- ══════════ 5. ПРОИЗВОДИТЕЛИ (landing section + isolated #brands hub) ══════════ -->
+  <section class="sec brands hub-sec" id="brands">
+    <div class="hub-sec-head">
+      <p class="pg-kicker" id="brandsKicker">Инфра Концепт · Марки</p>
+      <h2 class="sec-t" id="brandsT">Производители</h2>
+      <p class="sec-d" id="brandsD"></p>
+    </div>
     <div class="brands-grid" id="brandsGrid"></div>
   </section>
 
-  <!-- ══════════ ABOUT ══════════ -->
-  <section class="sec about" id="about">
-    <h2 class="sec-t" id="aboutT"></h2>
-    <p class="sec-d about-d" id="aboutD"></p>
-    <div class="about-chips">
-      <span class="chip-static">ISO 9001:2015</span>
-      <span class="chip-static">ISO 14001:2015</span>
-      <span class="chip-static">ISO 45001:2018</span>
-      <span class="chip-static" id="certChip">ЦПР — Камара на строителите</span>
+  <!-- ══════════ ДОКАЗАТЕЛСТВА ══════════ -->
+  <section class="sec home-proof" id="homeProof" aria-label="Факти и стандарти">
+    <div class="home-proof-grid">
+      <div><b id="proofYears">18</b><span id="proofYearsL">години · от 2008</span></div>
+      <div><b id="proofProjects">51</b><span>Реализирани обекта</span></div>
+      <div><b id="proofProducts">2 500+</b><span>Продукта</span></div>
+      <div><b>ISO</b><span>9001 · 14001 · 45001</span></div>
+      <div><b>EN</b><span>1176 · 1177</span></div>
+    </div>
+  </section>
+
+  <!-- ══════════ ПРОЦЕС ══════════ -->
+  <section class="sec home-process" id="homeProcess">
+    <div class="sec-head-row">
+      <div>
+        <p class="pg-kicker">От идея до ключ</p>
+        <h2 class="sec-t">Един партньор. Целият процес.</h2>
+      </div>
+      <button class="btn solid" id="diyOpenHero" type="button">Направи си сам</button>
+    </div>
+    <ol class="home-process-grid">
+      <li><span>01</span><b>Проектиране</b><p>Концепция, избор на решения и техническо планиране.</p></li>
+      <li><span>02</span><b>Доставка</b><p>Официални производители и координирана логистика.</p></li>
+      <li><span>03</span><b>Монтаж</b><p>Специализирани екипи и изпълнение на място.</p></li>
+      <li><span>04</span><b>Поддръжка</b><p>Грижа за изграденото пространство след предаването.</p></li>
+    </ol>
+    <div class="studio-bar" id="studioBar">
+      <div class="studio-bar-head">
+        <div>
+          <p class="pg-kicker">Интерактивно 3D планиране · Направи си сам</p>
+          <h3>Изпробвайте терена си в 3D преди първата копка.</h3>
+          <p>Изберете готов сценарий, задайте точни размери, настилка, ограда и поставете реални 3D модели от каталога — след което изтеглете директно PDF спецификация.</p>
+        </div>
+        <button class="btn solid" type="button" data-open-cfg="open_park">Отвори 3D студио →</button>
+      </div>
+      <div class="studio-presets">
+        <button type="button" class="studio-preset" data-open-cfg="open_park">
+          <span>01 · Парк и игра</span>
+          <b>Открит парк и детска площадка</b>
+          <small>60 × 40 м · 623 реални 3D модела · естествена трева или паваж</small>
+          <i>Стартирай в 3D →</i>
+        </button>
+        <button type="button" class="studio-preset" data-open-cfg="street_workout">
+          <span>02 · Тренировка на открито</span>
+          <b>Стрийт фитнес зона</b>
+          <small>15 × 10 м · тартан EPDM или акрил · уреди по EN 16630</small>
+          <i>Стартирай в 3D →</i>
+        </button>
+        <button type="button" class="studio-preset" data-open-cfg="multisport">
+          <span>03 · Спортни арени</span>
+          <b>Мултиспорт игрище</b>
+          <small>32 × 18 м · ограда, осветление, трибуни и спортно оборудване</small>
+          <i>Стартирай в 3D →</i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6. INFRANEWS ══════════ -->
+  <section class="sec home-news" id="homeNews">
+    <div class="sec-head-row">
+      <div>
+        <p class="pg-kicker" id="homeNewsK">Блог и новини</p>
+        <h2 class="sec-t" id="homeNewsT">Infra<em>News</em></h2>
+      </div>
+      <a class="btn ghost" href="news.html" id="homeNewsAll">Всички новини →</a>
+    </div>
+    <div class="blog-grid" id="homeNewsGrid"></div>
+  </section>
+
+  <!-- ══════════ РЕСУРСИ ══════════ -->
+  <section class="sec home-downloads" id="homeDownloads">
+    <div class="sec-head-row">
+      <div>
+        <p class="pg-kicker">Техническа библиотека</p>
+        <h2 class="sec-t">Документи и ресурси</h2>
+      </div>
+    </div>
+    <div class="home-download-grid">
+      <a href="./catalog.html"><span>01</span><b>Каталози</b><small>2 500+ продукта в четири направления</small><i>→</i></a>
+      <a href="#brands"><span>02</span><b>Брошури и производители</b><small>Десет реални марки и продуктови портфолиа</small><i>→</i></a>
+      <a href="about.html"><span>03</span><b>Сертификати</b><small>ISO 9001, ISO 14001, ISO 45001 и приложими EN стандарти</small><i>→</i></a>
     </div>
   </section>
 
@@ -177,20 +260,10 @@
     <div class="contacts-grid" id="contactsGrid"></div>
   </section>
 
-  <footer class="foot">
-    <span id="footNote"></span>
-    <button class="to-top" id="toTop" aria-label="Top">↑</button>
-  </footer>
-  <div class="ftr" id="ftr" role="contentinfo"></div>
+  <footer class="ftr" id="ftr"></footer>
+  <span id="footNote" hidden></span>
+  <button class="to-top" id="toTop" aria-label="Top" hidden>↑</button>
 </main>
-
-<!-- ══════════ SMART- HOVER LENS ══════════ -->
-<div class="lens" id="lens" role="button" tabindex="0" hidden>
-  <div class="lens-head"><span class="lens-pul" aria-hidden="true"></span><span id="lensTitle"></span></div>
-  <div class="lens-facets" id="lensFacets"></div>
-  <div class="lens-foot" id="lensFoot"></div>
-  <div class="lens-bar" aria-hidden="true"><i id="lensBar"></i></div>
-</div>
 
 <!-- ══════════ QUICK VIEW ══════════ -->
 <div class="qv" id="qv" hidden>
@@ -203,9 +276,11 @@
       <p class="qv-code" id="qvCode"></p>
       <div class="qv-chips" id="qvChips"></div>
       <table class="qv-specs" id="qvSpecs"></table>
+      <div class="qv-sec-t" id="qvLinksT" hidden></div>
       <div class="qv-links" id="qvLinks"></div>
       <div class="qv-irl" id="qvIrl"></div>
-      <div class="qv-actions"><button class="btn solid" id="qvAdd"></button><button class="btn ghost" id="qvSimilar"></button></div>
+      <div class="qv-rel" id="qvRel"></div>
+      <div class="qv-actions"><button class="btn solid" id="qvAdd"></button><button class="btn ghost" id="qvSimilar"></button><a class="btn ghost" id="qvPage" href="#"></a></div>
     </div>
   </div>
 </div>
@@ -265,22 +340,6 @@
   </div>
 </div>
 
-<!-- ══════════ AUDIENCE MODAL ══════════ -->
-<div class="qv" id="audModal" hidden>
-  <div class="qv-backdrop" data-close></div>
-  <div class="qv-box" role="dialog" aria-modal="true" aria-label="Audience">
-    <button class="qv-x" data-close aria-label="Close">×</button>
-    <div class="qv-media"><img id="audImg" alt=""></div>
-    <div class="qv-body">
-      <h3 id="audTitle"></h3>
-      <p class="qv-d" id="audText"></p>
-      <div class="qv-actions">
-        <button class="btn solid" id="audApply"></button>
-        <a class="btn ghost" id="audGo" href="#" target="_blank" rel="noopener"></a>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- ══════════ DIY COMPOSER ══════════ -->
 <div class="diy" id="diy" hidden>
@@ -327,8 +386,8 @@
 <!-- ══════════ 3D SPORTS CONFIGURATOR ══════════ -->
 <div class="cfg" id="cfg" hidden>
   <div class="cfg-backdrop" data-close></div>
+  <button class="qv-x" data-close aria-label="Затвори">×</button>
   <div class="cfg-box" role="dialog" aria-modal="true" aria-label="Конфигуратор">
-    <button class="qv-x" data-close aria-label="Затвори">×</button>
     <div id="cfgRoot" class="sp-page"></div>
   </div>
 </div>
@@ -380,30 +439,33 @@ window.__bootWatch = setTimeout(function () {
 </script>
 
 <script src="data/catalog.js?v=202608311232"></script>
-<script src="data/i18n.js?v=202608311232"></script>
-<script src="data/brands.js?v=202608311232"></script>
-<script src="assets/js/store.js?v=202608311232"></script>
-<script src="assets/js/facets.js?v=202608311232"></script>
-<script src="assets/js/grid.js?v=202608311232"></script>
-<script src="assets/js/hover.js?v=202608311232"></script>
-<script src="assets/js/overlay.js?v=20260918drawings"></script>
-<script src="assets/js/live.js?v=202608311232"></script>
-<script src="assets/js/admin.js?v=202608311232"></script>
-<script src="assets/js/plan.js?v=202608311232"></script>
-<script src="assets/js/composer.js?v=202608311232"></script>
-<script src="data/assistant.js?v=1"></script>
-<script src="assets/js/chat.js?v=202608311232"></script>
-<script src="assets/js/feedback.js?v=20260915live3"></script>
-<script src="assets/js/app.js?v=202608311232"></script>
+<script src="data/i18n.js?v=20261103gb7"></script>
+<script src="data/brands.js?v=20261031tr3"></script>
 <script src="data/menu.js?v=20261213s1"></script>
 <script src="assets/js/aud-icons.js?v=20261213s1"></script>
 <script src="assets/js/header.js?v=20261213s1"></script>
-<script src="assets/js/footer.js?v=20261213s6"></script>
-<script src="assets/configurator/shim.js?v=20260920ic1"></script>
-<script src="assets/configurator/options.js?v=20260920ic1"></script>
-<script src="assets/configurator/i18n-sports.js?v=20260920ic1"></script>
-<script src="assets/configurator/i18n-sports-scene.js?v=20260920ic1"></script>
-<script src="assets/configurator/sports.js?v=20260920ic1"></script>
-<script type="module" src="assets/configurator/sports-scene3d.js?v=20260920ic1"></script>
+<script src="data/news.js?v=20261103news1"></script>
+<script src="data/posts.js?v=20261029blog1"></script>
+<script src="data/project-tags.js?v=20260930feedback1"></script>
+<script src="data/bg-map.js?v=20261129m14"></script>
+<script src="data/content.js?v=20261103c1"></script>
+<script src="assets/js/content.js?v=20261103c1"></script>
+<script src="assets/js/store.js?v=20261129diy1"></script>
+<script src="assets/js/footer.js?v=20261109fb1"></script>
+<script src="assets/js/overlay.js?v=20261129m14"></script>
+<script src="assets/js/admin.js?v=202608311232"></script>
+<script src="assets/js/plan.js?v=202608311232"></script>
+<script src="assets/js/composer.js?v=20261129diy1"></script>
+<script src="data/assistant.js?v=1"></script>
+<script src="assets/js/chat.js?v=202608311232"></script>
+<script src="assets/js/feedback.js?v=20261129m14"></script>
+<script src="assets/js/app.js?v=20261129m14"></script>
+<script src="assets/js/project-explorer.js?v=20261015fb3"></script>
+<script src="assets/configurator/shim.js?v=20261129m14"></script>
+<script src="assets/configurator/options.js?v=20261104park1"></script>
+<script src="assets/configurator/i18n-sports.js?v=20261129m14"></script>
+<script src="assets/configurator/i18n-sports-scene.js?v=20261129m14"></script>
+<script src="assets/configurator/sports.js?v=20261129m14"></script>
+<script type="module" src="assets/configurator/sports-scene3d.js?v=20261129m15"></script>
 </body>
 </html>

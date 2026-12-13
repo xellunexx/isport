@@ -10,6 +10,15 @@ window.ICD = (function () {
   const reasons = new Map(); // id -> {k:'anchor'|'fill'|'safe', note}
   let seed = 7;
 
+  /* products with real 3D models — surfaced first in the pick list */
+  let featured = null; // Set<id> | null while loading
+  fetch("img/mdl/featured.json", { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d && Array.isArray(d.ids)) { featured = new Set(d.ids.map(String)); if (!$("#diy").hidden) renderList(); } })
+    .catch(() => { featured = new Set(); });
+  const featuredFirst = list =>
+    featured && featured.size ? list.slice().sort((a, b) => (featured.has(b.id) ? 1 : 0) - (featured.has(a.id) ? 1 : 0)) : list;
+
   /* ---------- parsing ---------- */
   function parseDims(s) {
     if (!s) return null;
@@ -46,13 +55,18 @@ window.ICD = (function () {
   /* ---------- pick list (follows current catalog filters!) ---------- */
   function renderList() {
     const q = ($("#diyQ").value || "").toLowerCase();
-    const list = IC.filtered().filter(p => !q || (p.n + " " + (p.code || "")).toLowerCase().includes(q)).slice(0, 80);
+    const list = featuredFirst(IC.filtered().filter(p => !q || (p.n + " " + (p.code || "")).toLowerCase().includes(q))).slice(0, 80);
     $("#diyList").innerHTML = list.map(p => `
       <div class="diy-item ${plan.has(p.id) ? "inplan" : ""}" data-id="${esc(p.id)}">
-        <img src="${esc(p.img[0] || "")}" alt="" loading="lazy">
+        <a class="diy-product-link" href="product.html?p=${encodeURIComponent(p.id)}" target="_blank" rel="noopener" aria-label="${esc(ICG.displayName(p))}">
+          <img src="${esc(p.img[0] || "")}" alt="" loading="lazy">
+        </a>
         <span class="dn">${esc(ICG.displayName(p))}<br><span class="dq">${esc(p.code || "")} · ${p.sp && p.sp.d ? esc(p.sp.d) : "—"}</span></span>
+        ${featured && featured.has(p.id) ? `<span class="diy-model" title="3D">3D</span>` : ""}
         <button class="da" data-tgl="${esc(p.id)}" aria-label="+">${plan.has(p.id) ? "✓" : "+"}</button>
       </div>`).join("");
+    const count = $("#diyResultCount");
+    if (count) count.textContent = `${list.length} / ${IC.filtered().length}`;
   }
 
   /* ---------- plan chips (remove / swap) ---------- */
@@ -64,8 +78,10 @@ window.ICD = (function () {
       const p = IC.byId.get(id); if (!p) return "";
       const r = reasons.get(id);
       const tip = r ? " [" + T("diy_role_" + r.k) + (r.note ? " · " + r.note : "") + "]" : "";
-      return `<span class="af" title="${esc(ICG.displayName(p)) + (r ? " — " + T("diy_role_" + r.k) : "")}">
-        ${esc(p.code || ICG.displayName(p))}${tip ? "" : ""}
+      const qty = plan.get(id) || 1;
+      return `<span class="af diy-plan-chip" title="${esc(ICG.displayName(p)) + (r ? " — " + T("diy_role_" + r.k) : "")}">
+        <span class="diy-chip-copy"><b>${esc(p.code || ICG.displayName(p))}</b>${r ? `<small>${esc(T("diy_role_" + r.k))}${r.note ? " · " + esc(r.note) : ""}</small>` : ""}</span>
+        <span class="diy-chip-qty"><button class="x" data-pqty="-1" data-pid="${esc(id)}" aria-label="-">−</button><b>${qty}</b><button class="x" data-pqty="1" data-pid="${esc(id)}" aria-label="+">+</button></span>
         <button class="x" data-psw="${esc(id)}" title="${esc(T("diy_swap"))}">⇄</button>
         <button class="x" data-prm="${esc(id)}" aria-label="${esc(T("diy_remove"))}">×</button></span>`;
     }).join("");
@@ -161,10 +177,11 @@ window.ICD = (function () {
       users += parseUsers(it.p.sp && it.p.sp.u);
       if (it.est) est++;
     }
-    drawStats(items.length, areaUse, zones, users, est);
+    drawStats(items.length, areaUse, zones, users, est, area);
+    updateJourney(items.length, areaUse, area);
     window.__lastLayout = L;
   }
-  function drawStats(items, area, zones, users, est = 0) {
+  function drawStats(items, area, zones, users, est = 0, available = 0) {
     $("#diyStats").innerHTML = items ? [
       [items, T("diy_items")], [area ? area.toFixed(1) + " m²" : "—", T("diy_area")],
       [zones ? zones.toFixed(1) + " m²" : "—", T("diy_zones")], [users || "—", T("diy_users")],
@@ -176,6 +193,46 @@ window.ICD = (function () {
     if (any && ages.size > 1) warns.unshift(T("diy_warn_age"));
     const wEl = $("#diyWarn");
     wEl.hidden = !warns.length; wEl.innerHTML = warns.map(esc).join("<br>");
+    const fit = $("#diyFit");
+    if (fit) {
+      const ratio = available ? Math.round((area / available) * 100) : 0;
+      const bounded = Math.min(100, Math.max(0, ratio));
+      fit.dataset.level = ratio > 100 ? "over" : ratio > 82 ? "near" : "good";
+      fit.querySelector("i").style.width = bounded + "%";
+      fit.querySelector("b").textContent = ratio + "%";
+      fit.querySelector("small").textContent = `${area.toFixed(1)} / ${available.toFixed(1)} m²`;
+    }
+  }
+
+  function updateJourney(items, used, available) {
+    const journey = $("#diyJourney"); if (!journey) return;
+    const steps = [...journey.querySelectorAll("span")];
+    steps.forEach((step, index) => {
+      const done = index === 0 || (index === 1 && items > 0) || (index === 2 && items > 0 && used <= available);
+      const current = (index === 1 && !items) || (index === 2 && items > 0) || (index === 3 && items > 0 && used <= available);
+      step.classList.toggle("done", done);
+      step.classList.toggle("current", current);
+    });
+    const hasPlan = items > 0;
+    ["#diyPng", "#diyClear", "#diyAll"].forEach(sel => { const el = $(sel); if (el) el.disabled = !hasPlan; });
+  }
+
+  function enhanceShell() {
+    if ($("#diyJourney")) return;
+    const controls = $("#diyControls");
+    controls.insertAdjacentHTML("beforebegin", `<div class="diy-journey" id="diyJourney">
+      <span><i>1</i><b>${esc(T("diy_type"))}</b></span>
+      <span><i>2</i><b>${esc(T("diy_pick"))}</b></span>
+      <span><i>3</i><b>${esc(T("diy_concept"))}</b></span>
+      <span><i>4</i><b>${esc(T("diy_to_inq"))}</b></span>
+    </div>`);
+    const search = $("#diyQ").closest(".diy-search");
+    search.insertAdjacentHTML("beforebegin", `<div class="diy-catalog-head"><span>${esc(T("diy_pick"))}</span><b id="diyResultCount"></b></div>`);
+    const stats = $("#diyStats");
+    stats.insertAdjacentHTML("beforebegin", `<div class="diy-fit" id="diyFit" data-level="good">
+      <span><strong>${esc(T("diy_area"))}</strong><small>0 / 0 m²</small></span>
+      <span class="diy-fit-meter"><i></i></span><b>0%</b>
+    </div>`);
   }
 
   /* ---------- png ---------- */
@@ -188,6 +245,7 @@ window.ICD = (function () {
 
   function openDiy() {
     applyI18nTexts();
+    enhanceShell();
     $("#diy").hidden = false; document.body.style.overflow = "hidden";
     renderList(); renderChips(); requestAnimationFrame(draw);
   }
@@ -202,6 +260,14 @@ window.ICD = (function () {
     $("#diyGen").textContent = T("diy_generate");
     $("#diySpace").querySelectorAll("option").forEach(o => { o.textContent = T("space_" + o.value); });
     $("#diyAge").querySelectorAll("option").forEach(o => { o.textContent = o.value ? T("age_" + o.value.slice(1)) : T("diy_all_ages"); });
+    const journey = $("#diyJourney");
+    if (journey) {
+      const labels = [T("diy_type"), T("diy_pick"), T("diy_concept"), T("diy_to_inq")];
+      journey.querySelectorAll("b").forEach((b, i) => b.textContent = labels[i]);
+      const catHead = $("#diyResultCount") && $("#diyResultCount").previousElementSibling;
+      if (catHead) catHead.textContent = T("diy_pick");
+      const fitLabel = $("#diyFit strong"); if (fitLabel) fitLabel.textContent = T("diy_area");
+    }
   }
 
   function bind() {
@@ -217,13 +283,14 @@ window.ICD = (function () {
     $("#diyChips").addEventListener("click", e => {
       const rm = e.target.closest("[data-prm]"); if (rm) { reasons.delete(rm.dataset.prm); IC.planRemove(rm.dataset.prm); renderList(); renderChips(); draw(); return; }
       const sw = e.target.closest("[data-psw]"); if (sw) { swapItem(sw.dataset.psw); }
+      const qty = e.target.closest("[data-pqty]"); if (qty) { IC.planQty(qty.dataset.pid, parseInt(qty.dataset.pqty, 10)); renderList(); renderChips(); draw(); }
     });
     $("#diyQ").addEventListener("input", renderList);
     $("#diyGen").addEventListener("click", generate);
     $("#diyRepack").addEventListener("click", generate); // regenerate = fresh constraint-aware selection
     $("#diyPng").addEventListener("click", downloadPNG);
     const dclr = $("#diyClear");
-    if (dclr) dclr.addEventListener("click", () => { reasons.clear(); IC.planClear(); renderList(); });
+    if (dclr) dclr.addEventListener("click", () => { reasons.clear(); IC.planClear(); renderList(); renderChips(); draw(); });
     $("#diyAll").addEventListener("click", () => {
       for (const id of plan.keys()) IC.trayAdd(id, 1);
       closeDiy();
