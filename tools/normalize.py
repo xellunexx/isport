@@ -14,24 +14,34 @@ import json, os, re, sys, unicodedata
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-data = json.load(open(os.path.join(BASE, "crawl", "catalog.raw.json"), encoding="utf-8"))
-products_in, series_in = data["products"], data["series"]
-
 BRAND_MAP = {
     "fulco": "Fulco", "proludic": "Proludic", "vinci play": "Vinci Play", "3dprogram": "3D Program",
     "polfisan": "Polfisan", "hard body hang": "Hard Body Hang", "innoflex": "Innoflex",
     "corkeen": "Corkeen", "epoxy": "Epoxy", "green-set": "GreenSet", "one-dna": "ONE-DNA",
     "playnetic": "Playnetic", "sawo": "Sawo", "finture-streetunit": "Finture StreetUnit",
+    "conradi+kaiser": "Conradi+Kaiser", "conradi-kaiser": "Conradi+Kaiser",
     "настилки": "Инфра Концепт", "infra concept": "Инфра Концепт",
 }
 BRAND_SLUG = {
     "Fulco": "fulco", "Proludic": "proludic", "Vinci Play": "vinci", "3D Program": "3dprogram",
     "Polfisan": "polfisan", "Hard Body Hang": "hbh", "Innoflex": "innoflex", "Corkeen": "corkeen",
     "Epoxy": "epoxy", "GreenSet": "greenset", "ONE-DNA": "onedna", "Playnetic": "playnetic",
-    "Sawo": "sawo", "Finture StreetUnit": "finture", "Инфра Концепт": "infra",
+    "Sawo": "sawo", "Finture StreetUnit": "finture", "Conradi+Kaiser": "conradi-kaiser",
+    "Инфра Концепт": "infra",
 }
 CAT_MAP = {"Игра": "play", "Парк": "park", "Спорт": "sport", "Настилки": "flooring"}
-FLOOR_BRANDS = {"innoflex", "corkeen", "epoxy", "greenset", "onedna"}
+FLOOR_BRANDS = {"innoflex", "corkeen", "epoxy", "greenset", "onedna", "conradi-kaiser"}
+
+CK_SNAME_BG = {
+    "ck_floors": "Подови системи",
+    "ck_bordering": "Ограничители и бордюри",
+    "ck_walls": "Покрития и стенна защита",
+    "ck_ramps": "Рампи и преходи",
+    "ck_design": "Игра и дизайн елементи",
+    "ck_metal": "Каучук + метал",
+    "ck_accessories": "Аксесоари и лепила",
+}
+CK_EXCLUDED_RE = re.compile(r"livestock|tierhaltung|stilum\.com", re.I)
 
 # global overrides applied BEFORE per-cat rules (fixing miscategorized source data)
 OVER = [
@@ -171,109 +181,166 @@ def spec_of(attrs, key):
             return a.split(":", 1)[1].strip() if ":" in a else a
     return ""
 
-out, stats = [], Counter()
-title_types_seen = {}
-from collections import defaultdict
-title_types_seen = defaultdict(list)
-series_lookup = {s: v for s, v in series_in.items()}
+def normalize_conradi_raw(raw_payload, base_dir=BASE):
+    """Normalize Conradi+Kaiser D8=A crawled records into catalog.js product rows (Q3=A)."""
+    items = raw_payload if isinstance(raw_payload, list) else raw_payload.get("products", [])
+    out_ck = []
+    for rec in items:
+        subcat = rec.get("subcat", "")
+        if subcat not in CK_SNAME_BG:
+            continue
+        haystack = f"{rec.get('url', '')} {rec.get('title', '')} {rec.get('subcat_label', '')} {rec.get('desc', '')}"
+        if CK_EXCLUDED_RE.search(haystack):
+            continue
+        slug = clean_title(rec.get("slug", "")).lower()
+        title = clean_title(rec.get("title", ""))
+        if not slug or not title:
+            continue
+        imgs = [im for im in rec.get("img", []) if os.path.exists(os.path.join(base_dir, im))]
+        if not imgs:
+            continue
+        blob = f"{title} {rec.get('desc', '')} {subcat}".lower()
+        mats = set()
+        for k, rx in MRULES:
+            if rx.search(blob):
+                mats.add(k)
+        if not mats:
+            mats.add("rubber")
+        if subcat == "ck_metal":
+            mats.add("rubber")
+            mats.add("metal")
+        sp = {}
+        if rec.get("dims"):
+            sp["d"] = clean_title(rec["dims"])
+        if rec.get("fall"):
+            sp["f"] = clean_title(rec["fall"])
+        out_ck.append({
+            "id": f"ck-{slug}",
+            "n": title,
+            "code": clean_title(rec.get("code", "")),
+            "cat": "flooring",
+            "brand": "conradi-kaiser",
+            "series": subcat,
+            "sname": CK_SNAME_BG[subcat],
+            "purp": subcat,
+            "mats": sorted(mats),
+            "age": None,
+            "sp": sp,
+            "img": imgs,
+        })
+    return out_ck
 
-for p in products_in:
-    crumbs = [c for c in p["crumbs"] if c and c != "Начало"]
-    brand = None
-    for c in crumbs:
-        if c.lower() in BRAND_MAP:
-            brand = BRAND_MAP[c.lower()]
-            break
-    cat = None
-    for c in crumbs:
-        if c in CAT_MAP:
-            cat = CAT_MAP[c]
-            break
-    if not brand and crumbs and crumbs[0].lower() in BRAND_MAP:
-        brand = BRAND_MAP[crumbs[0].lower()]
-    if not brand:
-        brand = "Инфра Концепт"
-    bslug = BRAND_SLUG.get(brand, "infra")
-    if not cat:
-        cat = "flooring" if bslug in FLOOR_BRANDS else None
-    if not cat:
-        stats["drop_no_cat"] += 1
-        continue  # cannot place -> drop (should be rare)
-    if bslug in FLOOR_BRANDS:
-        cat = "flooring"
-    title = clean_title(p["title_bg"])
-    series_slug = p.get("series_slug")
-    series_label = ""
-    if series_slug and series_slug in series_lookup:
-        series_label = clean_title(series_lookup[series_slug].get("title_bg", ""))
 
-    blob = " ".join([title, series_label] + p["attrs"] + p["desc_bg"]).lower()
-    # global overrides beat crumbs (fix miscategorized source data)
-    ov = next(((oc, op) for rx, oc, op in OVER if rx.search(blob)), None)
-    if ov:
-        cat, purpose = ov
-    else:
-        purpose = None
-        for c, k, rx in RULES:
-            if c == cat and rx.search(blob):
-                purpose = k
+def run_normalize():
+    data = json.load(open(os.path.join(BASE, "crawl", "catalog.raw.json"), encoding="utf-8"))
+    products_in, series_in = data["products"], data["series"]
+
+    out, stats = [], Counter()
+    from collections import defaultdict
+    title_types_seen = defaultdict(list)
+    series_lookup = {s: v for s, v in series_in.items()}
+
+    for p in products_in:
+        crumbs = [c for c in p["crumbs"] if c and c != "Начало"]
+        brand = None
+        for c in crumbs:
+            if c.lower() in BRAND_MAP:
+                brand = BRAND_MAP[c.lower()]
                 break
-    if not purpose:
-        purpose = "multiplay" if cat == "play" else "other"
-        stats[f"other_{cat}"] += 1
-        if len(title_types_seen[(cat, "other")]) < 25:
-            title_types_seen[(cat, "other")].append(title[:60])
-    mats = set()
-    tblob = (title + " " + series_label).lower()
-    for k, rx in MRULES:
-        if rx.search(tblob):
-            mats.add(k)
-    if not mats and series_slug in SERIES_MAT:
-        mats.update(SERIES_MAT[series_slug])
-    lo, hi = parse_age(p["attrs"])
-    out.append({
-        "id": p["slug"],
-        "n": title,
-        "code": code_of(title, p["slug"]),
-        "cat": cat,
-        "brand": bslug,
-        "series": series_slug or "",
-        "sname": series_label,
-        "purp": [purpose],
-        "mats": sorted(mats),
-        "age": [lo, hi] if lo is not None else None,
-        "specs": {
-            "dims": spec_of(p["attrs"], "Размери"),
-            "fall": spec_of(p["attrs"], "Критична височина на падане"),
-            "users": spec_of(p["attrs"], "Брой ползватели"),
-            "zone": spec_of(p["attrs"], "Зона на безопасност"),
-        },
-        "img": p["images"][:3],
-        "pdf": p["pdfs"][:2],
-        "url": p["url"],
-    })
-    stats[f"cat_{cat}"] += 1
-    stats[f"brand_{bslug}"] += 1
-    stats[f"purp_{cat}_{purpose}"] += 1
+        cat = None
+        for c in crumbs:
+            if c in CAT_MAP:
+                cat = CAT_MAP[c]
+                break
+        if not brand and crumbs and crumbs[0].lower() in BRAND_MAP:
+            brand = BRAND_MAP[crumbs[0].lower()]
+        if not brand:
+            brand = "Инфра Концепт"
+        bslug = BRAND_SLUG.get(brand, "infra")
+        if not cat:
+            cat = "flooring" if bslug in FLOOR_BRANDS else None
+        if not cat:
+            stats["drop_no_cat"] += 1
+            continue  # cannot place -> drop (should be rare)
+        if bslug in FLOOR_BRANDS:
+            cat = "flooring"
+        title = clean_title(p["title_bg"])
+        series_slug = p.get("series_slug")
+        series_label = ""
+        if series_slug and series_slug in series_lookup:
+            series_label = clean_title(series_lookup[series_slug].get("title_bg", ""))
 
-# brand stats
-for b in sorted({BRAND_SLUG.get(x, x) for x in BRAND_MAP.values()}):
-    print(f"brand {b:12s} {stats[f'brand_{b}']}")
-for c in ["play", "sport", "park", "flooring"]:
-    print(f"\ncat {c}: {stats[f'cat_{c}']}  others: {stats[f'other_{c}']}")
-    ks = [(k[len(f'purp_{c}_'):], v) for k, v in stats.items() if k.startswith(f"purp_{c}_")]
-    for k, v in sorted(ks, key=lambda x: -x[1]):
-        print(f"   {v:5d} {k}")
-    for t in title_types_seen.get((c, "other"), [])[:15]:
-        print(f"       ? {t}")
+        blob = " ".join([title, series_label] + p["attrs"] + p["desc_bg"]).lower()
+        # global overrides beat crumbs (fix miscategorized source data)
+        ov = next(((oc, op) for rx, oc, op in OVER if rx.search(blob)), None)
+        if ov:
+            cat, purpose = ov
+        else:
+            purpose = None
+            for c, k, rx in RULES:
+                if c == cat and rx.search(blob):
+                    purpose = k
+                    break
+        if not purpose:
+            purpose = "multiplay" if cat == "play" else "other"
+            stats[f"other_{cat}"] += 1
+            if len(title_types_seen[(cat, "other")]) < 25:
+                title_types_seen[(cat, "other")].append(title[:60])
+        mats = set()
+        tblob = (title + " " + series_label).lower()
+        for k, rx in MRULES:
+            if rx.search(tblob):
+                mats.add(k)
+        if not mats and series_slug in SERIES_MAT:
+            mats.update(SERIES_MAT[series_slug])
+        lo, hi = parse_age(p["attrs"])
+        out.append({
+            "id": p["slug"],
+            "n": title,
+            "code": code_of(title, p["slug"]),
+            "cat": cat,
+            "brand": bslug,
+            "series": series_slug or "",
+            "sname": series_label,
+            "purp": [purpose],
+            "mats": sorted(mats),
+            "age": [lo, hi] if lo is not None else None,
+            "specs": {
+                "dims": spec_of(p["attrs"], "Размери"),
+                "fall": spec_of(p["attrs"], "Критична височина на падане"),
+                "users": spec_of(p["attrs"], "Брой ползватели"),
+                "zone": spec_of(p["attrs"], "Зона на безопасност"),
+            },
+            "img": p["images"][:3],
+            "pdf": p["pdfs"][:2],
+            "url": p["url"],
+        })
+        stats[f"cat_{cat}"] += 1
+        stats[f"brand_{bslug}"] += 1
+        stats[f"purp_{cat}_{purpose}"] += 1
 
-no_mat = sum(1 for p in out if not p["mats"] and p["cat"] in ("play", "park", "sport"))
-mat_cov = Counter()
-for p in out:
-    for m in p["mats"]:
-        mat_cov[m] += 1
-print("\nmats coverage:", dict(mat_cov.most_common()), "no-mat:", no_mat)
+    # brand stats
+    for b in sorted({BRAND_SLUG.get(x, x) for x in BRAND_MAP.values()}):
+        print(f"brand {b:12s} {stats[f'brand_{b}']}")
+    for c in ["play", "sport", "park", "flooring"]:
+        print(f"\ncat {c}: {stats[f'cat_{c}']}  others: {stats[f'other_{c}']}")
+        ks = [(k[len(f'purp_{c}_'):], v) for k, v in stats.items() if k.startswith(f"purp_{c}_")]
+        for k, v in sorted(ks, key=lambda x: -x[1]):
+            print(f"   {v:5d} {k}")
+        for t in title_types_seen.get((c, "other"), [])[:15]:
+            print(f"       ? {t}")
 
-json.dump(out, open(os.path.join(BASE, "crawl", "catalog.norm.json"), "w", encoding="utf-8"),
-          ensure_ascii=False)
-print("\nTOTAL:", len(out))
+    no_mat = sum(1 for p in out if not p["mats"] and p["cat"] in ("play", "park", "sport"))
+    mat_cov = Counter()
+    for p in out:
+        for m in p["mats"]:
+            mat_cov[m] += 1
+    print("\nmats coverage:", dict(mat_cov.most_common()), "no-mat:", no_mat)
+
+    json.dump(out, open(os.path.join(BASE, "crawl", "catalog.norm.json"), "w", encoding="utf-8"),
+              ensure_ascii=False)
+    print("\nTOTAL:", len(out))
+
+
+if __name__ == "__main__":
+    run_normalize()

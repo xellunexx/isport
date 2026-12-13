@@ -296,7 +296,7 @@ test("Item 4 (0-SKU editorial & ungrouped): 0-SKU enabled brands render editoria
   const i18n = loadI18n();
   const brands = loadBrands();
 
-  for (const slug of ["conradi-kaiser", "rosehill", "sanisphere", "finture", "corkeen"]) {
+  for (const slug of ["greenset", "rosehill", "sanisphere", "finture", "corkeen"]) {
     const { doc, brandRoot, location } = makeBrandDom(`?b=${slug}`);
     const ctx = {
       window: {},

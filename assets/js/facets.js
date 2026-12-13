@@ -12,7 +12,8 @@ window.ICF = (function () {
     sport: ["fitness", "street", "walls", "parkour", "arenas", "goals", "trim", "tramp", "tables", "skate", "other"],
     park: ["benches", "tables_p", "picnic", "planters", "bins", "bike", "busstop", "shelters", "bollards",
            "dog", "info", "smart", "wells", "fences", "stairs", "other"],
-    flooring: ["tiles", "cork", "poured", "acrylic", "epoxy", "pu", "turf", "stone", "gym", "other"],
+    flooring: ["tiles", "cork", "poured", "acrylic", "epoxy", "pu", "turf", "stone", "gym",
+               "ck_floors", "ck_bordering", "ck_walls", "ck_ramps", "ck_design", "ck_metal", "ck_accessories", "other"],
   };
   const CAT_ICONS = {
     play: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 4v6m8-6v6M5 7c0 2.5 1.6 4 4 4s4-1.5 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="15.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',

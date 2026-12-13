@@ -1,0 +1,1416 @@
+{
+  "source": "https://www.conradi-kaiser.com/en/products/",
+  "scope": "D8=A (7 municipal/rubber subcategories; excludes Livestock farming and stilum.com)",
+  "subcategories": [
+    {
+      "key": "ck_floors",
+      "label": "Floor Systems",
+      "url": "https://www.conradi-kaiser.com/en/floor-systems/"
+    },
+    {
+      "key": "ck_bordering",
+      "label": "Bordering",
+      "url": "https://www.conradi-kaiser.com/en/bordering-systems/"
+    },
+    {
+      "key": "ck_walls",
+      "label": "Covers and Wall Systems",
+      "url": "https://www.conradi-kaiser.com/en/covers-and-wall-systems/"
+    },
+    {
+      "key": "ck_ramps",
+      "label": "Ramps",
+      "url": "https://www.conradi-kaiser.com/en/ramps/"
+    },
+    {
+      "key": "ck_design",
+      "label": "Play and Design",
+      "url": "https://www.conradi-kaiser.com/en/play-and-designelements/"
+    },
+    {
+      "key": "ck_metal",
+      "label": "Rubber+Metal",
+      "url": "https://www.conradi-kaiser.com/en/rubber-metal-connections/"
+    },
+    {
+      "key": "ck_accessories",
+      "label": "Accessories",
+      "url": "https://www.conradi-kaiser.com/en/accessories/"
+    }
+  ],
+  "count": 98,
+  "products": [
+    {
+      "slug": "ball-game-slab",
+      "title": "Ball Game Slab",
+      "url": "https://www.conradi-kaiser.com/en/produkt/ball-game-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "101540xx1",
+      "dims": "500 x 500 x 40 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-ball-game-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "brick-slab",
+      "title": "Brick slab",
+      "url": "https://www.conradi-kaiser.com/en/produkt/brick-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "Slap",
+      "dims": "500 x 500 x 30 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-brick-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "45mm-epdm-safe-system",
+      "title": "EPDM 45 MM Safe System",
+      "url": "https://www.conradi-kaiser.com/en/produkt/45mm-epdm-safe-system/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "155067xx1",
+      "dims": "",
+      "fall": "2,00 M",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-45mm-epdm-safe-system_1.webp"
+      ]
+    },
+    {
+      "slug": "floor-indicator-45-mm",
+      "title": "FLOOR INDICATOR 45 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/floor-indicator-45-mm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "1520453y1",
+      "dims": "500 x 500 x 45 mm",
+      "fall": "3 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-floor-indicator-45-mm_1.webp"
+      ]
+    },
+    {
+      "slug": "hopping-games",
+      "title": "Hopping Games",
+      "url": "https://www.conradi-kaiser.com/en/produkt/hopping-games/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "455000001",
+      "dims": "310 x 4 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-hopping-games_1.webp"
+      ]
+    },
+    {
+      "slug": "puzzleplatte",
+      "title": "Puzzle Slab",
+      "url": "https://www.conradi-kaiser.com/en/produkt/puzzleplatte/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151145xx1",
+      "dims": "1000 x 500 x 45 mm",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-puzzleplatte_1.webp"
+      ]
+    },
+    {
+      "slug": "rubber-concrete-slab",
+      "title": "Rubber-Concrete Slab",
+      "url": "https://www.conradi-kaiser.com/en/produkt/rubber-concrete-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "104560xx1",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-rubber-concrete-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "rubber-concrete-slab-ii",
+      "title": "Rubber-Concrete Slab II",
+      "url": "https://www.conradi-kaiser.com/en/produkt/rubber-concrete-slab-ii/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "104585xx1",
+      "dims": "",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-rubber-concrete-slab-ii_1.webp"
+      ]
+    },
+    {
+      "slug": "safe-system",
+      "title": "Safe System",
+      "url": "https://www.conradi-kaiser.com/en/produkt/safe-system/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "155085xx1",
+      "dims": "",
+      "fall": "3,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-safe-system_1.webp"
+      ]
+    },
+    {
+      "slug": "1000x1000x30-slab",
+      "title": "Slab 1000 X 1000 X 30 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/1000x1000x30-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "",
+      "dims": "1000 X 1000 X 30 MM",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-1000x1000x30-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "500x500x25-slab",
+      "title": "Slab 25 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/500x500x25-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "106425xx1",
+      "dims": "500 x 500 x 25 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-500x500x25-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "30mm-slab",
+      "title": "Slab 30 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/30mm-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151030xx1",
+      "dims": "500 x 500 x 30 mm",
+      "fall": "1,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-30mm-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "40er-platte",
+      "title": "Slab 40 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/40er-platte/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151040xx1",
+      "dims": "500 x 500 x 40 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-40er-platte_1.webp"
+      ]
+    },
+    {
+      "slug": "400x400x30-slab",
+      "title": "Slab 400X400 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/400x400x30-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "103030xx1",
+      "dims": "400X400 MM",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-400x400x30-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "45mm-slab",
+      "title": "Slab 45 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/45mm-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151045xx1",
+      "dims": "500 x 500 x 45 mm",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-45mm-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "65mm-platte",
+      "title": "Slab 65 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/65mm-platte/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151065xx1",
+      "dims": "500 x 500 x 65 mm",
+      "fall": "2,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-65mm-platte_1.webp"
+      ]
+    },
+    {
+      "slug": "80mm-slab",
+      "title": "Slab 80 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/80mm-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151080xx1",
+      "dims": "500 x 500 x 80 mm",
+      "fall": "2,40 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-80mm-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "30mm-epdm-slab",
+      "title": "Slab EPDM 30 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/30mm-epdm-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151030yy1",
+      "dims": "500 x 500 x 30 mm",
+      "fall": "1,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-30mm-epdm-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "45mm-epdm-slab",
+      "title": "Slab EPDM 45 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/45mm-epdm-slab/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151045yy1",
+      "dims": "500 x 500 x 45 mm",
+      "fall": "1,50 M",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-45mm-epdm-slab_1.webp"
+      ]
+    },
+    {
+      "slug": "slab-epdm-65-mm",
+      "title": "Slab EPDM 65 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/slab-epdm-65-mm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151065xx1",
+      "dims": "500 x 500 x 65 mm",
+      "fall": "2,00 M",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-slab-epdm-65-mm_1.webp"
+      ]
+    },
+    {
+      "slug": "slab-epdm-80-mm",
+      "title": "Slab EPDM 80 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/slab-epdm-80-mm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151080yy1",
+      "dims": "500 x 500 x 80 mm",
+      "fall": "2,30 M",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-slab-epdm-80-mm_1.webp"
+      ]
+    },
+    {
+      "slug": "slide-ramp",
+      "title": "Slide ramp",
+      "url": "https://www.conradi-kaiser.com/en/produkt/slide-ramp/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "103845xx1",
+      "dims": "1000 x 1500 x 45 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-slide-ramp_1.webp"
+      ]
+    },
+    {
+      "slug": "stabilisation-underlay",
+      "title": "Stabilisation Underlay",
+      "url": "https://www.conradi-kaiser.com/en/produkt/stabilisation-underlay/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "103315xx1",
+      "dims": "600 x 600 x 20 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-stabilisation-underlay_1.webp"
+      ]
+    },
+    {
+      "slug": "100mm-rasengitter",
+      "title": "Lawn grating 100mm",
+      "url": "https://www.conradi-kaiser.com/en/produkt/100mm-rasengitter/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152810xx1",
+      "dims": "1000 x 1000 x 100 mm",
+      "fall": "3,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-100mm-rasengitter_1.webp"
+      ]
+    },
+    {
+      "slug": "45er-rasengitter",
+      "title": "Lawn Grating 45 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/45er-rasengitter/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152845xx1",
+      "dims": "1000 x 1000 x 45 mm",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-45er-rasengitter_1.webp"
+      ]
+    },
+    {
+      "slug": "65mm-rasengitter",
+      "title": "Lawn grating 65 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/65mm-rasengitter/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152865xx1",
+      "dims": "1000 x 1000 x 65 mm",
+      "fall": "2,10 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-65mm-rasengitter_1.webp"
+      ]
+    },
+    {
+      "slug": "100mm-lawn-grating-epdm",
+      "title": "Lawn grating EPDM 100 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/100mm-lawn-grating-epdm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152810yy1",
+      "dims": "1000 x 1000 x 100 mm",
+      "fall": "3,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-100mm-lawn-grating-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "45mm-lawn-grating-epdm",
+      "title": "Lawn grating EPDM 45 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/45mm-lawn-grating-epdm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152845yy1",
+      "dims": "1000 x 1000 x 45 mm",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-45mm-lawn-grating-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "65mm-lawn-grating-epdm",
+      "title": "Lawn grating EPDM 65 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/65mm-lawn-grating-epdm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152865yy1",
+      "dims": "1000 x 1000 x 65 mm",
+      "fall": "2,10 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-65mm-lawn-grating-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "cobblestone-paving",
+      "title": "Cobblestone paving",
+      "url": "https://www.conradi-kaiser.com/en/produkt/cobblestone-paving/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "201045xx1",
+      "dims": "500 x 500 x 45 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-cobblestone-paving_1.webp"
+      ]
+    },
+    {
+      "slug": "paving-stone-fs-65",
+      "title": "Design paving FS 65",
+      "url": "https://www.conradi-kaiser.com/en/produkt/paving-stone-fs-65/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151365xx1",
+      "dims": "250 x 250 x 65 mm",
+      "fall": "2,10 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-paving-stone-fs-65_1.webp"
+      ]
+    },
+    {
+      "slug": "double-t",
+      "title": "Double-T",
+      "url": "https://www.conradi-kaiser.com/en/produkt/double-t/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "201543xx1",
+      "dims": "160 x 200 x 43 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-double-t_1.webp"
+      ]
+    },
+    {
+      "slug": "double-t-ii",
+      "title": "Double-T impact protection",
+      "url": "https://www.conradi-kaiser.com/en/produkt/double-t-ii/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151243xx1",
+      "dims": "160 x 200 x 43 mm",
+      "fall": "1,40 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-double-t-ii_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-paving-fs-100",
+      "title": "EPDM Paving FS 100",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-paving-fs-100/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151310yy1",
+      "dims": "250 x 250 x 100 mm",
+      "fall": "3,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-paving-fs-100_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-paving",
+      "title": "EPDM Paving FS 45",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-paving/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151340yy1",
+      "dims": "250 x 250 x 45 mm",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-paving_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-paving-fs-65",
+      "title": "EPDM Paving FS 65",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-paving-fs-65/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151365yy1",
+      "dims": "250 x 250 x 65 mm",
+      "fall": "2,10 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-paving-fs-65_1.webp"
+      ]
+    },
+    {
+      "slug": "45mm-paving-stone",
+      "title": "Paving Stone FS 45",
+      "url": "https://www.conradi-kaiser.com/en/produkt/45mm-paving-stone/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151340xx1",
+      "dims": "250 x 250 x 45 mm",
+      "fall": "1,50 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-45mm-paving-stone_1.webp"
+      ]
+    },
+    {
+      "slug": "100mm-paving-stone",
+      "title": "Paving Stone FS100",
+      "url": "https://www.conradi-kaiser.com/en/produkt/100mm-paving-stone/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151310xx1",
+      "dims": "250 x 250 x 100 mm",
+      "fall": "3,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-100mm-paving-stone_1.webp"
+      ]
+    },
+    {
+      "slug": "lawn-grating-impact-100-mm",
+      "title": "LAWN-GRATING IMPACT+ 100 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/lawn-grating-impact-100-mm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152810ww1",
+      "dims": "1000 x 1000 x 100 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-lawn-grating-impact-100-mm_1.webp"
+      ]
+    },
+    {
+      "slug": "lawn-grating-impactplus-100-mm-epdm",
+      "title": "LAWN-GRATING IMPACT+ 100 MM EPDM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/lawn-grating-impactplus-100-mm-epdm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152810vv1",
+      "dims": "1000x1000x100 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-lawn-grating-impactplus-100-mm-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "lawn-grating-impact-45-mm",
+      "title": "LAWN-GRATING IMPACT+ 45 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/lawn-grating-impact-45-mm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152845ww1",
+      "dims": "1000 x 1000 x 45 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-lawn-grating-impact-45-mm_1.webp"
+      ]
+    },
+    {
+      "slug": "lawn-grating-impact-45-mm-epdm",
+      "title": "LAWN-GRATING IMPACT+ 45 MM EPDM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/lawn-grating-impact-45-mm-epdm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152845vv1",
+      "dims": "1000 x 1000 x 45 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-lawn-grating-impact-45-mm-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "lawn-grating-impact-65-mm",
+      "title": "LAWN-GRATING IMPACT+ 65 MM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/lawn-grating-impact-65-mm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152865ww1",
+      "dims": "1000 x 1000 x 65 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-lawn-grating-impact-65-mm_1.webp"
+      ]
+    },
+    {
+      "slug": "lawn-grating-impact-65-mm-epdm",
+      "title": "LAWN-GRATING IMPACT+ 65 MM EPDM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/lawn-grating-impact-65-mm-epdm/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "152865vv1",
+      "dims": "1000 x 1000 x 65 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-lawn-grating-impact-65-mm-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "impact45plus",
+      "title": "Slab Impact+ 45mm",
+      "url": "https://www.conradi-kaiser.com/en/produkt/impact45plus/",
+      "subcat": "ck_floors",
+      "subcat_label": "Floor Systems",
+      "code": "151045ww1",
+      "dims": "500 x 500 x 45 mm",
+      "fall": "1,80 M",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-impact45plus_1.webp"
+      ]
+    },
+    {
+      "slug": "chain-element-1000",
+      "title": "Chain Element 1000",
+      "url": "https://www.conradi-kaiser.com/en/produkt/chain-element-1000/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "254600xx1",
+      "dims": "1150 x 150 x 400 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-chain-element-1000_1.webp"
+      ]
+    },
+    {
+      "slug": "palisade",
+      "title": "Palisade",
+      "url": "https://www.conradi-kaiser.com/en/produkt/palisade/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "254040yy1",
+      "dims": "250 x 400 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-palisade_1.webp"
+      ]
+    },
+    {
+      "slug": "hillside-palisade",
+      "title": "Hillside palisade",
+      "url": "https://www.conradi-kaiser.com/en/produkt/hillside-palisade/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "251505xx1",
+      "dims": "300 x 150 x 1000 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-hillside-palisade_1.webp"
+      ]
+    },
+    {
+      "slug": "hockey-board",
+      "title": "Hockey board",
+      "url": "https://www.conradi-kaiser.com/en/produkt/hockey-board/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "255000xx1",
+      "dims": "200 x 450 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-hockey-board_1.webp"
+      ]
+    },
+    {
+      "slug": "block-step",
+      "title": "Block step",
+      "url": "https://www.conradi-kaiser.com/en/produkt/block-step/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "251500xx1",
+      "dims": "1000 x 300 x 150 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-block-step_1.webp"
+      ]
+    },
+    {
+      "slug": "path-bordering",
+      "title": "Path bordering 50mm",
+      "url": "https://www.conradi-kaiser.com/en/produkt/path-bordering/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252000xx1",
+      "dims": "1000 x 50 x 250 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-path-bordering_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-path-bordering",
+      "title": "EPDM Path bordering 50mm",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-path-bordering/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252000xx1",
+      "dims": "1000 x 50 x 250 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-path-bordering_1.webp"
+      ]
+    },
+    {
+      "slug": "concrete-path-bordering",
+      "title": "Concrete path bordering",
+      "url": "https://www.conradi-kaiser.com/en/produkt/concrete-path-bordering/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252000xx6",
+      "dims": "80 x 295 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-concrete-path-bordering_1.webp"
+      ]
+    },
+    {
+      "slug": "rubber-granulate-coating",
+      "title": "Rubber granulate coating",
+      "url": "https://www.conradi-kaiser.com/en/produkt/rubber-granulate-coating/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252000xx5",
+      "dims": "1000 x 80 x 76 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-rubber-granulate-coating_1.webp"
+      ]
+    },
+    {
+      "slug": "cylinder-2",
+      "title": "Cylinder",
+      "url": "https://www.conradi-kaiser.com/en/produkt/cylinder-2/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "254145xx1",
+      "dims": "450 x 450 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-cylinder-2_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-cylinder",
+      "title": "EPDM Cylinder",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-cylinder/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "254145yy1",
+      "dims": "450 x 450 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-cylinder_1.webp"
+      ]
+    },
+    {
+      "slug": "polygon",
+      "title": "Polygon",
+      "url": "https://www.conradi-kaiser.com/en/produkt/polygon/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "254245xx1",
+      "dims": "450 x 450 x 450 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-polygon_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-polygon",
+      "title": "EPDM Polygon",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-polygon/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "254245yy1",
+      "dims": "450 x 450 x 450 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-polygon_1.webp"
+      ]
+    },
+    {
+      "slug": "bed-bordering",
+      "title": "Bed Bordering",
+      "url": "https://www.conradi-kaiser.com/en/produkt/bed-bordering/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "251110131",
+      "dims": "1000 x 80 x 275 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-bed-bordering_1.webp"
+      ]
+    },
+    {
+      "slug": "path-bordering-80mm",
+      "title": "Path bordering 80mm",
+      "url": "https://www.conradi-kaiser.com/en/produkt/path-bordering-80mm/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252030xx1",
+      "dims": "1000 x 80 x 300 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-path-bordering-80mm_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-path-bordering-80mm",
+      "title": "EPDM Path bordering 80mm",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-path-bordering-80mm/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252030yy1",
+      "dims": "1000 x 80 x 300 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-path-bordering-80mm_1.webp"
+      ]
+    },
+    {
+      "slug": "path-bordering-impact-epdm",
+      "title": "PATH BORDERING IMPACT+ EPDM",
+      "url": "https://www.conradi-kaiser.com/en/produkt/path-bordering-impact-epdm/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "",
+      "dims": "1000 x 80 x 300 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-path-bordering-impact-epdm_1.webp"
+      ]
+    },
+    {
+      "slug": "path-bordering-impact",
+      "title": "PATH BORDERING IMPACT+",
+      "url": "https://www.conradi-kaiser.com/en/produkt/path-bordering-impact/",
+      "subcat": "ck_bordering",
+      "subcat_label": "Bordering",
+      "code": "252030ww1",
+      "dims": "1000 x 80 x 300 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-path-bordering-impact_1.webp"
+      ]
+    },
+    {
+      "slug": "corner-covering",
+      "title": "Corner covering",
+      "url": "https://www.conradi-kaiser.com/en/produkt/corner-covering/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "251030xx2",
+      "dims": "500 x 150 x 85 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-corner-covering_1.webp"
+      ]
+    },
+    {
+      "slug": "edge-guard",
+      "title": "Edge Guard",
+      "url": "https://www.conradi-kaiser.com/en/produkt/edge-guard/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "405330131",
+      "dims": "1000 x 120 x 120 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-edge-guard_1.webp"
+      ]
+    },
+    {
+      "slug": "large-corner-covering",
+      "title": "Large corner covering",
+      "url": "https://www.conradi-kaiser.com/en/produkt/large-corner-covering/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "255500xx1",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-large-corner-covering_1.webp"
+      ]
+    },
+    {
+      "slug": "spielpunktunterlage",
+      "title": "Playpoint base",
+      "url": "https://www.conradi-kaiser.com/en/produkt/spielpunktunterlage/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "2580351",
+      "dims": "1800 x 35 mm",
+      "fall": "1,00 m",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-spielpunktunterlage_1.webp"
+      ]
+    },
+    {
+      "slug": "ram-guard",
+      "title": "Ram Guard",
+      "url": "https://www.conradi-kaiser.com/en/produkt/ram-guard/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "405310131",
+      "dims": "1000 x 120 x 25 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-ram-guard_1.webp"
+      ]
+    },
+    {
+      "slug": "slip-stop",
+      "title": "Slip-Stop",
+      "url": "https://www.conradi-kaiser.com/en/produkt/slip-stop/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "405653131",
+      "dims": "750 x 250 x 53 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-slip-stop_1.webp"
+      ]
+    },
+    {
+      "slug": "spring-mat-tiles",
+      "title": "Spring mat tiles",
+      "url": "https://www.conradi-kaiser.com/en/produkt/spring-mat-tiles/",
+      "subcat": "ck_walls",
+      "subcat_label": "Covers and Wall Systems",
+      "code": "253045xx1",
+      "dims": "1200 x 50 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-spring-mat-tiles_1.webp"
+      ]
+    },
+    {
+      "slug": "kerbstone-ramp",
+      "title": "Kerbstone ramp",
+      "url": "https://www.conradi-kaiser.com/en/produkt/kerbstone-ramp/",
+      "subcat": "ck_ramps",
+      "subcat_label": "Ramps",
+      "code": "405245131",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-kerbstone-ramp_1.webp"
+      ]
+    },
+    {
+      "slug": "kerbstone-ramp-110mm",
+      "title": "Kerbstone ramp XL",
+      "url": "https://www.conradi-kaiser.com/en/produkt/kerbstone-ramp-110mm/",
+      "subcat": "ck_ramps",
+      "subcat_label": "Ramps",
+      "code": "405211131",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-kerbstone-ramp-110mm_1.webp"
+      ]
+    },
+    {
+      "slug": "cable-crossing",
+      "title": "Cable crossing",
+      "url": "https://www.conradi-kaiser.com/en/produkt/cable-crossing/",
+      "subcat": "ck_ramps",
+      "subcat_label": "Ramps",
+      "code": "405170131",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-cable-crossing_1.webp"
+      ]
+    },
+    {
+      "slug": "wheelstop",
+      "title": "Wheelstop",
+      "url": "https://www.conradi-kaiser.com/en/produkt/wheelstop/",
+      "subcat": "ck_ramps",
+      "subcat_label": "Ramps",
+      "code": "405321131",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-wheelstop_1.webp"
+      ]
+    },
+    {
+      "slug": "resilient-curbs",
+      "title": "Resilient Curbs",
+      "url": "https://www.conradi-kaiser.com/en/produkt/resilient-curbs/",
+      "subcat": "ck_ramps",
+      "subcat_label": "Ramps",
+      "code": "405340131",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-resilient-curbs_1.webp"
+      ]
+    },
+    {
+      "slug": "cube",
+      "title": "Cube",
+      "url": "https://www.conradi-kaiser.com/en/produkt/cube/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "256500xx1",
+      "dims": "400 x 400 x 400 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-cube_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-cube",
+      "title": "EPDM Cube",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-cube/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "256500yy1",
+      "dims": "400 x 400 x 400 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-cube_1.webp"
+      ]
+    },
+    {
+      "slug": "globe",
+      "title": "Globe",
+      "url": "https://www.conradi-kaiser.com/en/produkt/globe/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "353375xx1",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-globe_1.webp"
+      ]
+    },
+    {
+      "slug": "half-globe",
+      "title": "Half globe",
+      "url": "https://www.conradi-kaiser.com/en/produkt/half-globe/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "353375xx2",
+      "dims": "750 x 375 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-half-globe_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-kugeln",
+      "title": "EPDM-Globe",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-kugeln/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "353375yy1",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-kugeln_1.webp"
+      ]
+    },
+    {
+      "slug": "epdm-half-globe",
+      "title": "EPDM-Half globe",
+      "url": "https://www.conradi-kaiser.com/en/produkt/epdm-half-globe/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "353375yy2",
+      "dims": "750 x 375 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-epdm-half-globe_1.webp"
+      ]
+    },
+    {
+      "slug": "seat-valis-rotus",
+      "title": "Seat valis rotus",
+      "url": "https://www.conradi-kaiser.com/en/produkt/seat-valis-rotus/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "",
+      "dims": "620 x 620 x 280 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-seat-valis-rotus_1.webp"
+      ]
+    },
+    {
+      "slug": "seat-valis-magna",
+      "title": "Seat valis magna",
+      "url": "https://www.conradi-kaiser.com/en/produkt/seat-valis-magna/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "",
+      "dims": "600 x 600 x 280 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-seat-valis-magna_1.webp"
+      ]
+    },
+    {
+      "slug": "tunnel-crypta",
+      "title": "Tunnel crypta",
+      "url": "https://www.conradi-kaiser.com/en/produkt/tunnel-crypta/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "",
+      "dims": "1400 x 1000 x 680 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-tunnel-crypta_1.webp"
+      ]
+    },
+    {
+      "slug": "sandpit-syra",
+      "title": "Sandpit syra",
+      "url": "https://www.conradi-kaiser.com/en/produkt/sandpit-syra/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "",
+      "dims": "1400 x 250 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-sandpit-syra_1.webp"
+      ]
+    },
+    {
+      "slug": "mountain-mons",
+      "title": "Mountain mons",
+      "url": "https://www.conradi-kaiser.com/en/produkt/mountain-mons/",
+      "subcat": "ck_design",
+      "subcat_label": "Play and Design",
+      "code": "",
+      "dims": "1350 x 500 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-mountain-mons_1.webp"
+      ]
+    },
+    {
+      "slug": "sand-bucket",
+      "title": "Sand bucket",
+      "url": "https://www.conradi-kaiser.com/en/produkt/sand-bucket/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "403500132",
+      "dims": "170 x 100 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-sand-bucket_1.webp"
+      ]
+    },
+    {
+      "slug": "seesaw-softener-3",
+      "title": "Seesaw softener",
+      "url": "https://www.conradi-kaiser.com/en/produkt/seesaw-softener-3/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "451600xx1",
+      "dims": "280 x 700 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-seesaw-softener-3_1.webp"
+      ]
+    },
+    {
+      "slug": "seesaw-softener-2",
+      "title": "2-Phase Seesaw softener",
+      "url": "https://www.conradi-kaiser.com/en/produkt/seesaw-softener-2/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "451611131",
+      "dims": "220 x 160 x 795 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-seesaw-softener-2_1.webp"
+      ]
+    },
+    {
+      "slug": "combi-seat",
+      "title": "Combi Seat",
+      "url": "https://www.conradi-kaiser.com/en/produkt/combi-seat/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "403000xx2",
+      "dims": "355 x 300 x 70 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-combi-seat_1.webp"
+      ]
+    },
+    {
+      "slug": "pendulum-seat",
+      "title": "Pendulum Seat",
+      "url": "https://www.conradi-kaiser.com/en/produkt/pendulum-seat/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "402600xx2",
+      "dims": "260 x 95 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-pendulum-seat_1.webp"
+      ]
+    },
+    {
+      "slug": "toddler-swing-seat",
+      "title": "Toddler’s swing seat",
+      "url": "https://www.conradi-kaiser.com/en/produkt/toddler-swing-seat/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "402021502",
+      "dims": "360 x 300 x 490 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-toddler-swing-seat_1.webp"
+      ]
+    },
+    {
+      "slug": "swing-seat",
+      "title": "Swing seat",
+      "url": "https://www.conradi-kaiser.com/en/produkt/swing-seat/",
+      "subcat": "ck_metal",
+      "subcat_label": "Rubber+Metal",
+      "code": "401100xx2",
+      "dims": "450 x 180 x 45 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-swing-seat_1.webp"
+      ]
+    },
+    {
+      "slug": "cross-connector",
+      "title": "cross connector",
+      "url": "https://www.conradi-kaiser.com/en/produkt/cross-connector/",
+      "subcat": "ck_accessories",
+      "subcat_label": "Accessories",
+      "code": "451508001",
+      "dims": "208 x 208 x 22 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-cross-connector_1.webp"
+      ]
+    },
+    {
+      "slug": "glueing-for-surface-adhesion",
+      "title": "Glueing for surface adhesion",
+      "url": "https://www.conradi-kaiser.com/en/produkt/glueing-for-surface-adhesion/",
+      "subcat": "ck_accessories",
+      "subcat_label": "Accessories",
+      "code": "",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-glueing-for-surface-adhesion_1.webp"
+      ]
+    },
+    {
+      "slug": "power-glue-for-joints",
+      "title": "Power glue for joints",
+      "url": "https://www.conradi-kaiser.com/en/produkt/power-glue-for-joints/",
+      "subcat": "ck_accessories",
+      "subcat_label": "Accessories",
+      "code": "452500132",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-power-glue-for-joints_1.webp"
+      ]
+    },
+    {
+      "slug": "selective-glueing",
+      "title": "Selective glueing",
+      "url": "https://www.conradi-kaiser.com/en/produkt/selective-glueing/",
+      "subcat": "ck_accessories",
+      "subcat_label": "Accessories",
+      "code": "",
+      "dims": "",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-selective-glueing_1.webp"
+      ]
+    },
+    {
+      "slug": "system-plugs",
+      "title": "System plugs",
+      "url": "https://www.conradi-kaiser.com/en/produkt/system-plugs/",
+      "subcat": "ck_accessories",
+      "subcat_label": "Accessories",
+      "code": "451008001",
+      "dims": "8 x 100 mm",
+      "fall": "",
+      "desc": "Floor systems | Bordering | Covers and Walls | Rubber+Metal | Play & Design",
+      "img": [
+        "img/p/ck-system-plugs_1.webp"
+      ]
+    }
+  ]
+}
