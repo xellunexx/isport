@@ -43,12 +43,12 @@
      carry meta.pinned:true so the renderer can flag user-locked units.
    ═══════════════════════════════════════════════════════════════════ */
 
-import { SCENE_SPECS } from './sports-scene-specs.js';
+import { SCENE_SPECS } from './sports-scene-specs.js?v=20261221p15';
 import {
   computeNaturalLayout, derivePlanSeed, obbCorners, obbOverlap,
   computeRoundedPlotContour, computeOrganicSurfacingBlobs,
   computeSoftPondContour, computeCurvedPaths, pointDistToPaths
-} from './natural-layout.js';
+} from './natural-layout.js?v=20261221p15';
 
 const TAU = Math.PI * 2;
 const HPI = Math.PI / 2;

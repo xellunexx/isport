@@ -1,8 +1,9 @@
 # CHANGELOG — Infraconcept ISport Redesign
 
-## 2026-12-21 — 3D Configurator Cache-Bust Alignment (`p14`)
+## 2026-12-21 — 3D Configurator Cache-Bust Alignment (`p15` / `p14`)
 
-- Bumped `natural-layout.js`, `scene-style.js`, and `park-world.js` imports in `assets/configurator/sports-scene3d.js` to `?v=20261220p13` and bumped `sports.js` / `sports-scene3d.js` entry URLs (`index.html`, `catalog.html`, `sports.js`) to `?v=20261220p14` so repeat visitors do not hit stale 24h-cached lighting or surfacing modules.
+- Versioned remaining unversioned ES module imports (`sports-scene-model.js`, `sports-scene-specs.js`, and `natural-layout.js` inside `sports-scene-model.js`) to `?v=20261221p15` and bumped `sports.js` / `sports-scene3d.js` entry URLs (`index.html`, `catalog.html`, `sports.js`) to `?v=20261221p15` — fixes stale 24h-cached `sports-scene-model.js` emitting legacy circular `kind: 'water'` ponds instead of `water-organic` with GLSL Fresnel water, ripples, pebble bank, and lily pads.
+- Bumped `natural-layout.js`, `scene-style.js`, and `park-world.js` imports in `assets/configurator/sports-scene3d.js` to `?v=20261220p13` (`p14`).
 
 ## 2026-12-20 — Magnetic 3D Program Idle Mosaic & Latest 3D Configurator Sync (3-way parity)
 
