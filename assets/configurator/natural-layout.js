@@ -898,10 +898,10 @@ function clampToRoundedPlot(x, z, halfL, halfW, r) {
 }
 
 const SURFACING_PALETTE = {
-  play:    { color: '#d7a173', rimColor: '#9b7b5b' }, // warm terracotta-ochre poured EPDM
-  toddler: { color: '#d8ca9f', rimColor: '#a39570' }, // warm sand-cork safety surfacing
-  fitness: { color: '#c48368', rimColor: '#846556' }, // muted athletic clay-terracotta EPDM
-  pinned:  { color: '#d4a67d', rimColor: '#997b5d' }
+  play:    { color: '#c4ba9b', rimColor: '#91886d' }, // warm architectural stone-sand EPDM
+  toddler: { color: '#d8cfa6', rimColor: '#a49a74' }, // soft bright sand-cork safety surfacing
+  fitness: { color: '#6b8293', rimColor: '#4c5f6e' }, // crisp slate-blue athletic EPDM
+  pinned:  { color: '#8ba0ad', rimColor: '#637582' }
 };
 
 /**

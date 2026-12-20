@@ -1,11 +1,85 @@
 import * as THREE from 'three';
+import { buildBotanicalTree, buildBotanicalShrub } from './park-trees.js?v=20261220p13';
+import { getUnifiedLawnTexture, createPondWaterController, buildPondLilies, buildNaturalContour } from './park-visuals.js?v=20261220p13';
+
+/* Lightweight procedural textures for believable European urban buildings */
+const _bpTexCache = new Map();
+function makePlasterTex(hex, seed = 11) {
+  const k = 'pl|' + hex + '|' + seed;
+  if (_bpTexCache.has(k)) return _bpTexCache.get(k);
+  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  let a = seed >>> 0;
+  const rnd = () => { a = (1664525 * a + 1013904223) >>> 0; return a / 4294967296; };
+  g.fillStyle = hex; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 650; i++) {
+    g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.04)';
+    g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 6, 2 + rnd() * 4);
+  }
+  // Subtle horizontal floor band micro-shading
+  for (let y = 0; y < S; y += 32) {
+    g.fillStyle = 'rgba(0,0,0,0.03)';
+    g.fillRect(0, y, S, 2);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  _bpTexCache.set(k, tex);
+  return tex;
+}
+function makeRoofTileTex(hex, seed = 23) {
+  const k = 'rf|' + hex + '|' + seed;
+  if (_bpTexCache.has(k)) return _bpTexCache.get(k);
+  const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  let a = seed >>> 0;
+  const rnd = () => { a = (1664525 * a + 1013904223) >>> 0; return a / 4294967296; };
+  g.fillStyle = hex; g.fillRect(0, 0, S, S);
+  for (let y = 0; y < S; y += 10) {
+    g.fillStyle = 'rgba(0,0,0,0.12)';
+    g.fillRect(0, y, S, 2);
+    for (let x = 0; x < S; x += 12) {
+      g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
+      g.fillRect(x, y + 2, 10, 7);
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  _bpTexCache.set(k, tex);
+  return tex;
+}
+function makeWindowGlassTex() {
+  const k = 'winGlass';
+  if (_bpTexCache.has(k)) return _bpTexCache.get(k);
+  const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  // Sky reflection gradient over deep interior depth + subtle warm curtain edges
+  const grad = g.createLinearGradient(0, 0, 0, S);
+  grad.addColorStop(0, '#7ea8c7');
+  grad.addColorStop(0.42, '#4a7091');
+  grad.addColorStop(0.55, '#2b4054');
+  grad.addColorStop(1, '#1e2c3a');
+  g.fillStyle = grad; g.fillRect(0, 0, S, S);
+  // Subtle diagonal sky sheen
+  g.fillStyle = 'rgba(255,255,255,0.14)';
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(S * 0.6, 0); g.lineTo(0, S * 0.65); g.closePath(); g.fill();
+  // Soft inner curtains
+  g.fillStyle = 'rgba(240,234,220,0.22)';
+  g.fillRect(0, 0, 8, S); g.fillRect(S - 8, 0, 8, S);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  _bpTexCache.set(k, tex);
+  return tex;
+}
 
 /** A bounded Common Ground block driven by the plan's deterministic seed.
  * All measurements are metres: land and paths grow with the sports footprint;
  * architecture, groves, kerbs, zebra crossings and residents do not.
  * Exports `root.userData.streetMeta` (two-way lanes, crossings, doorways,
  * benches, sidewalks) so ambient traffic & purposeful residents act on real geometry. */
-export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821) {
+export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821, entryAnchors = null) {
   const root = new THREE.Group();
   root.name = 'common-ground-' + kind;
   const rural = kind === 'village', field = kind === 'field', urban = !rural && !field;
@@ -23,36 +97,72 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
   let seed = (Number.isFinite(seedIn) ? (seedIn >>> 0) : 7821) || 7821;
   const random = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
 
+  const unifiedLawnTex = getUnifiedLawnTexture();
+  const makeLawnBoxGeo = (w, h, d, cxPos, czPos, scale = 9) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      uv.setXY(i, (p.getX(i) + cxPos) / scale, (p.getZ(i) + czPos) / scale);
+    }
+    return g;
+  };
+  const makeBrickTex = (hex, seedKey) => {
+    const k = 'brick|' + hex + '|' + seedKey;
+    if (_bpTexCache.has(k)) return _bpTexCache.get(k);
+    const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#c8bfb2'; g.fillRect(0, 0, S, S); // mortar
+    const bh = 16, bw = 32;
+    let st = (seedKey * 2654435761) >>> 0;
+    const rr = () => { st = (1664525 * st + 1013904223) >>> 0; return st / 4294967296; };
+    for (let row = 0; row < S / bh; row++) {
+      const off = (row % 2) * (bw / 2);
+      for (let col = -1; col <= S / bw; col++) {
+        g.fillStyle = hex;
+        g.fillRect(col * bw + off + 1, row * bh + 1, bw - 2, bh - 2);
+        g.fillStyle = rr() < 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+        g.fillRect(col * bw + off + 1, row * bh + 1, bw - 2, bh - 2);
+      }
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2); tex.colorSpace = THREE.SRGBColorSpace;
+    _bpTexCache.set(k, tex); return tex;
+  };
+
   const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.86, ...extra });
+  const lawnMatUnified = material('#ffffff', { map: unifiedLawnTex, roughness: 0.94, metalness: 0.0 });
   const M = {
-    slab: material('#dcd4c0', { roughness: 0.92 }),
-    apron: material('#e7e1d2', { roughness: 0.88 }),
-    kerb: material('#bcb5a6', { roughness: 0.84 }),
-    path: material('#ebe4d6', { roughness: 0.88 }),
-    lawn: material(field ? '#8a996e' : '#8ea073', { roughness: 0.94 }),
-    lawn2: material('#7e9164', { roughness: 0.94 }),
-    lawn3: material('#99ac7d', { roughness: 0.94 }),
-    berm: material('#849869', { roughness: 0.95 }),
-    asphalt: material(rural ? '#7f7a6f' : '#585f67', { roughness: 0.90 }),
+    slab: material('#c9c0ad', { roughness: 0.92 }),
+    apron: material('#d4cbb9', { roughness: 0.88 }),
+    kerb: material('#a69e8e', { roughness: 0.84 }),
+    path: material('#dad1bf', { roughness: 0.90 }),
+    lawn: lawnMatUnified,
+    lawn2: lawnMatUnified,
+    lawn3: lawnMatUnified,
+    berm: lawnMatUnified,
+    asphalt: material(rural ? '#6b665d' : '#4a5058', { roughness: 0.90 }),
     white: material('#f5f2e8', { roughness: 0.76 }),
     wood: material('#886b4c', { roughness: 0.84 }),
     metal: material('#3b4340', { roughness: 0.48, metalness: 0.30 }),
     lampGlow: material('#fff5d6', { roughness: 0.35, emissive: '#ffdf9a', emissiveIntensity: 0.15 }),
-    glass: material('#5a82a4', { roughness: 0.12, metalness: 0.68, envMapIntensity: 1.75, emissive: '#e8bc7a', emissiveIntensity: 0 }),
+    glass: material('#ffffff', { map: makeWindowGlassTex(), roughness: 0.14, metalness: 0.58, envMapIntensity: 1.5, emissive: '#e8bc7a', emissiveIntensity: 0 }),
     doorDark: material('#233238', { roughness: 0.45, metalness: 0.22 }),
     water: material('#4a7677', { roughness: 0.16, metalness: 0.36 }),
     soil: material('#665c45', { roughness: 0.95 }),
     bark: material('#6f563e', { roughness: 0.92 }),
     birchBark: material('#d7d1c4', { roughness: 0.86 }),
-    roofGreen: material('#8ba166', { roughness: 0.88 }),
-    roofGreenDark: material('#738854', { roughness: 0.90 }),
-    roofTileA: material('#9e5e46', { roughness: 0.84 }),
-    roofTileB: material('#7a5346', { roughness: 0.86 }),
-    roofSlate: material('#596068', { roughness: 0.82 }),
+    roofGreen: material('#748d55', { roughness: 0.88 }),
+    roofGreenDark: material('#5c7344', { roughness: 0.90 }),
+    roofTileA: material('#ffffff', { map: makeRoofTileTex('#9e5e46', 17), roughness: 0.84 }),
+    roofTileB: material('#ffffff', { map: makeRoofTileTex('#7a5346', 29), roughness: 0.86 }),
+    roofSlate: material('#ffffff', { map: makeRoofTileTex('#4a535d', 41), roughness: 0.78 }),
+    awningA: material('#9f3b38', { roughness: 0.82 }),
+    awningB: material('#2e6257', { roughness: 0.82 }),
+    awningC: material('#395b85', { roughness: 0.82 }),
     deck: material('#bca07c', { roughness: 0.84 }),
-    plinthA: material('#cac0a8', { roughness: 0.90 }),
-    plinthB: material('#bdb9ae', { roughness: 0.90 }),
-    shadow: new THREE.MeshBasicMaterial({ color: '#1b2418', transparent: true, opacity: 0.18, depthWrite: false })
+    plinthA: material('#ffffff', { map: makePlasterTex('#bcb4a2', 53), roughness: 0.90 }),
+    plinthB: material('#ffffff', { map: makePlasterTex('#b2aea3', 67), roughness: 0.90 }),
+    shadow: new THREE.MeshBasicMaterial({ color: '#1b2418', transparent: true, opacity: 0.14, depthWrite: false })
   };
   nightMaterials.push({ material: M.glass, type: 'window' });
   nightMaterials.push({ material: M.lampGlow, type: 'window' });
@@ -64,11 +174,20 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
   ].map(c => material(c, { roughness: 0.88 }));
   const shrubM = ['#48663d', '#5d7c4a', '#6d8a55', '#3e5938'].map(c => material(c, { roughness: 0.90 }));
   const bloomM = ['#d4717a', '#e3ba59', '#9d82be'].map(c => material(c, { roughness: 0.82 }));
-  // 6 varied European urban architectural facade palettes (calibrated for sunlit ACES tone-mapping)
+  // 8 varied European urban architectural facade palettes (stucco + warm brick!)
   const wall = [
-    '#dfd5c3', '#d6b09a', '#cfbf9f', '#b8c5b6', '#d9c59b', '#c4bdb3'
-  ].map(c => material(c, { roughness: 0.88 }));
-  const trimM = ['#efe9dc', '#ded7c8', '#d7d3c8'].map(c => material(c, { roughness: 0.84 }));
+    material('#ffffff', { map: makePlasterTex('#dfd5c3', 101), roughness: 0.88 }),
+    material('#ffffff', { map: makePlasterTex('#d6a88f', 118), roughness: 0.88 }),
+    material('#ffffff', { map: makePlasterTex('#e0d1a8', 135), roughness: 0.88 }),
+    material('#ffffff', { map: makePlasterTex('#b6c5b8', 152), roughness: 0.88 }),
+    material('#ffffff', { map: makeBrickTex('#a5604d', 169), roughness: 0.90 }),
+    material('#ffffff', { map: makePlasterTex('#c7cfd6', 186), roughness: 0.86 }),
+    material('#ffffff', { map: makePlasterTex('#d4b698', 203), roughness: 0.88 }),
+    material('#ffffff', { map: makeBrickTex('#8f574a', 220), roughness: 0.90 }),
+  ];
+  const trimM = ['#efe9dc', '#ded7c8', '#d5d2ca'].map(c => material(c, { roughness: 0.84 }));
+  const pondWaters = [];
+  const pondLiliesList = [];
 
   // Shared unit geometries — auto-batched into minimal InstancedMeshes at the end!
   const cube = new THREE.BoxGeometry(1, 1, 1);
@@ -169,97 +288,49 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
     return Math.abs(x) < cx + pad && Math.abs(z) < cz + pad;
   }
 
-  // ── 5 distinct botanical tree forms with natural lean, scale & contact shadows ──
+  // ── 5 distinct realistic botanical tree forms (real branching trunks + alpha-cutout leaf cards) ──
+  const TREE_VARIANTS = ['broadleaf', 'birch', 'conifer', 'ornamental', 'pine'];
   function tree(x, z, s = 1, species = -1) {
     const form = species >= 0 ? (species % 5) : Math.floor(random() * 5);
-    const g = new THREE.Group();
+    const variant = TREE_VARIANTS[form];
+    const tHeight = (form === 2 ? 7.6 : form === 1 ? 7.2 : form === 4 ? 7.4 : 6.4) * s * (0.9 + random() * 0.22);
+    const tCrown = (form === 2 ? 2.15 : form === 1 ? 1.65 : form === 4 ? 2.45 : 2.35) * s * (0.9 + random() * 0.2);
+    const g = buildBotanicalTree({
+      height: tHeight,
+      crown: tCrown,
+      variant,
+      seed: Math.abs(Math.round(x * 137 + z * 311 + form * 71)),
+      lean: (random() - 0.5) * 0.16,
+      autumn: form === 3 && random() < 0.35,
+      castShadow: true,
+    });
     g.position.set(x, 0, z);
     g.rotation.y = random() * Math.PI * 2;
     g.userData.isWindTree = true;
     root.add(g);
     windTrees.push({
       g,
+      x, z,
       baseRx: 0,
       baseRz: 0,
       phase: x * 0.14 + z * 0.11 + random() * 0.9,
-      speed: 0.68 + form * 0.08 + random() * 0.18,
-      amp: form === 2 ? 0.016 : (form === 1 ? 0.042 : 0.028),
+      speed: 0.78 + form * 0.10 + random() * 0.22,
+      amp: form === 2 ? 0.028 : (form === 1 ? 0.062 : 0.044),
     });
-    const leanX = (random() - 0.5) * 0.45 * s;
-    const leanZ = (random() - 0.5) * 0.45 * s;
-    shadowDisc(x, z, 2.6 * s, 2.3 * s, 0.056);
-
-    if (form === 2) {
-      // Layered evergreen spruce (4-tier tapering dark spruce cones)
-      line([0, 0, 0], [leanX * 0.3, 2.8 * s, leanZ * 0.3], 0.17 * s, M.bark, g);
-      const colA = foliage[4], colB = foliage[3], colC = foliage[0];
-      for (let i = 0; i < 4; i++) {
-        const t = i / 3;
-        const r = (2.15 - t * 1.15) * s * (0.92 + random() * 0.16);
-        const h = (2.7 - t * 0.45) * s;
-        const y = (2.5 + i * 1.55) * s;
-        coneM(leanX * (0.3 + t * 0.4), y, leanZ * (0.3 + t * 0.4), r, h, i < 2 ? colA : (i === 2 ? colB : colC), g, true);
-      }
-    } else if (form === 1) {
-      // Tall slender silver birch / columnar poplar (pale bark + tall airy crown)
-      line([0, 0, 0], [leanX * 0.6, 5.4 * s, leanZ * 0.6], 0.13 * s, M.birchBark, g);
-      const cA = foliage[5], cB = foliage[2], cC = foliage[1];
-      for (let i = 0; i < 4; i++) {
-        const y = (3.4 + i * 1.35) * s;
-        const rad = (1.15 + (i === 1 || i === 2 ? 0.35 : -0.15) + random() * 0.2) * s;
-        ball(leanX * 0.5 + (random() - 0.5) * 0.45 * s, y, leanZ * 0.5 + (random() - 0.5) * 0.45 * s, rad, rad * 1.32, rad * 0.95, i === 3 ? cA : (i % 2 ? cB : cC), g);
-      }
-    } else if (form === 3) {
-      // Multi-stem ornamental maple (V-forked trunk + occasional warm golden autumn accent)
-      const warmAccent = random() < 0.32;
-      const basePal = warmAccent ? [foliage[6], foliage[2], foliage[5]] : [foliage[1], foliage[2], foliage[0]];
-      line([0, 0, 0], [leanX * 0.4, 2.2 * s, leanZ * 0.4], 0.16 * s, M.bark, g);
-      line([leanX * 0.35, 1.9 * s, leanZ * 0.35], [leanX + 0.9 * s, 4.4 * s, leanZ + 0.35 * s], 0.10 * s, M.bark, g);
-      line([leanX * 0.35, 1.9 * s, leanZ * 0.35], [leanX - 0.85 * s, 4.1 * s, leanZ - 0.45 * s], 0.10 * s, M.bark, g);
-      const offsets = [[0.9, 4.7, 0.3, 1.75], [-0.85, 4.4, -0.45, 1.65], [0.1, 5.3, 0.2, 1.55], [0.2, 4.2, -0.8, 1.25]];
-      offsets.forEach(([ox, oy, oz, r], i) => {
-        ball(leanX + ox * s, oy * s, leanZ + oz * s, r * s, r * 0.72 * s, r * 0.95 * s, basePal[i % 3], g);
-      });
-    } else if (form === 4) {
-      // Sculpted umbrella / Mediterranean pine (tall clean trunk + wide parasol crown)
-      line([0, 0, 0], [leanX * 0.85, 5.8 * s, leanZ * 0.85], 0.18 * s, M.bark, g);
-      const pA = foliage[0], pB = foliage[3], pC = foliage[1];
-      ball(leanX * 0.85, 6.2 * s, leanZ * 0.85, 2.55 * s, 0.82 * s, 2.35 * s, pA, g);
-      ball(leanX * 0.85 + 1.15 * s, 5.85 * s, leanZ * 0.85 + 0.55 * s, 1.65 * s, 0.65 * s, 1.55 * s, pB, g);
-      ball(leanX * 0.85 - 1.05 * s, 5.95 * s, leanZ * 0.85 - 0.65 * s, 1.55 * s, 0.68 * s, 1.45 * s, pC, g);
-      ball(leanX * 0.85, 6.65 * s, leanZ * 0.85, 1.6 * s, 0.58 * s, 1.5 * s, pC, g);
-    } else {
-      // Spreading broadleaf oak / linden (asymmetric rich layered canopy)
-      line([0, 0, 0], [leanX * 0.65, 4.9 * s, leanZ * 0.65], 0.21 * s, M.bark, g);
-      const n = 5;
-      for (let i = 0; i < n; i++) {
-        const a = i * 2.399 + random() * 0.5;
-        const r = (i ? 1.05 + random() * 0.75 : 0) * s;
-        const bw = (1.65 + random() * 0.55) * s;
-        ball(
-          leanX * 0.65 + Math.cos(a) * r,
-          (4.9 + (i === 0 ? 1.1 : random() * 1.4)) * s,
-          leanZ * 0.65 + Math.sin(a) * r,
-          bw, bw * (0.72 + random() * 0.2), bw * (0.9 + random() * 0.18),
-          foliage[(i + (random() < 0.2 ? 5 : 0)) % 4], g
-        );
-      }
-    }
     counts.trees++;
-    record('tree', x, z, 5.5 * s, 5.5 * s);
+    record('tree', x, z, 5.2 * s, 5.2 * s);
   }
 
   function shrub(x, z, s = 1, type = 0, withFlowers = false) {
-    const mA = shrubM[type % shrubM.length];
-    const mB = shrubM[(type + 1) % shrubM.length];
-    ball(x, 0.36 * s, z, 1.15 * s, 0.68 * s, 1.05 * s, mA, root, false);
-    ball(x + 0.72 * s, 0.28 * s, z + 0.34 * s, 0.78 * s, 0.48 * s, 0.75 * s, mB, root, false);
-    ball(x - 0.55 * s, 0.24 * s, z + 0.42 * s, 0.64 * s, 0.42 * s, 0.62 * s, shrubM[(type + 2) % shrubM.length], root, false);
-    if (withFlowers) {
-      const bm = bloomM[type % bloomM.length];
-      ball(x + 0.18 * s, 0.68 * s, z - 0.12 * s, 0.22 * s, 0.18 * s, 0.22 * s, bm, root, false);
-      ball(x + 0.72 * s, 0.52 * s, z + 0.34 * s, 0.18 * s, 0.15 * s, 0.18 * s, bm, root, false);
-    }
+    const bm = withFlowers ? ['#d4717a', '#e3ba59', '#9d82be'][type % 3] : null;
+    const sg = buildBotanicalShrub({
+      scale: s,
+      seed: Math.abs(Math.round(x * 193 + z * 89 + type * 17)),
+      bloomColor: bm,
+    });
+    sg.position.set(x, 0.02, z);
+    sg.rotation.y = random() * Math.PI * 2;
+    root.add(sg);
   }
 
   function bench(x, z, angle = 0) {
@@ -295,7 +366,9 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
     const wallM = wall[style % wall.length];
     const trim = trimM[style % trimM.length];
     const plinth = style % 2 === 0 ? M.plinthA : M.plinthB;
-    const roofMode = rural ? 1 : (style % 3); // 0 = stepped green terrace, 1 = pitched gable, 2 = modern parapet + skylight
+    const roofMode = rural ? 1 : (style % 5);
+    // 0 = stepped green terrace, 1 = pitched terracotta gable, 2 = modern parapet + penthouse,
+    // 3 = urban brick shopfront w/ striped awnings, 4 = classic slate mansard block
     const terr = !rural && roofMode === 0 && floors >= 3;
     const hMain = terr ? h - floorH : h;
     const roofW = terr ? Math.max(6, w - 2.4) : w;
@@ -306,6 +379,15 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
     if (!rural) {
       // Ground floor recessed stone plinth band + corner pilasters
       box(0, floorH * 0.5, 0, w + 0.14, floorH, d + 0.14, plinth, g);
+      if (roofMode === 3) {
+        // Ground-floor shopfront cornice + cafe/retail awnings!
+        const awnM = [M.awningA, M.awningB, M.awningC][style % 3];
+        box(0, floorH + 0.08, 0, w + 0.42, 0.18, d + 0.42, trim, g, false);
+        for (const ax of [-w * 0.28, w * 0.28]) {
+          const aw = box(ax, floorH - 0.18, d / 2 + 0.58, Math.min(3.8, w * 0.32), 0.12, 1.15, awnM, g, true);
+          aw.rotation.x = 0.26;
+        }
+      }
       for (const px of [-w / 2, w / 2]) for (const pz of [-d / 2, d / 2]) {
         box(px, hMain / 2, pz, 0.34, hMain, 0.34, trim, g, false);
       }
@@ -313,12 +395,11 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
 
     if (roofMode === 1) {
       // Pitched gable roof using shared unit prism (auto-instanced!)
-      const gableH = rural ? 2.4 : (2.1 + (style % 2) * 0.7);
+      const gableH = rural ? 2.4 : (2.1 + (style % 2) * 0.8);
       const tileMat = style % 3 === 0 ? M.roofTileA : (style % 3 === 1 ? M.roofTileB : M.roofSlate);
-      box(0, h + 0.08, 0, w + 0.7, 0.18, d + 0.7, trim, g, false); // overhanging eave cornice
-      mesh(gableGeo, tileMat, 0, h + 0.16, 0, w + 0.85, gableH, d + 0.75, g, true);
-      // Chimney accent
-      box(w * 0.24, h + gableH * 0.65, -d * 0.18, 0.7, 1.3, 0.7, plinth, g, false);
+      box(0, h + 0.08, 0, w + 0.75, 0.18, d + 0.75, trim, g, false); // overhanging eave cornice
+      mesh(gableGeo, tileMat, 0, h + 0.16, 0, w + 0.9, gableH, d + 0.8, g, true);
+      box(w * 0.24, h + gableH * 0.65, -d * 0.18, 0.72, 1.35, 0.72, plinth, g, false);
     } else if (roofMode === 0) {
       // Stepped green-terrace crown with timber pergola accent
       box(0, h + 0.06, 0, roofW + 0.55, 0.16, roofD + 0.55, trim, g, false);
@@ -331,10 +412,22 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
       for (const sz of [-1, 1]) box(0, h + 0.38, sz * (roofD / 2 + 0.08), roofW + 0.28, 0.26, 0.14, trim, g, false);
       for (const sx of [-1, 1]) box(sx * (roofW / 2 + 0.08), h + 0.38, 0, 0.14, 0.26, roofD + 0.28, trim, g, false);
       box(-roofW * 0.24, h + 0.58, -roofD * 0.16, 2.3, 0.52, 1.8, trim, g, false);
+    } else if (roofMode === 4) {
+      // Classic European sloped slate mansard crown + dormers
+      const manH = 1.65;
+      box(0, h + 0.08, 0, w + 0.52, 0.20, d + 0.52, trim, g, false);
+      box(0, h + manH * 0.5 + 0.12, 0, w - 0.35, manH, d - 0.35, M.roofSlate, g, true);
+      box(0, h + manH + 0.14, 0, w - 1.1, 0.24, d - 1.1, trim, g, false);
+      for (const dx of [-w * 0.26, 0, w * 0.26]) {
+        for (const face of [-1, 1]) {
+          box(dx, h + manH * 0.45 + 0.14, face * (d * 0.5 - 0.12), 1.15, 0.95, 0.38, trim, g, false);
+          box(dx, h + manH * 0.45 + 0.14, face * (d * 0.5 + 0.08), 0.78, 0.65, 0.06, M.glass, g, false);
+        }
+      }
     } else {
       // Contemporary flat parapet + recessed dark cornice + clerestory penthouse box
       box(0, h + 0.12, 0, w + 0.42, 0.26, d + 0.42, trim, g, false);
-      box(0, h + 0.28, 0, Math.max(2, w - 0.8), 0.12, Math.max(2, d - 0.8), M.roofSlate, g, false);
+      box(0, h + 0.28, 0, Math.max(2, w - 0.8), 0.12, Math.max(2, d - 0.8), roofMode === 3 ? M.roofTileB : M.roofSlate, g, false);
       for (const sz of [-1, 1]) box(0, h + 0.42, sz * (d / 2 + 0.05), w + 0.2, 0.34, 0.18, wallM, g, false);
       for (const sx of [-1, 1]) box(sx * (w / 2 + 0.05), h + 0.42, 0, 0.18, 0.34, d + 0.2, wallM, g, false);
       box(w * 0.16, h + 0.72, 0, Math.min(4.2, w * 0.35), 0.85, Math.min(3.4, d * 0.36), trim, g, false);
@@ -419,19 +512,48 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
     record('building', x, z, rotSide ? d + 3.5 : w + 2, rotSide ? w + 2 : d + 3.5);
   }
 
+  // Shared sculpted parked car geometries (sleek curved hatchback profile, zero boxy slabs!)
+  const carShape = new THREE.Shape();
+  carShape.moveTo(-2.06, 0.28);
+  carShape.lineTo(2.02, 0.28);
+  carShape.quadraticCurveTo(2.18, 0.34, 2.12, 0.62);
+  carShape.quadraticCurveTo(1.94, 0.80, 1.32, 0.84);
+  carShape.lineTo(0.80, 1.36);
+  carShape.quadraticCurveTo(0.64, 1.44, -0.94, 1.44);
+  carShape.quadraticCurveTo(-1.18, 1.40, -1.66, 0.88);
+  carShape.lineTo(-2.04, 0.80);
+  carShape.quadraticCurveTo(-2.16, 0.70, -2.10, 0.34);
+  carShape.closePath();
+  const parkedBodyGeo = new THREE.ExtrudeGeometry(carShape, {
+    depth: 1.56, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.06, bevelSegments: 3
+  });
+  parkedBodyGeo.translate(0, 0, -0.78);
+  const carWinShape = new THREE.Shape();
+  carWinShape.moveTo(-1.46, 0.88); carWinShape.lineTo(-0.98, 1.32); carWinShape.lineTo(0.72, 1.32); carWinShape.lineTo(1.22, 0.88); carWinShape.closePath();
+  const parkedWinGeo = new THREE.ExtrudeGeometry(carWinShape, { depth: 1.68, bevelEnabled: false });
+  parkedWinGeo.translate(0, 0, -0.84);
+  const tireMat = material('#1b1e22', { roughness: 0.92 });
+  const alloyMat = material('#b4bcc4', { roughness: 0.32, metalness: 0.65 });
+  const headLampMat = material('#fff5d0', { roughness: 0.25, emissive: '#fff1c2', emissiveIntensity: 0.1 });
+  const tailLampMat = material('#941a24', { roughness: 0.32, emissive: '#ff2f2f', emissiveIntensity: 0.15 });
+
   function parkedCar(x, z, a, color) {
     const g = new THREE.Group();
     g.position.set(x, 0.04, z);
-    g.rotation.y = a;
+    g.rotation.y = a - Math.PI / 2;
     root.add(g);
-    const paint = material(color, { roughness: 0.26, metalness: 0.45, envMapIntensity: 1.45 });
+    const paint = material(color, { roughness: 0.22, metalness: 0.44, envMapIntensity: 1.55 });
     shadowDisc(x, z, Math.abs(Math.sin(a)) > 0.5 ? 2.2 : 1.05, Math.abs(Math.sin(a)) > 0.5 ? 1.05 : 2.2, 0.052);
-    box(0, 0.58, 0, 1.82, 0.56, 4.15, paint, g);
-    box(0, 1.08, -0.18, 1.62, 0.56, 2.15, M.glass, g);
-    box(0, 1.40, -0.16, 1.66, 0.10, 1.95, paint, g);
-    for (const wx of [-0.86, 0.86]) for (const wz of [-1.25, 1.25]) {
-      const o = cyl(wx, 0.36, wz, 0.33, 0.2, M.metal, g, false);
-      o.rotation.z = Math.PI / 2;
+    const bm = new THREE.Mesh(parkedBodyGeo, paint); bm.castShadow = true; bm.receiveShadow = true; g.add(bm);
+    const wm = new THREE.Mesh(parkedWinGeo, M.glass); g.add(wm);
+    box(0, 0.29, 0, 4.18, 0.10, 1.82, M.metal, g, false);
+    for (const wx of [-1.34, 1.34]) for (const wz of [-0.84, 0.84]) {
+      const t = cyl(wx, 0.34, wz, 0.34, 0.22, tireMat, g, false); t.rotation.x = Math.PI / 2;
+      const h = cyl(wx, 0.34, wz + (wz > 0 ? 0.02 : -0.02), 0.19, 0.22, alloyMat, g, false); h.rotation.x = Math.PI / 2;
+    }
+    for (const wz of [-0.58, 0.58]) {
+      box(2.14, 0.64, wz, 0.07, 0.11, 0.32, headLampMat, g, false);
+      box(-2.12, 0.68, wz, 0.07, 0.11, 0.34, tailLampMat, g, false);
     }
     counts.cars++;
   }
@@ -541,16 +663,22 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
     }
   }
 
-  // ── 2. Park interior lawn bands + subtle organic ground-relief berms ──
-  box((left + right) / 2, 0.025, (back + fz0) / 2, lawnW, 0.05, fz0 - back, M.lawn, root, false);
-  box((left + right) / 2, 0.025, (fz1 + front) / 2, lawnW, 0.05, front - fz1, M.lawn, root, false);
-  box((left + fx0) / 2, 0.025, (fz0 + fz1) / 2, fx0 - left, 0.05, fz1 - fz0, M.lawn, root, false);
-  box((fx1 + right) / 2, 0.025, (fz0 + fz1) / 2, right - fx1, 0.05, fz1 - fz0, M.lawn, root, false);
-  ellipse((left + fx0) / 2, (fz0 + fz1) * 0.3, (fx0 - left) * 0.42, (fz1 - fz0) * 0.30, 0.054, M.lawn2);
-  ellipse((left + right) / 2 - 7, (back + fz0) / 2, lawnW * 0.20, (fz0 - back) * 0.28, 0.054, M.lawn2);
-  ellipse((left + right) / 2 + 6, (fz1 + front) / 2, lawnW * 0.22, (front - fz1) * 0.30, 0.054, M.lawn3);
+  // ── 2. Park interior lawn bands (unified world-UV seamless grass!) + subtle berms ──
+  const addLawnRect = (x0, x1, z0, z1) => {
+    const lw = Math.max(0.1, x1 - x0), ld = Math.max(0.1, z1 - z0);
+    const lcx = (x0 + x1) * 0.5, lcz = (z0 + z1) * 0.5;
+    const m = new THREE.Mesh(makeLawnBoxGeo(lw, 0.05, ld, lcx, lcz, 9), M.lawn);
+    m.position.set(lcx, 0.025, lcz);
+    m.castShadow = false; m.receiveShadow = true;
+    m.userData.noBatch = true;
+    root.add(m);
+  };
+  addLawnRect(left, right, back, fz0);
+  addLawnRect(left, right, fz1, front);
+  addLawnRect(left, fx0, fz0, fz1);
+  addLawnRect(fx1, right, fz0, fz1);
 
-  // Subtle sculpted outer meadow mounds (Requirement D: ground isn't flat!)
+  // Subtle sculpted outer meadow mounds (same unified lawn material!)
   const wingX = right - 11;
   const outerBermSpots = [
     [left + 4.8, -cz - 6.5, 4.6, 3.2, 0.65],
@@ -560,30 +688,84 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
   ];
   for (const [bx, bz, rx, rz, bh] of outerBermSpots) {
     if (inFacilityClearance(bx, bz, Math.max(rx, rz) * 0.6)) continue;
-    ball(bx + (random() - 0.5) * 2.2, -bh * 0.12, bz + (random() - 0.5) * 1.8, rx, bh, rz, M.berm, root, false);
+    const bm = ball(bx + (random() - 0.5) * 2.2, -bh * 0.12, bz + (random() - 0.5) * 1.8, rx, bh, rz, M.berm, root, false);
+    bm.userData.noBatch = true;
   }
 
-  // ── 3. Intersecting curved park footpaths + crossing connectors ──
+  // ── 3. Intersecting curved park footpaths + crossing connectors (zero grass gaps!) ──
   const ringPts = [
     [-cx - 5.2, -cz - 4.8], [0, -cz - 7.4], [cx + 6.2, -cz - 4.8], [cx + 9.4, 0],
     [cx + 6.2, cz + 4.8], [0, cz + 7.4], [-cx - 5.2, cz + 4.8], [-cx - 7.8, 0]
   ];
   path(ringPts, urban ? 2.9 : 2.3, field ? M.apron : M.path, true);
-  // North, South, West & East crossing connectors linking zebra crossings straight into the park paths!
-  path([[0, back - sw * 0.4], [0, -(fz1 + 0.3)]], 2.9);
-  path([[0, front + sw * 0.4], [0, fz1 + 0.3]], 2.9);
-  path([[left - sw * 0.4, 0], [-cx - 7.8, 0]], 2.5);
-  path([[right + sw * 0.4, 0], [cx + 9.4, 0]], 2.5);
+  // North, South, West & East crossing connectors curving smoothly straight into inner park entrances
+  const southInX = entryAnchors && Number.isFinite(entryAnchors.southX) ? entryAnchors.southX : 0;
+  const southInZ = entryAnchors && Number.isFinite(entryAnchors.southZ) ? entryAnchors.southZ : (W / 2 - 1.2);
+  const northInX = entryAnchors && Number.isFinite(entryAnchors.northX) ? entryAnchors.northX : 0;
+  const northInZ = entryAnchors && Number.isFinite(entryAnchors.northZ) ? entryAnchors.northZ : -(W / 2 - 1.2);
+  const southMidZ = (front + sw * 0.45 + southInZ) * 0.5;
+  const northMidZ = (back - sw * 0.45 + northInZ) * 0.5;
+  path([[0, back - sw * 0.45], [northInX * 0.45, northMidZ], [northInX, northInZ + 0.5]], 2.65);
+  path([[0, front + sw * 0.45], [southInX * 0.45, southMidZ], [southInX, southInZ - 0.5]], 2.65);
+  path([[left - sw * 0.45, 0], [-(L / 2 + 2.4), 0], [-(L / 2 - 2.2), 0]], 2.5);
+  path([[right + sw * 0.45, 0], [cx + 9.6, 0]], 2.5);
 
   // Outer wing landmarks
   let pondCenter = null;
   if (urban) {
     const px = wingX + 1.2, pz = 2.5 + (random() - 0.5) * 4;
     pondCenter = [px, pz];
-    ellipse(px, pz, 6.9, 8.4, 0.064, M.path);
-    ellipse(px, pz, 6.1, 7.6, 0.072, M.water);
+    // Natural kidney lake (#2) with organic stone/gravel bank + live GLSL Fresnel water + bobbing lilies
+    const pContour = buildNaturalContour(px, pz, 6.2, 7.6, (seed ^ 0x2f1) >>> 0, 40);
+    const bContour = buildNaturalContour(px, pz, 7.0, 8.5, (seed ^ 0x2f1) >>> 0, 40);
+    const mkShape = (pts) => {
+      const sh = new THREE.Shape();
+      sh.moveTo(pts[0][0], -pts[0][1]);
+      for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], -pts[i][1]);
+      sh.closePath();
+      return sh;
+    };
+    const pGrp = new THREE.Group();
+    pGrp.name = 'outer-park-lake';
+    pGrp.userData.noBatch = true;
+    // Use an annular hole so the stone bank NEVER forms a solid slab under the water!
+    const bankShape = mkShape(bContour);
+    const holePath = new THREE.Path();
+    holePath.moveTo(pContour[0][0], -pContour[0][1]);
+    for (let i = 1; i < pContour.length; i++) holePath.lineTo(pContour[i][0], -pContour[i][1]);
+    holePath.closePath();
+    bankShape.holes.push(holePath);
+    const bankGeo = new THREE.ExtrudeGeometry(bankShape, {
+      depth: 0.022, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.22, bevelSegments: 2
+    });
+    bankGeo.rotateX(-Math.PI / 2);
+    const bankMesh = new THREE.Mesh(bankGeo, material('#d0c6b0', { roughness: 0.92 }));
+    bankMesh.position.y = 0.056; bankMesh.receiveShadow = true; // top sits at 0.090 (proud of 0.075 paths)
+    pGrp.add(bankMesh);
+
+    const wShape = mkShape(pContour);
+    const basinGeo = new THREE.ShapeGeometry(wShape, 24);
+    basinGeo.rotateX(-Math.PI / 2);
+    const basinMesh = new THREE.Mesh(basinGeo, material('#244a58', { roughness: 0.88 }));
+    basinMesh.position.y = 0.078; basinMesh.receiveShadow = true;
+    pGrp.add(basinMesh);
+
+    const lakeCtrl = createPondWaterController(pContour, [px, pz], 6.8);
+    const waterGeo = new THREE.ShapeGeometry(wShape, 36);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterMesh = new THREE.Mesh(waterGeo, lakeCtrl.material);
+    waterMesh.position.y = 0.104; waterMesh.receiveShadow = false;
+    waterMesh.userData.isWater = true;
+    pGrp.add(waterMesh);
+
+    const lilies2 = buildPondLilies([px, pz], 6.0, ((seed ^ 0x9c3) >>> 0));
+    lilies2.position.y = 0.090; // pad baseY=0.022 -> floats at 0.112 right on top of 0.104 water
+    pGrp.add(lilies2);
+    root.add(pGrp);
+    pondWaters.push(lakeCtrl);
+    pondLiliesList.push(lilies2);
     record('pond', px, pz, 14, 17);
-    path([[cx + 9.4, 1.8], [px - 7.8, 0.5], [px - 5.8, -9.2], [px + 2.2, -13.2]], 2.5);
+    path([[cx + 9.4, 1.8], [px - 6.8, 0.2], [px - 6.4, -7.8], [px + 1.2, -12.6]], 2.5);
     const dpx = px - 1.2, dpz = pz - 11.4;
     box(dpx, 0.14, dpz, 9.2, 0.16, 5.6, M.deck, root, true);
     for (const dx of [-4, 4]) for (const dz of [-2.4, 2.4]) cyl(dpx + dx, 1.5, dpz + dz, 0.095, 3.0, M.wood);
@@ -702,21 +884,21 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
       const bw = rural ? (8.5 + random() * 3.0) : (11.5 + random() * 6.5);
       const bd = rural ? (7.5 + random() * 1.6) : (9.0 + random() * 2.4);
       const fl = rural ? (1 + (random() < 0.45 ? 1 : 0)) : (2 + Math.floor(random() * 5)); // 2 to 6 stories!
-      const style = Math.floor(random() * 18);
+      const style = (i * 3 + (seed % 5) + Math.floor(random() * 2) * 5) % 40;
       building(x, bz + (random() - 0.5) * 1.1, bw, bd, fl, 0, style);
       if (rural) box(x, 0.05, bz + bd / 2 + 2.5, bw + 1.5, 0.05, 3.8, M.lawn2, root, false);
     }
     const sideN = Math.max(rural ? 1 : 2, Math.floor((front - back) / (rural ? 23 : 21)));
     for (let i = 0; i < sideN; i++) {
       const z = back + (i + 0.5) * (front - back) / sideN + (random() - 0.5) * 1.8;
-      const flL = rural ? 1 : (2 + Math.floor(random() * 4));
-      const flR = rural ? (1 + (i % 2)) : (3 + Math.floor(random() * 4));
-      building(left - sw - rw - verge - bDepth / 2, z, rural ? 9 : (10.5 + random() * 4.5), rural ? 8 : (8.5 + random() * 2.0), flL, Math.PI / 2, Math.floor(random() * 18));
-      building(right + sw + rw + verge + bDepth / 2, z, rural ? 9.5 : (11.0 + random() * 4.5), rural ? 8 : (8.5 + random() * 2.0), flR, -Math.PI / 2, Math.floor(random() * 18));
+      const flL = rural ? 1 : (2 + ((i * 2 + seed) % 4));
+      const flR = rural ? (1 + (i % 2)) : (3 + ((i * 3 + seed + 1) % 4));
+      building(left - sw - rw - verge - bDepth / 2, z, rural ? 9 : (10.5 + random() * 4.5), rural ? 8 : (8.5 + random() * 2.0), flL, Math.PI / 2, (i * 7 + 1 + seed) % 40);
+      building(right + sw + rw + verge + bDepth / 2, z, rural ? 9.5 : (11.0 + random() * 4.5), rural ? 8 : (8.5 + random() * 2.0), flR, -Math.PI / 2, (i * 7 + 4 + seed) % 40);
     }
     // Lower near-side arrival blocks (2–3 stories) frame the view without obstructing the park
-    building(left + 9.5, front + sw + rw + verge + bDepth / 2, rural ? 9 : (11.5 + random() * 3.5), rural ? 8 : 9.6, rural ? 1 : (2 + Math.floor(random() * 2)), Math.PI, Math.floor(random() * 18));
-    building(right - 9.5, front + sw + rw + verge + bDepth / 2, rural ? 9 : (12.0 + random() * 3.5), rural ? 8 : 9.6, rural ? 1 : (2 + Math.floor(random() * 2)), Math.PI, Math.floor(random() * 18));
+    building(left + 9.5, front + sw + rw + verge + bDepth / 2, rural ? 9 : (11.5 + random() * 3.5), rural ? 8 : 9.6, rural ? 1 : (2 + (seed % 2)), Math.PI, (seed + 2) % 40);
+    building(right - 9.5, front + sw + rw + verge + bDepth / 2, rural ? 9 : (12.0 + random() * 3.5), rural ? 8 : 9.6, rural ? 1 : (2 + ((seed + 1) % 2)), Math.PI, (seed + 4) % 40);
 
     // Place verge trees AFTER buildings so zero trees ever pierce walls, doorsteps, or entrance canopies
     const treeClearOfDoorsAndWalls = (tx, tz, doorPad = 5.4, wallPad = 3.2) => {
@@ -755,16 +937,16 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
   // Merge identical static geometry/material pairs into InstancedMesh batches (keeps draw calls ultra-low!)
   root.updateMatrixWorld(true);
   const buckets = new Map();
-  const isInsideWindTree = (obj) => {
+  const isDynamicNode = (obj) => {
     let cur = obj;
     while (cur && cur !== root) {
-      if (cur.userData && cur.userData.isWindTree) return true;
+      if (cur.userData && (cur.userData.isWindTree || cur.userData.noBatch)) return true;
       cur = cur.parent;
     }
     return false;
   };
   root.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || isInsideWindTree(o)) return;
+    if (!o.isMesh || o.isInstancedMesh || isDynamicNode(o)) return;
     const k = o.geometry.uuid + '|' + o.material.uuid + '|' + (o.castShadow ? '1' : '0');
     if (!buckets.has(k)) buckets.set(k, []);
     buckets.get(k).push(o);
@@ -782,6 +964,9 @@ export function buildBoundedPark(kind, L, W, nightMaterials = [], seedIn = 7821)
   const clearanceViolations = footprints.filter(p => p.minX < cx && p.maxX > -cx && p.minZ < cz && p.maxZ > -cz);
   root.userData.streetMeta = streetMeta;
   root.userData.windTrees = windTrees;
+  root.userData.pondWaters = pondWaters;
+  root.userData.pondLilies = pondLiliesList;
+  root.userData.pondCenter = pondCenter;
   root.userData.siteSummary = {
     illustrative: true, finite: true, kind,
     bounds: { minX, maxX, minZ, maxZ },

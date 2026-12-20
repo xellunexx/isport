@@ -33,7 +33,7 @@ mimetypes.init()
 for ext, mt in MIME.items():
     mimetypes.add_type(mt, ext)
 
-def build(root):
+def build(root, no_cache=False):
     root = os.path.abspath(root)
     redirects = {}
     rp = os.path.join(root, "redirects.json")
@@ -59,6 +59,14 @@ def build(root):
             if u.startswith("../") or u == ".." or "\x00" in u:
                 return None, False, None
             return u, trailing, raw
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "*")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def do_GET(self):
             self._serve(False)
@@ -88,19 +96,26 @@ def build(root):
             ext = os.path.splitext(fp)[1].lower()
             ctype = MIME.get(ext) or mimetypes.guess_type(fp)[0] or "application/octet-stream"
             etag = f'"{st.st_size}-{int(st.st_mtime * 1000)}"'
-            if self.headers.get("If-None-Match") == etag:
+            if not no_cache and self.headers.get("If-None-Match") == etag:
                 self.send_response(304)
                 self.send_header("ETag", etag)
+                self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 return
             cacheable = u.startswith(("/img/", "/assets/", "/data/"))
+            cc = "no-cache, no-store, must-revalidate" if no_cache else ("no-cache" if ext == ".html" else ("public, max-age=86400" if cacheable else "public, max-age=300"))
             headers = {
                 "Content-Type": ctype,
                 "ETag": etag,
-                "Cache-Control": "no-cache" if ext == ".html" else ("public, max-age=86400" if cacheable else "public, max-age=300"),
+                "Cache-Control": cc,
+                "Access-Control-Allow-Origin": "*",
+                "Vary": "Accept-Encoding",
                 "X-Content-Type-Options": "nosniff",
                 "Accept-Ranges": "bytes",
             }
+            if no_cache:
+                headers["Pragma"] = "no-cache"
+                headers["Expires"] = "0"
             accepts_gzip = "gzip" in (self.headers.get("Accept-Encoding") or "")
             use_gzip = ext in GZIP_EXT and accepts_gzip and st.st_size > 1200
             if use_gzip:
@@ -125,8 +140,9 @@ def main():
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "site"))
+    ap.add_argument("--no-cache", action="store_true", help="Disable HTTP caching for local dev previews")
     args = ap.parse_args()
-    handler, root = build(args.root)
+    handler, root = build(args.root, no_cache=args.no_cache)
     srv = ThreadingHTTPServer((args.host, args.port), handler)
     srv.daemon_threads = True
     try:

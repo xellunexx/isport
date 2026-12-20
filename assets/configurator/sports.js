@@ -458,7 +458,19 @@
           if (host) { host.classList.remove('sp-scene-2d'); host.innerHTML = ''; }
           mountScene();
         });
-        setTimeout(() => { if (_scenePending && !window.SportsScene3D) { _scenePending = false; _sceneErr = new Error('SportsScene3D module not loaded'); console.error('[sports] 3D mount failed', _sceneErr); paintFallbackPlan(); } }, 8000);
+        setTimeout(() => {
+          if (_scenePending && !window.SportsScene3D) {
+            import('/assets/configurator/sports-scene3d.js?v=20261220p13').catch((err) => {
+              console.error('[sports] dynamic 3D import failed', err);
+              if (_scenePending && !window.SportsScene3D) {
+                _scenePending = false;
+                _sceneErr = err || new Error('SportsScene3D module not loaded');
+                paintFallbackPlan();
+              }
+            });
+          }
+        }, 1200);
+        setTimeout(() => { if (_scenePending && !window.SportsScene3D) { _scenePending = false; _sceneErr = new Error('SportsScene3D module not loaded'); console.error('[sports] 3D mount failed', _sceneErr); paintFallbackPlan(); } }, 15000);
       }
     }
     el.classList.add('sp-scene-2d');

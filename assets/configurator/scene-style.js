@@ -6,21 +6,21 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 export const STYLE_DAY = {
-  hemiSky: '#a8d4ff',
-  hemiGround: '#5e6d4d',
-  hemiIntensity: 0.98,
-  sunColor: '#ffe4ad',
-  sunIntensity: 2.7,
+  hemiSky: '#a4cefa',
+  hemiGround: '#4a5c3a',
+  hemiIntensity: 0.72,
+  sunColor: '#ffe0a3',
+  sunIntensity: 2.95,
   sunPos: [28, 34, 22],
   sunShadowBias: -0.0004,
   sunShadowNormalBias: 0.04,
   sunShadowRadius: 2.2,
-  fillColor: '#8ec2f5',
-  fillIntensity: 0.62,
-  rimColor: '#fff2cc',
-  rimIntensity: 0.85,
-  exposure: 1.09,
-  skyHex: '#dfe8eb',
+  fillColor: '#86b8eb',
+  fillIntensity: 0.42,
+  rimColor: '#fff0c4',
+  rimIntensity: 0.72,
+  exposure: 0.96,
+  skyHex: '#d5e2ea',
 };
 
 export const STYLE_NIGHT = {
