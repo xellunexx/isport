@@ -3919,7 +3919,7 @@ function mount(el, config, opts) {
       cyc.group.position.set(pa.x + (pb.x - pa.x) * t, 0, pa.z + (pb.z - pa.z) * t);
       cyc.group.rotation.y = Math.atan2((pb.x - pa.x) * a.dir, (pb.z - pa.z) * a.dir);
       ambPoseCycle(cyc.person.refs, a.d * 4.2 + a.phase);
-      for (const w of cyc.wheels) w.rotation.z -= a.curSpeed * dt / 0.33;
+      for (const w of cyc.wheels) w.rotation.x += a.curSpeed * dt / 0.33;
     };
     AMBIENT.push(a); return a;
   }

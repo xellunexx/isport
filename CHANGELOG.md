@@ -1,5 +1,9 @@
 # CHANGELOG — Infraconcept ISport Redesign
 
+## 2026-12-21 — Cyclist Wheel Rotation Axis Fix (`p16`)
+
+- Fixed `ambCyclistActor` in `assets/configurator/sports-scene3d.js:3922`: spun bike wheels around X (`w.rotation.x += a.curSpeed * dt / 0.33`) instead of Z (which was copy-pasted from cars and made the wheels flip sideways like a hoverbike). Bumped entry URLs to `?v=20261221p16`.
+
 ## 2026-12-21 — 3D Configurator Cache-Bust Alignment (`p15` / `p14`)
 
 - Versioned remaining unversioned ES module imports (`sports-scene-model.js`, `sports-scene-specs.js`, and `natural-layout.js` inside `sports-scene-model.js`) to `?v=20261221p15` and bumped `sports.js` / `sports-scene3d.js` entry URLs (`index.html`, `catalog.html`, `sports.js`) to `?v=20261221p15` — fixes stale 24h-cached `sports-scene-model.js` emitting legacy circular `kind: 'water'` ponds instead of `water-organic` with GLSL Fresnel water, ripples, pebble bank, and lily pads.

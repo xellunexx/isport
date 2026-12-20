@@ -460,7 +460,7 @@
         });
         setTimeout(() => {
           if (_scenePending && !window.SportsScene3D) {
-            import('/assets/configurator/sports-scene3d.js?v=20261221p15').catch((err) => {
+            import('/assets/configurator/sports-scene3d.js?v=20261221p16').catch((err) => {
               console.error('[sports] dynamic 3D import failed', err);
               if (_scenePending && !window.SportsScene3D) {
                 _scenePending = false;
