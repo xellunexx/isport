@@ -40,10 +40,10 @@ import { SCENE_SPECS } from './sports-scene-specs.js';
 import { buildSceneModel } from './sports-scene-model.js';
 import { buildBoundedPark } from './sports-bounded-park.js?v=20261220p13';
 import { buildBotanicalTree, buildBotanicalShrub } from './park-trees.js?v=20261220p13';
-import { derivePlanSeed } from './natural-layout.js';
-import { STYLE_DAY, STYLE_NIGHT, SELECT_COLORS, styleContactShadow, polishUnitMaterials } from './scene-style.js?v=20261220p6';
+import { derivePlanSeed } from './natural-layout.js?v=20261220p13';
+import { STYLE_DAY, STYLE_NIGHT, SELECT_COLORS, styleContactShadow, polishUnitMaterials } from './scene-style.js?v=20261220p13';
 import { createSpringTracker } from './scene-motion.js?v=20261220lol2';
-import { WIND_CONFIG, windAt, getSurfacePhysics, createTerrainField, createEquipmentPhysics } from './park-world.js?v=20261220p1';
+import { WIND_CONFIG, windAt, getSurfacePhysics, createTerrainField, createEquipmentPhysics } from './park-world.js?v=20261220p13';
 import { getUnifiedLawnTexture, createPondWaterController, buildPondLilies, buildWindAtmosphere } from './park-visuals.js?v=20261220p13';
 import { MATCH_SPORTS, createSportMatch } from './sport-matches.js?v=20261220p13';
 

@@ -1,5 +1,9 @@
 # CHANGELOG — Infraconcept ISport Redesign
 
+## 2026-12-21 — 3D Configurator Cache-Bust Alignment (`p14`)
+
+- Bumped `natural-layout.js`, `scene-style.js`, and `park-world.js` imports in `assets/configurator/sports-scene3d.js` to `?v=20261220p13` and bumped `sports.js` / `sports-scene3d.js` entry URLs (`index.html`, `catalog.html`, `sports.js`) to `?v=20261220p14` so repeat visitors do not hit stale 24h-cached lighting or surfacing modules.
+
 ## 2026-12-20 — Magnetic 3D Program Idle Mosaic & Latest 3D Configurator Sync (3-way parity)
 
 - **Idle EPDM / 3D Program magnetic puzzle (`assets/js/idle-mosaic.js?v=20261220im4`):** added across all 20 HTML pages. After ~1.8s idle over calm open light background, slices the 8 real 3D Program rubber figures (`img/p/*.webp`, edge flood-fill preserving white eyes/teeth, `source-atop` seam highlight) into interlocking jigsaw pieces pulled inward in accelerating magnetic waves (`1 → 1 → 2 → 2 → 3 → 4...`); smoothly dissolves on pointer move (`>10px`), click, scroll, or keypress.
