@@ -3567,6 +3567,230 @@ function mount(el, config, opts) {
     return { group: g, refs };
   }
 
+  function ambSquirrel(coatHex = '#b55628') {
+    const g = new THREE.Group();
+    const bodyG = new THREE.Group(); // tilted independently for hopping/climbing/perching
+    g.add(bodyG);
+    const coat = ambMat(coatHex, { rough: 0.88 });
+    const tailM = ambMat(coatHex, { rough: 0.96 });
+    const belly = ambMat('#e8dcc6', { rough: 0.9 });
+    const dark = ambMat('#1e1a16', { rough: 0.5 });
+    const nutM = ambMat('#7a4b24', { rough: 0.8 });
+    const capM = ambMat('#4a2d14', { rough: 0.92 });
+    const s = 1.32; // readable from isometric park camera
+
+    const torso = ambCap(0.068 * s, 0.14 * s, coat);
+    torso.rotation.x = HPI;
+    torso.position.set(0, 0.088 * s, 0);
+    bodyG.add(torso);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.064 * s, 8, 7), belly);
+    chest.position.set(0, 0.072 * s, 0.048 * s);
+    chest.scale.set(0.86, 0.82, 0.92);
+    bodyG.add(chest);
+    const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.076 * s, 9, 8), coat);
+    haunch.position.set(0, 0.095 * s, -0.065 * s);
+    bodyG.add(haunch);
+
+    const headG = new THREE.Group();
+    headG.position.set(0, 0.13 * s, 0.095 * s);
+    bodyG.add(headG);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.056 * s, 9, 8), coat);
+    head.scale.set(0.94, 0.92, 1.08);
+    headG.add(head);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.015 * s, 6, 5), dark);
+    nose.position.set(0, -0.008 * s, 0.062 * s);
+    headG.add(nose);
+    for (const sx of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.019 * s, 0.042 * s, 6), coat);
+      ear.position.set(sx * 0.036 * s, 0.048 * s, -0.005 * s);
+      ear.rotation.set(-0.18, 0, -sx * 0.28);
+      headG.add(ear);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.009 * s, 5, 4), dark);
+      eye.position.set(sx * 0.032 * s, 0.018 * s, 0.040 * s);
+      headG.add(eye);
+    }
+
+    // Bushy S-curved fluffy tail
+    const tailG = new THREE.Group();
+    tailG.position.set(0, 0.105 * s, -0.105 * s);
+    bodyG.add(tailG);
+    const t1 = ambCap(0.044 * s, 0.11 * s, tailM);
+    t1.position.set(0, 0.06 * s, -0.04 * s); t1.rotation.x = -0.68; tailG.add(t1);
+    const t2 = ambCap(0.058 * s, 0.13 * s, tailM);
+    t2.position.set(0, 0.155 * s, -0.055 * s); t2.rotation.x = 0.18; tailG.add(t2);
+    const t3 = new THREE.Mesh(new THREE.SphereGeometry(0.056 * s, 8, 7), tailM);
+    t3.position.set(0, 0.235 * s, -0.01 * s); t3.scale.set(0.88, 1.15, 0.95); tailG.add(t3);
+
+    const legs = [];
+    for (const [sx, sz, lh] of [[-0.046, 0.065, 0.072], [0.046, 0.065, 0.072], [-0.054, -0.065, 0.088], [0.054, -0.065, 0.088]]) {
+      const leg = new THREE.Group();
+      leg.position.set(sx * s, lh * s, sz * s);
+      const lm = ambCap(0.018 * s, lh * 0.78 * s, coat);
+      lm.position.y = -lh * 0.4 * s;
+      leg.add(lm);
+      bodyG.add(leg);
+      legs.push(leg);
+    }
+
+    // Tiny acorn carried in front paws while foraging / climbing
+    const nut = new THREE.Group();
+    const nBody = new THREE.Mesh(new THREE.SphereGeometry(0.028 * s, 7, 6), nutM);
+    nBody.scale.set(0.95, 1.15, 0.95); nut.add(nBody);
+    const nCap = new THREE.Mesh(new THREE.SphereGeometry(0.030 * s, 7, 5, 0, TAU, 0, HPI), capM);
+    nCap.position.y = 0.008 * s; nut.add(nCap);
+    nut.position.set(0, 0.065 * s, 0.125 * s);
+    nut.visible = false;
+    bodyG.add(nut);
+
+    g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+    return { group: g, refs: { bodyG, headG, tailG, legs, nut } };
+  }
+
+  function ambSquirrelActor(sq, trees, rnd) {
+    if (!trees.length) return;
+    const nutMeshes = trees.map((t) => {
+      const a = rnd() * TAU, d = 1.1 + rnd() * 2.2;
+      const nx = t.x + Math.cos(a) * d, nz = t.z + Math.sin(a) * d;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 5), ambMat('#7a4b24', { rough: 0.85 }));
+      m.position.set(nx, 0.032, nz);
+      m.scale.set(0.95, 1.15, 0.95);
+      sq.group.parent.add(m);
+      return { mesh: m, tree: t, x: nx, z: nz, respawnAt: 0 };
+    });
+
+    const pickTree = () => trees[Math.floor(rnd() * trees.length)];
+    let curTree = pickTree();
+    let curNut = nutMeshes[0];
+    const startAngle = rnd() * TAU;
+    sq.group.position.set(curTree.x + Math.cos(startAngle) * 1.4, 0, curTree.z + Math.sin(startAngle) * 1.4);
+
+    const st = {
+      phase: 'scurryToNut',
+      timer: 0,
+      climbAngle: rnd() * TAU,
+      climbY: 0.12,
+      targetY: 2.6 + rnd() * 1.4,
+      hopPh: rnd() * 10,
+      hasNut: false,
+      tx: curNut.x,
+      tz: curNut.z,
+    };
+
+    AMBIENT.push({
+      squirrel: sq,
+      update(now, dt) {
+        const g = sq.group, r = sq.refs;
+        if (st.phase === 'scurryToNut' || st.phase === 'runToTree') {
+          const dx = st.tx - g.position.x, dz = st.tz - g.position.z;
+          const dist = Math.hypot(dx, dz);
+          const speed = st.hasNut ? 2.6 : 3.2;
+          if (dist < 0.14) {
+            r.bodyG.position.y = 0;
+            r.bodyG.rotation.x = 0;
+            if (st.phase === 'scurryToNut') {
+              st.phase = 'forage';
+              st.timer = 1.6 + rnd() * 1.4;
+              if (curNut && curNut.mesh.visible) {
+                curNut.mesh.visible = false;
+                curNut.respawnAt = now + 18000 + rnd() * 14000;
+                st.hasNut = true;
+                r.nut.visible = true;
+              }
+            } else {
+              st.phase = 'climbUp';
+              st.climbY = 0.16;
+              st.climbAngle = Math.atan2(g.position.z - curTree.z, g.position.x - curTree.x);
+              st.targetY = 2.5 + rnd() * 1.5;
+            }
+          } else {
+            const step = Math.min(dist, speed * dt);
+            g.position.x += (dx / dist) * step;
+            g.position.z += (dz / dist) * step;
+            g.position.y = 0;
+            g.rotation.y = Math.atan2(dx, dz);
+            st.hopPh += dt * 15;
+            r.bodyG.position.y = Math.abs(Math.sin(st.hopPh)) * 0.10;
+            r.bodyG.rotation.x = Math.cos(st.hopPh) * 0.22;
+            r.tailG.rotation.x = -0.15 + 0.25 * Math.sin(st.hopPh * 0.8);
+            r.headG.rotation.x = 0;
+            for (let i = 0; i < 4; i++) {
+              r.legs[i].rotation.x = Math.sin(st.hopPh + (i < 2 ? 0 : Math.PI)) * 0.7;
+            }
+          }
+        } else if (st.phase === 'forage') {
+          st.timer -= dt;
+          r.bodyG.position.y = 0.03;
+          r.bodyG.rotation.x = -0.58 + 0.12 * Math.sin(now / 190); // nibbling upright
+          r.headG.rotation.y = 0.35 * Math.sin(now / 320);
+          r.headG.rotation.x = 0.25 + 0.16 * Math.sin(now / 140);
+          r.tailG.rotation.x = 0.42 + 0.18 * Math.sin(now / 260);
+          if (st.timer <= 0) {
+            r.headG.rotation.set(0, 0, 0);
+            curTree = curNut ? curNut.tree : pickTree();
+            const ang = Math.atan2(g.position.z - curTree.z, g.position.x - curTree.x);
+            st.tx = curTree.x + Math.cos(ang) * 0.32;
+            st.tz = curTree.z + Math.sin(ang) * 0.32;
+            st.phase = 'runToTree';
+          }
+        } else if (st.phase === 'climbUp') {
+          const trunkR = 0.27;
+          st.climbY += dt * 1.45;
+          st.climbAngle += dt * 0.55;
+          st.hopPh += dt * 18;
+          g.position.set(curTree.x + Math.cos(st.climbAngle) * trunkR, st.climbY, curTree.z + Math.sin(st.climbAngle) * trunkR);
+          g.rotation.y = Math.atan2(curTree.x - g.position.x, curTree.z - g.position.z);
+          r.bodyG.position.y = 0;
+          r.bodyG.rotation.x = -HPI;
+          r.tailG.rotation.x = 0.15 + 0.22 * Math.sin(st.hopPh);
+          for (let i = 0; i < 4; i++) r.legs[i].rotation.x = Math.sin(st.hopPh + (i < 2 ? 0 : Math.PI)) * 0.65;
+          if (st.climbY >= st.targetY) {
+            st.phase = 'perch';
+            st.timer = 2.4 + rnd() * 2.2;
+            st.hasNut = false;
+            r.nut.visible = false; // stashed the acorn in the tree!
+          }
+        } else if (st.phase === 'perch') {
+          st.timer -= dt;
+          r.bodyG.rotation.x = 0.08;
+          r.headG.rotation.y = 0.48 * Math.sin(now / 420);
+          r.tailG.rotation.x = 0.15 + 0.35 * Math.sin(now / 280);
+          if (st.timer <= 0) {
+            r.headG.rotation.set(0, 0, 0);
+            st.phase = 'climbDown';
+          }
+        } else if (st.phase === 'climbDown') {
+          const trunkR = 0.27;
+          st.climbY -= dt * 1.65;
+          st.climbAngle -= dt * 0.45;
+          st.hopPh += dt * 18;
+          g.position.set(curTree.x + Math.cos(st.climbAngle) * trunkR, Math.max(0, st.climbY), curTree.z + Math.sin(st.climbAngle) * trunkR);
+          g.rotation.y = Math.atan2(curTree.x - g.position.x, curTree.z - g.position.z);
+          r.bodyG.rotation.x = HPI;
+          r.tailG.rotation.x = -0.1 + 0.2 * Math.sin(st.hopPh);
+          for (let i = 0; i < 4; i++) r.legs[i].rotation.x = Math.sin(st.hopPh + (i < 2 ? 0 : Math.PI)) * 0.6;
+          if (st.climbY <= 0.08) {
+            g.position.y = 0;
+            r.bodyG.rotation.x = 0;
+            curNut = nutMeshes[Math.floor(rnd() * nutMeshes.length)];
+            st.tx = curNut.x;
+            st.tz = curNut.z;
+            st.phase = 'scurryToNut';
+          }
+        }
+        // Respawn collected acorns on the ground after a while
+        for (const nm of nutMeshes) {
+          if (!nm.mesh.visible && now >= nm.respawnAt) {
+            const a = rnd() * TAU, d = 1.1 + rnd() * 2.2;
+            nm.x = nm.tree.x + Math.cos(a) * d;
+            nm.z = nm.tree.z + Math.sin(a) * d;
+            nm.mesh.position.set(nm.x, 0.032, nm.z);
+            nm.mesh.visible = true;
+          }
+        }
+      }
+    });
+  }
+
   function ambBench(root, x, z, ry) {
     const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry; root.add(b);
     const wood = surroundMat('#8a6544', { roughness: 0.8 });
@@ -4437,6 +4661,21 @@ function mount(el, config, opts) {
         if (Math.hypot(this.tx - ball.position.x, this.tz - ball.position.z) < 0.15) this.next = now + 20000 + Math.random() * 30000;
       }
     });
+    // two squirrels scurrying between real park trees, collecting acorns & climbing trunks
+    const wt = Array.isArray(root?.userData?.windTrees) ? root.userData.windTrees : [];
+    const parkTrees = wt.filter((t) => t && Math.abs(t.z) < W / 2 + 24 && Math.hypot(t.x, t.z) > Math.min(L, W) * 0.45);
+    const leftTrees = parkTrees.filter((t) => t.x < 0).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(0, 4);
+    const rightTrees = parkTrees.filter((t) => t.x >= 0).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(0, 4);
+    const sqGroups = [
+      { coat: '#b55628', trees: leftTrees.length ? leftTrees : parkTrees.slice(0, 4) },
+      { coat: '#8a4626', trees: rightTrees.length ? rightTrees : parkTrees.slice(-4) },
+    ];
+    for (const sc of sqGroups) {
+      if (!sc.trees.length) continue;
+      const sq = ambSquirrel(sc.coat);
+      root.add(sq.group);
+      ambSquirrelActor(sq, sc.trees, rnd);
+    }
   }
 
   function updateAmbient(now, dt) {

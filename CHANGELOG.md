@@ -1,5 +1,9 @@
 # CHANGELOG — Infraconcept ISport Redesign
 
+## 2026-12-21 — Park Squirrels (`p17`)
+
+- Added two animated squirrels (`ambSquirrel` + `ambSquirrelActor` in `assets/configurator/sports-scene3d.js`) that hop across the left and right park lawns, forage and carry acorns, climb real `windTrees` trunks to perch and stash nuts, then climb back down. Bumped entry URLs to `?v=20261221p17`.
+
 ## 2026-12-21 — Cyclist Wheel Rotation Axis Fix (`p16`)
 
 - Fixed `ambCyclistActor` in `assets/configurator/sports-scene3d.js:3922`: spun bike wheels around X (`w.rotation.x += a.curSpeed * dt / 0.33`) instead of Z (which was copy-pasted from cars and made the wheels flip sideways like a hoverbike). Bumped entry URLs to `?v=20261221p16`.
