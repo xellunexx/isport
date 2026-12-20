@@ -22,7 +22,7 @@
 .cfg[hidden]{display:none}
 .cfg-backdrop{position:fixed;inset:0;background:var(--backd);backdrop-filter:blur(7px)}
 .cfg-box{
-  position:absolute;inset:1.5vh 1.5vw;z-index:1;min-height:0;overflow:hidden;
+  position:absolute;inset:0.75vh 0.75vw;z-index:1;min-height:0;overflow:hidden;
   border:1px solid var(--line2);border-radius:20px;background:var(--bg2);
   box-shadow:var(--sh2);font-family:var(--fb);color:var(--ink);
 }
@@ -215,3 +215,5 @@ html[data-concept="kinetic"] .cfg .sp3d-surround-title{border-color:#121212;back
   html[data-concept] .cfg .sp3d-surround{flex-basis:auto;flex:none}
   html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc{min-height:138px;padding:14px}
 }
+
+.cfg .sp3d-more-menu{background:rgba(15,23,42,.92)!important;border-color:rgba(148,163,184,.35)!important}

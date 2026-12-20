@@ -33,6 +33,8 @@
     sheet.href = "/assets/css/concepts.css?v=20261129m14";
     document.head.appendChild(sheet);
   }
+  const dpSheet = document.querySelector('link[href*="depth-polish.css"]');
+  if (dpSheet) document.head.appendChild(dpSheet);
   if (concept === "monograph" && !document.querySelector('script[src*="monograph.js"]')) {
     const shell = document.createElement("script");
     shell.src = "/assets/js/monograph.js?v=20261129m14";

@@ -1,0 +1,202 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Innoflex — Cool Architectural Depth & EPDM Rubber-Tile Polish (v1)
+   Matching Infraconcept ISport visual language:
+   - Cool neutral alabaster canvas (#f2f3f5), ZERO yellow/beige
+   - Dual-layer contact + ambient shadows & crisp top specular bevel
+   - Subtle EPDM rubber-granule micro-texture & bevelled tile edges
+   - Morphing pure-text -> floating 3D cards on navigation links
+   - Recessed studio-lit product/category media wells + #f05e0e corners
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --dp-canvas: #f2f3f5;
+  --dp-surface:
+    radial-gradient(rgba(15, 23, 42, 0.032) 0.8px, transparent 0.8px) 0 0 / 9px 9px,
+    linear-gradient(155deg, #ffffff 0%, #fafbfc 62%, #f1f5f9 100%);
+  --dp-well: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f4f6f9 72%, #e9edf2 100%);
+  --dp-edge: rgba(15, 23, 42, 0.12);
+  --dp-edge-hover: rgba(15, 23, 42, 0.26);
+  --dp-accent: #f05e0e;
+  --dp-specular: inset 0 1px 0 rgba(255, 255, 255, 1), inset 1px 0 0 rgba(255, 255, 255, 0.85);
+  --dp-shadow-rest:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 6px 16px -5px rgba(15, 23, 42, 0.09),
+    0 18px 34px -16px rgba(15, 23, 42, 0.11),
+    var(--dp-specular);
+  --dp-shadow-hover:
+    0 4px 10px rgba(15, 23, 42, 0.09),
+    0 20px 36px -12px rgba(15, 23, 42, 0.19),
+    0 34px 58px -22px rgba(15, 23, 42, 0.2),
+    0 0 0 1px rgba(240, 94, 14, 0.24),
+    var(--dp-specular);
+  --dp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  background-color: var(--dp-canvas) !important;
+}
+
+/* Sculpted rubber-tile grid backing */
+:is(.tiles-grid, .prod-grid, .str-grid) {
+  gap: 18px !important;
+}
+
+/* Full elevated card polish across EVERY Innoflex card type */
+:is(.cat-tile, .prod-card, .str-item, .acc-item, .pbox) {
+  position: relative;
+  border: 1.5px solid var(--dp-edge) !important;
+  border-radius: 8px !important;
+  background: var(--dp-surface) !important;
+  box-shadow: var(--dp-shadow-rest) !important;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.26s var(--dp-ease),
+    box-shadow 0.28s var(--dp-ease),
+    border-color 0.2s ease !important;
+  overflow: hidden;
+}
+
+:is(.cat-tile, .prod-card, .str-item, .pbox)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  border-top: 2.5px solid var(--dp-accent);
+  border-right: 2.5px solid var(--dp-accent);
+  border-top-right-radius: 7px;
+  box-shadow: 2px -2px 12px rgba(240, 94, 14, 0.35);
+  opacity: 0;
+  transform: translate3d(4px, -4px, 0) scale(0.72);
+  transition: opacity 0.2s var(--dp-ease), transform 0.26s var(--dp-ease);
+  pointer-events: none;
+  z-index: 6;
+}
+
+:is(.cat-tile, .prod-card, .str-item, .acc-item, .pbox):is(:hover, :focus-within) {
+  transform: translate3d(0, -5px, 0) !important;
+  border-color: var(--dp-edge-hover) !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    var(--dp-shadow-hover) !important;
+  z-index: 4;
+}
+
+:is(.cat-tile, .prod-card, .str-item, .pbox):is(:hover, :focus-within)::after {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Cursor-tracked diagonal sheen */
+.dp-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--mx, 30%) var(--my, 20%),
+    rgba(255, 255, 255, 0.62),
+    rgba(241, 245, 249, 0.16) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.22s ease;
+}
+
+.dp-sheen:hover::before {
+  opacity: 1;
+}
+
+/* Recessed studio-lit media wells & image zoom */
+:is(.cat-tile img, .prod-card img) {
+  transition: transform 0.46s var(--dp-ease), filter 0.34s ease;
+}
+
+:is(.cat-tile:hover img, .prod-card:hover img) {
+  transform: scale(1.045);
+  filter: contrast(1.04) saturate(1.06);
+}
+
+/* Pure-text navigation -> morphing floating 3D cards on hover */
+:is(.mainnav a, .catnav a, .subcat a, .h-link) {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition:
+    transform 0.2s var(--dp-ease),
+    box-shadow 0.22s var(--dp-ease),
+    background 0.18s ease,
+    border-color 0.18s ease !important;
+}
+
+:is(.mainnav a, .catnav a, .subcat a, .h-link):hover {
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    0 12px 22px -10px rgba(15, 23, 42, 0.16) !important;
+  transform: translate3d(0, -2px, 0) !important;
+  text-decoration: none !important;
+}
+
+/* Intermittent micro-reward whisper badge */
+.dp-whisper {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font: 700 9.5px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-left: 2px solid var(--dp-accent);
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  transform: translate3d(0, -5px, 0);
+  transition: opacity 0.22s var(--dp-ease), transform 0.26s var(--dp-ease);
+  pointer-events: none;
+}
+
+:is(.cat-tile, .prod-card):is(:hover, :focus-within) .dp-whisper {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Subtle scroll settle */
+.dp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+.dp-reveal.dp-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.38s var(--dp-ease), transform 0.42s var(--dp-ease), box-shadow 0.28s var(--dp-ease), border-color 0.2s ease;
+}
+
+/* Tactile buttons & accordion */
+.acc-btn {
+  transition: transform 0.18s var(--dp-ease), background 0.18s ease, box-shadow 0.2s var(--dp-ease);
+}
+.acc-btn:hover {
+  box-shadow: inset 3px 0 0 var(--dp-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.cat-tile, .prod-card, .str-item, .acc-item, .pbox, .mainnav a, .catnav a, .subcat a, .h-link),
+  :is(.cat-tile, .prod-card, .str-item, .pbox)::after,
+  .dp-sheen::before,
+  .dp-whisper,
+  .dp-reveal {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

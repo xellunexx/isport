@@ -195,8 +195,8 @@
       const n = skuN[slug] || 0;
       const meta = [b.country, n ? `${n.toLocaleString("bg-BG")} ${tr.sku}` : ""].filter(Boolean).join(" · ");
       const hub = brandHub(slug);
-      const hubLink = hub ? `<a class="hdr-brand-hub" href="${prefix}${esc(hub)}">${esc(tr.hub)} →</a>` : "";
-      return `<li class="hdr-brand"><a class="hdr-brand-main" href="${prefix}brand.html?b=${encodeURIComponent(slug)}">
+      const hubLink = "";
+      return `<li class="hdr-brand"><a class="hdr-brand-main" href="${prefix}${slug === 'innoflex' ? 'innoflex/index.html' : 'brand.html?b=' + encodeURIComponent(slug)}">
           <span class="hdr-brand-logo"><img data-src="${prefix}img/brands/${esc(slug)}.png" alt="" decoding="async"></span>
           <span class="hdr-brand-txt"><b>${esc(b.name || slug)}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span>
         </a>${hubLink}</li>`;

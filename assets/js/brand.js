@@ -133,7 +133,8 @@ window.IC_BRAND_PAGE = (function () {
     const tiles = enabled.map(([slug, b]) => {
       const n = counts.get(slug) || 0;
       const countLbl = n > 0 ? `${n} ${tr.productsCount}` : tr.solutionTag;
-      return `<a class="brand-tile" data-brand="${esc(slug)}" href="brand.html?b=${encodeURIComponent(slug)}">
+      const _bHref = slug === "innoflex" ? "innoflex/index.html" : `brand.html?b=${encodeURIComponent(slug)}`;
+      return `<a class="brand-tile" data-brand="${esc(slug)}" href="${_bHref}">
         <img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy">
         <span class="bname">${esc(b.name)}</span>
         <span class="bmeta">${esc(b.country)} · ${esc(String(b.est || ""))}</span>

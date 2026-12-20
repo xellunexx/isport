@@ -347,20 +347,39 @@
     stage.style.width = sw + "px";
     stage.style.height = sh + "px";
     const path = stage.querySelector(".bg-map-shape path");
-    const pins = [...stage.querySelectorAll(".home-map-pin")].map(el => {
-      // the 1:50m outline drops small peninsulas (Несебър, Поморие): a city that falls in the sea is anchored
-      // at the nearest point on land at map resolution, so every marker sits on the country it belongs to
-      let vx = (parseFloat(el.dataset.x) / 100) * M.W, vy = (parseFloat(el.dataset.y) / 100) * M.H;
-      if (path && typeof path.isPointInFill === "function" && typeof DOMPoint === "function" && !path.isPointInFill(new DOMPoint(vx, vy))) {
-        search: for (let rad = 1; rad <= 40; rad += 1) for (let a = 0; a < 32; a++) {
-          const tx = vx + rad * Math.cos(a * Math.PI / 16), ty = vy + rad * Math.sin(a * Math.PI / 16);
-          if (path.isPointInFill(new DOMPoint(tx, ty))) { vx = tx; vy = ty; break search; }
+    const canHit = !!(path && typeof path.isPointInFill === "function" && typeof DOMPoint === "function");
+    const isInsideWithPad = (vx, vy, pad) => {
+      if (!canHit) return true;
+      if (!path.isPointInFill(new DOMPoint(vx, vy))) return false;
+      if (pad <= 0) return true;
+      for (let a = 0; a < 8; a++) {
+        const ang = a * Math.PI / 4;
+        if (!path.isPointInFill(new DOMPoint(vx + Math.cos(ang) * pad, vy + Math.sin(ang) * pad))) return false;
+      }
+      return true;
+    };
+    const clampInside = (vx, vy, pad) => {
+      if (!canHit || isInsideWithPad(vx, vy, pad)) return [vx, vy];
+      for (const curPad of [pad, Math.max(0, pad * 0.55), 0]) {
+        for (let rad = 2; rad <= 120; rad += 3) {
+          for (let a = 0; a < 24; a++) {
+            const tx = vx + rad * Math.cos(a * Math.PI / 12);
+            const ty = vy + rad * Math.sin(a * Math.PI / 12);
+            if (isInsideWithPad(tx, ty, curPad)) return [tx, ty];
+          }
         }
       }
+      return [vx, vy];
+    };
+    const pins = [...stage.querySelectorAll(".home-map-pin")].map(el => {
+      const rPx = Math.max(el.offsetWidth, el.offsetHeight) / 2 + 3;
+      const padSvg = Math.max(12, rPx / k + 4);
+      let vx = (parseFloat(el.dataset.x) / 100) * M.W, vy = (parseFloat(el.dataset.y) / 100) * M.H;
+      [vx, vy] = clampInside(vx, vy, padSvg);
       el.dataset.ax = (vx / M.W * 100).toFixed(3);
       el.dataset.ay = (vy / M.H * 100).toFixed(3);
       const ax = (vx / M.W) * sw, ay = (vy / M.H) * sh;
-      return { el, ax, ay, x: ax, y: ay, r: Math.max(el.offsetWidth, el.offsetHeight) / 2 + 3 };
+      return { el, ax, ay, x: ax, y: ay, r: rPx, padSvg };
     });
     for (let it = 0; it < 80; it++) {
       let moved = false;
@@ -374,6 +393,18 @@
         a.x -= (dx / d) * push * wa; a.y -= (dy / d) * push * wa;
         b.x += (dx / d) * push * wb; b.y += (dy / d) * push * wb;
         moved = true;
+      }
+      // Keep every pushed marker & cluster circle strictly inside the Bulgaria outline
+      if (canHit) {
+        for (const p of pins) {
+          const vx = (p.x / sw) * M.W, vy = (p.y / sh) * M.H;
+          if (!isInsideWithPad(vx, vy, p.padSvg)) {
+            const [cx, cy] = clampInside(vx, vy, p.padSvg);
+            p.x = (cx / M.W) * sw;
+            p.y = (cy / M.H) * sh;
+            moved = true;
+          }
+        }
       }
       if (!moved) break;
     }
@@ -404,26 +435,205 @@
       [...new Set(rows.map(r => r.type))].sort().forEach(v => typeSel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(MAP_TYPES[v] || v)}</option>`));
       [...new Set(rows.map(r => r.brand).filter(Boolean))].sort().forEach(v => brandSel.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc((IC_BRANDS[v] || {}).name || v)}</option>`));
       [citySel, typeSel, brandSel].forEach(s => s.addEventListener("change", renderHomeMap));
+      let cardEl = null, cardLock = false, cardItems = [], cardIdx = 0, cardAnchorEl = null, cardRaf = 0;
+      const ensureCard = () => {
+        if (cardEl && canvas.contains(cardEl)) return cardEl;
+        cardEl = document.createElement("div");
+        cardEl.className = "bg-map-card3d";
+        cardEl.hidden = true;
+        cardEl.innerHTML =
+          '<div class="bgc-tether" aria-hidden="true"></div>' +
+          '<div class="bgc-tilt">' +
+            '<div class="bgc-stack bgc-stack-2" aria-hidden="true"></div>' +
+            '<div class="bgc-stack bgc-stack-1" aria-hidden="true"></div>' +
+            '<div class="bgc-face">' +
+              '<button type="button" class="bgc-close" aria-label="Затвори">×</button>' +
+              '<div class="bgc-media"><img class="bgc-img" alt=""><div class="bgc-glare" aria-hidden="true"></div><span class="bgc-badge"></span></div>' +
+              '<div class="bgc-body">' +
+                '<b class="bgc-title"></b>' +
+                '<div class="bgc-foot">' +
+                  '<div class="bgc-nav">' +
+                    '<button type="button" class="bgc-prev" aria-label="Предишен">‹</button>' +
+                    '<span class="bgc-count"></span>' +
+                    '<button type="button" class="bgc-next" aria-label="Следващ">›</button>' +
+                  '</div>' +
+                  '<button type="button" class="bgc-open">Отвори →</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        canvas.appendChild(cardEl);
+        cardEl.querySelector(".bgc-close").addEventListener("click", ev => { ev.stopPropagation(); hideCard(true); });
+        cardEl.querySelector(".bgc-prev").addEventListener("click", ev => {
+          ev.stopPropagation();
+          if (!cardItems.length) return;
+          cardIdx = (cardIdx - 1 + cardItems.length) % cardItems.length;
+          paintCard(true);
+        });
+        cardEl.querySelector(".bgc-next").addEventListener("click", ev => {
+          ev.stopPropagation();
+          if (!cardItems.length) return;
+          cardIdx = (cardIdx + 1) % cardItems.length;
+          paintCard(true);
+        });
+        cardEl.querySelector(".bgc-open").addEventListener("click", ev => {
+          ev.stopPropagation();
+          const cur = cardItems[cardIdx];
+          if (cur && window.ICO && ICO.projectView) ICO.projectView(cur.i);
+        });
+        cardEl.querySelector(".bgc-media").addEventListener("click", ev => {
+          ev.stopPropagation();
+          const cur = cardItems[cardIdx];
+          if (cur && window.ICO && ICO.projectView) ICO.projectView(cur.i);
+        });
+        const tilt = cardEl.querySelector(".bgc-tilt");
+        cardEl.addEventListener("pointermove", ev => {
+          if (cardRaf) return;
+          cardRaf = requestAnimationFrame(() => {
+            cardRaf = 0;
+            const r = tilt.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const px = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+            const py = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+            const rx = ((0.5 - py) * 16).toFixed(2);
+            const ry = ((px - 0.5) * 18).toFixed(2);
+            tilt.style.setProperty("--rx", rx + "deg");
+            tilt.style.setProperty("--ry", ry + "deg");
+            tilt.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
+            tilt.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
+          });
+        });
+        cardEl.addEventListener("pointerleave", () => {
+          tilt.style.setProperty("--rx", "0deg");
+          tilt.style.setProperty("--ry", "0deg");
+        });
+        return cardEl;
+      };
+      const paintCard = (flip = false) => {
+        const el = ensureCard();
+        const cur = cardItems[cardIdx];
+        if (!cur) return;
+        const multi = cardItems.length > 1;
+        el.classList.toggle("is-stack", multi);
+        const face = el.querySelector(".bgc-face");
+        if (flip) {
+          face.classList.remove("is-flip");
+          void face.offsetWidth;
+          face.classList.add("is-flip");
+        }
+        const img = el.querySelector(".bgc-img");
+        img.src = cur.f.img || "";
+        img.alt = cur.f.t || "";
+        el.querySelector(".bgc-badge").textContent = `${cur.city[0]} · ${MAP_TYPES[cur.type] || cur.type}`;
+        el.querySelector(".bgc-title").textContent = cur.f.t || "";
+        el.querySelector(".bgc-nav").hidden = !multi;
+        el.querySelector(".bgc-count").textContent = `${cardIdx + 1} / ${cardItems.length}`;
+      };
+      const placeCard = (pinEl) => {
+        const el = ensureCard();
+        const cr = canvas.getBoundingClientRect();
+        const pr = pinEl.getBoundingClientRect();
+        if (!cr.width || !pr.width) return;
+        const px = pr.left - cr.left + pr.width / 2;
+        const py = pr.top - cr.top + pr.height / 2;
+        const cw = 268, ch = 266;
+        let left = px + 26;
+        let side = "right";
+        if (left + cw > cr.width - 14) { left = px - cw - 26; side = "left"; }
+        left = Math.max(12, Math.min(cr.width - cw - 12, left));
+        let top = py - ch * 0.48;
+        top = Math.max(12, Math.min(cr.height - ch - 12, top));
+        el.style.left = left + "px";
+        el.style.top = top + "px";
+        el.dataset.side = side;
+      };
+      const showCardForPin = (pinEl, lock = false) => {
+        const all = canvas._mapRows || [];
+        let items = [];
+        if (pinEl.dataset.mapCluster) items = all.filter(r => r.city[0] === pinEl.dataset.mapCluster);
+        else if (pinEl.dataset.mapProject != null) items = all.filter(r => String(r.i) === pinEl.dataset.mapProject);
+        if (!items.length) return;
+        const same = cardAnchorEl === pinEl && !ensureCard().hidden;
+        cardAnchorEl = pinEl;
+        cardItems = items;
+        if (!same) cardIdx = 0;
+        if (lock) cardLock = true;
+        const el = ensureCard();
+        el.classList.toggle("is-locked", cardLock);
+        paintCard(false);
+        placeCard(pinEl);
+        el.hidden = false;
+        requestAnimationFrame(() => el.classList.add("is-open"));
+      };
+      const hideCard = (force = false) => {
+        if (cardLock && !force) return;
+        cardLock = false;
+        cardAnchorEl = null;
+        if (!cardEl) return;
+        cardEl.classList.remove("is-open", "is-locked");
+        cardEl.hidden = true;
+      };
       const open = e => {
         const cl = e.target.closest("[data-map-cluster]");
         if (cl) {
-          citySel.value = citySel.value === cl.dataset.mapCluster ? "" : cl.dataset.mapCluster;
-          renderHomeMap();
+          showCardForPin(cl, true);
           return;
         }
         const rst = e.target.closest("[data-map-reset]");
         if (rst) {
           citySel.value = ""; typeSel.value = ""; brandSel.value = "";
+          hideCard(true);
           renderHomeMap();
+          return;
+        }
+        const pinProj = e.target.closest(".home-map-pin[data-map-project]");
+        if (pinProj) {
+          showCardForPin(pinProj, true);
           return;
         }
         const b = e.target.closest("[data-map-project]");
         if (b && window.ICO && ICO.projectView) ICO.projectView(Number(b.dataset.mapProject));
+        else if (!e.target.closest(".bg-map-card3d") && e.currentTarget === canvas) hideCard(true);
       };
+      canvas.addEventListener("pointerover", e => {
+        const pin = e.target.closest(".home-map-pin");
+        if (pin && !cardLock) showCardForPin(pin, false);
+      });
+      canvas.addEventListener("pointerleave", () => { if (!cardLock) hideCard(false); });
+      list.addEventListener("pointerover", e => {
+        const row = e.target.closest("[data-map-project]");
+        if (!row) return;
+        const all = canvas._mapRows || [];
+        const hit = all.find(r => String(r.i) === row.dataset.mapProject);
+        if (!hit) return;
+        const pin = canvas.querySelector(`.home-map-pin[data-map-project="${hit.i}"], .home-map-pin[data-map-cluster="${CSS.escape(hit.city[0])}"]`);
+        if (pin) {
+          canvas.querySelectorAll(".home-map-pin.is-lit").forEach(x => x.classList.remove("is-lit"));
+          pin.classList.add("is-lit");
+          if (!cardLock) {
+            const cityItems = pin.dataset.mapCluster ? all.filter(r => r.city[0] === pin.dataset.mapCluster) : [hit];
+            const idx = Math.max(0, cityItems.findIndex(r => r.i === hit.i));
+            cardAnchorEl = pin;
+            cardItems = cityItems;
+            cardIdx = idx;
+            const el = ensureCard();
+            el.classList.remove("is-locked");
+            paintCard(false);
+            placeCard(pin);
+            el.hidden = false;
+            requestAnimationFrame(() => el.classList.add("is-open"));
+          }
+        }
+      });
+      list.addEventListener("pointerleave", () => {
+        canvas.querySelectorAll(".home-map-pin.is-lit").forEach(x => x.classList.remove("is-lit"));
+        if (!cardLock) hideCard(false);
+      });
       canvas.addEventListener("click", open); list.addEventListener("click", open);
       homeMapBound = true;
     }
     const shown = rows.filter(r => (!citySel.value || r.city[0] === citySel.value) && (!typeSel.value || r.type === typeSel.value) && (!brandSel.value || r.brand === brandSel.value));
+    canvas._mapRows = shown;
     const M = window.IC_BGMAP;
     const desc = $("#homeMapDesc");
     if (desc) desc.textContent = `${shown.length} от ${rows.length} реализирани обекта в България. Изберете град или маркер, за да разгледате проектите.`;
@@ -715,7 +925,8 @@
         </div>
         <div class="brands-wall">${makers.map(([slug, b]) => {
         const n = (window.ICO && ICO.brandCount) ? ICO.brandCount(slug) : IC.countFor("brands", slug);
-        return `<a class="brand-tile" href="brand.html?b=${encodeURIComponent(slug)}" data-brand="${esc(slug)}" aria-label="${esc(b.name)}">
+        const _bHref = slug === "innoflex" ? "innoflex/index.html" : `brand.html?b=${encodeURIComponent(slug)}`;
+        return `<a class="brand-tile" href="${_bHref}" data-brand="${esc(slug)}" aria-label="${esc(b.name)}">
             <span class="bh-logo"><img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()"></span>
             <span class="bname">${esc(b.name)}</span>
             <span class="bmeta">${esc(b.country)} · ${esc(String(b.est))}${n ? ` · ${n} ${esc(ICT("results"))}` : ""}</span>
@@ -729,7 +940,8 @@
       const desc = (b.d && (b.d[IC.state.lang] || b.d.en)) || "";
       const fb = n === 0 ? BRAND_FALLBACK[slug] : null;
       const countLbl = n > 0 ? `${n} ${ICT("results")}` : (fb ? ICT(fb.labelKey) : (IC.state.lang === "bg" ? "Виж марката →" : "Explore brand →"));
-      return `<a class="brand-tile brand-hub-card" href="brand.html?b=${encodeURIComponent(slug)}" data-brand="${esc(slug)}" style="text-decoration:none">
+      const _bHref = slug === "innoflex" ? "innoflex/index.html" : `brand.html?b=${encodeURIComponent(slug)}`;
+      return `<a class="brand-tile brand-hub-card" href="${_bHref}" data-brand="${esc(slug)}" style="text-decoration:none">
         <div class="bh-top">
           <div class="bh-logo"><img src="img/brands/${esc(slug)}.png" alt="${esc(b.name)}" loading="lazy" onerror="this.remove()"></div>
           <span class="bmeta">${esc(b.country)} · ${esc(String(b.est))}</span>

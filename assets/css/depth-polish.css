@@ -1,0 +1,1638 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Infraconcept — Full-Site Depth, Studio Lighting & Corner Play (v2)
+   Breaks open the flat 1px-glued monograph grids so every card, tile,
+   button, and filter sits as an independent sculpted object with:
+   - Single cohesive top-left key light
+   - Visible contact shadow + deep atmospheric drop shadow
+   - Crisp top specular bevel & subtle surface gradient
+   - Recessed studio-lit media wells
+   - Dual corner registration marks + cursor-tracked sheen
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) {
+  --dp-canvas: #f2f3f5;
+  --dp-surface: linear-gradient(155deg, #ffffff 0%, #fafbfc 62%, #f4f6f8 100%);
+  --dp-well: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f6f7f9 72%, #eceef1 100%);
+  --dp-edge: rgba(17, 24, 39, 0.1);
+  --dp-edge-hover: rgba(17, 24, 39, 0.24);
+  --dp-accent: #f05e0e;
+  --dp-specular: inset 0 1px 0 rgba(255, 255, 255, 1), inset 1px 0 0 rgba(255, 255, 255, 0.8);
+  --dp-shadow-rest:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 6px 14px -4px rgba(15, 23, 42, 0.08),
+    0 16px 30px -14px rgba(15, 23, 42, 0.1),
+    var(--dp-specular);
+  --dp-shadow-hover:
+    0 4px 8px rgba(15, 23, 42, 0.08),
+    0 18px 32px -10px rgba(15, 23, 42, 0.16),
+    0 32px 54px -20px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(240, 94, 14, 0.22),
+    var(--dp-specular);
+  --dp-well-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  --dp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Warm architectural stone canvas so white cards pop with real contrast */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) body,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .sec {
+  background-color: var(--dp-canvas);
+}
+
+/* ── 1. Break open flat 1px-glued grids so shadows & air breathe ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-cats-grid,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-series-grid,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid.brands-mono,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-proj-cards {
+  gap: 18px !important;
+  background: transparent !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  padding: 6px 0 12px;
+}
+
+/* Keep brand tiles neat on 3/4/5 col grids without clipping */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid.brands-mono {
+  padding: 8px 0 14px;
+}
+
+/* ── 2. Elevated sculpted card surfaces (ALL major card types) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .card,
+  .dcard,
+  .tcard,
+  .pg-card,
+  .proj-card,
+  .home-cat-card,
+  .home-series-card,
+  .brand-tile,
+  .home-process-grid li,
+  .home-resources a,
+  .home-proof > div
+) {
+  position: relative;
+  border: 1px solid var(--dp-edge) !important;
+  background: var(--dp-surface) !important;
+  box-shadow: var(--dp-shadow-rest) !important;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.28s var(--dp-ease),
+    box-shadow 0.3s var(--dp-ease),
+    border-color 0.22s ease;
+  will-change: transform;
+  overflow: visible;
+}
+
+/* Keep rounded/clean clipping on inner media without chopping corner marks */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.home-series-card, .home-cat-card, .brand-tile, .card, .pg-card) {
+  overflow: hidden;
+}
+
+/* Corner play: subtle top-left light flare + crisp top-right accent bracket */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .card,
+  .dcard,
+  .tcard,
+  .pg-card,
+  .proj-card,
+  .home-series-card,
+  .brand-tile,
+  .home-cat-card
+)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  border-top: 2px solid var(--dp-accent);
+  border-right: 2px solid var(--dp-accent);
+  box-shadow: 2px -2px 12px rgba(240, 94, 14, 0.35);
+  opacity: 0;
+  transform: translate3d(4px, -4px, 0) scale(0.72);
+  transition: opacity 0.22s var(--dp-ease), transform 0.28s var(--dp-ease);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Hover lift + dramatic directional depth */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .card,
+  .dcard,
+  .tcard,
+  .pg-card,
+  .proj-card,
+  .home-cat-card,
+  .home-series-card,
+  .brand-tile,
+  .home-process-grid li,
+  .home-resources a
+):hover {
+  transform: translate3d(0, -5px, 0);
+  border-color: var(--dp-edge-hover) !important;
+  box-shadow: var(--dp-shadow-hover) !important;
+  z-index: 2;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .card,
+  .dcard,
+  .tcard,
+  .pg-card,
+  .proj-card,
+  .home-series-card,
+  .brand-tile,
+  .home-cat-card
+):is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ── 3. Cursor-tracked diagonal specular sheen (.dp-sheen) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 28%) var(--my, 18%),
+    rgba(255, 255, 255, 0.65),
+    rgba(241, 245, 249, 0.18) 38%,
+    transparent 70%
+  );
+  transition: opacity 0.24s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-sheen:hover::before {
+  opacity: 1;
+}
+
+/* ── 4. Recessed studio-lit media wells (product podiums) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.home-series-media, .card .ph, .dcard .dc-im, .tcard .tc-im, .brand-tile .bh-logo) {
+  background: var(--dp-well) !important;
+  box-shadow: var(--dp-well-shadow) !important;
+  border-bottom: 1px solid rgba(20, 22, 20, 0.06);
+  overflow: hidden;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-series-media {
+  margin: 10px 10px 0;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brand-tile .bh-logo {
+  padding: 16px;
+  margin-bottom: 10px;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.home-series-card img, .brand-tile img, .card .ph img, .dcard .dc-im img, .tcard .tc-im img, .home-cat-card img) {
+  transition: transform 0.48s var(--dp-ease), filter 0.35s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.home-series-card:hover img, .brand-tile:hover img, .card:hover .ph img, .dcard:hover .dc-im img, .tcard:hover .tc-im img, .home-cat-card:hover img) {
+  transform: scale(1.045);
+  filter: contrast(1.04) saturate(1.06);
+}
+
+/* ── 5. Project Explorer Filters & Map Frame (Screenshot 3) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-filters select {
+  height: 44px;
+  min-height: 44px;
+  line-height: 44px;
+  padding: 0 32px 0 14px;
+  border: 1px solid rgba(20, 22, 20, 0.16) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%) !important;
+  box-shadow:
+    0 1px 2px rgba(17, 20, 18, 0.07),
+    0 5px 12px -4px rgba(17, 20, 18, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  transition: transform 0.18s var(--dp-ease), box-shadow 0.2s var(--dp-ease), border-color 0.18s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-filters select:hover {
+  border-color: rgba(20, 22, 20, 0.34) !important;
+  transform: translateY(-1px);
+  box-shadow:
+    0 2px 5px rgba(17, 20, 18, 0.09),
+    0 10px 18px -6px rgba(17, 20, 18, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-filters select:focus {
+  border-color: var(--dp-accent) !important;
+  box-shadow:
+    0 0 0 3px rgba(240, 94, 14, 0.18),
+    0 8px 18px -6px rgba(17, 20, 18, 0.14) !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-layout {
+  border: 1px solid var(--dp-edge) !important;
+  background: #fff;
+  box-shadow:
+    0 2px 6px rgba(17, 20, 18, 0.08),
+    0 22px 44px -16px rgba(17, 20, 18, 0.18),
+    var(--dp-specular) !important;
+}
+
+/* ── 6. Tactile bevelled buttons ("ЦЕЛИЯТ КАТАЛОГ →", etc.) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .btn.ghost {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border: 1px solid rgba(20, 22, 20, 0.18);
+  box-shadow:
+    0 1px 2px rgba(17, 20, 18, 0.08),
+    0 6px 14px -6px rgba(17, 20, 18, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition: transform 0.2s var(--dp-ease), box-shadow 0.22s var(--dp-ease), border-color 0.2s ease, color 0.2s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .btn.ghost:hover {
+  transform: translateY(-2px);
+  border-color: #151515;
+  box-shadow:
+    0 3px 6px rgba(17, 20, 18, 0.1),
+    0 12px 22px -8px rgba(17, 20, 18, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .btn.ghost:active {
+  transform: translateY(0);
+  box-shadow: inset 0 2px 4px rgba(17, 20, 18, 0.12);
+}
+
+/* Studio banner matches physical elevation */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .studio-bar {
+  border: 1px solid var(--dp-edge);
+  box-shadow:
+    0 2px 6px rgba(17, 20, 18, 0.08),
+    0 22px 48px -18px rgba(17, 20, 18, 0.18),
+    var(--dp-specular);
+}
+
+/* ── 7. Intermittent-reinforcement micro-reward chip ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-whisper {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  background: rgba(16, 19, 18, 0.9);
+  color: #faf9f5;
+  font: 700 10px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  transform: translate3d(0, -5px, 0);
+  transition: opacity 0.22s var(--dp-ease) 0.04s, transform 0.28s var(--dp-ease) 0.04s;
+  pointer-events: none;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-whisper::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--dp-accent);
+  box-shadow: 0 0 10px rgba(240, 94, 14, 0.95);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.card, .home-series-card, .brand-tile):is(:hover, :focus-within) .dp-whisper {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Quiet scroll settle for cards entering viewport */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-reveal.dp-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.4s var(--dp-ease), transform 0.44s var(--dp-ease), box-shadow 0.3s var(--dp-ease), border-color 0.22s ease;
+}
+
+/* ── 8. Mega-Menu floating glass sheet + sculpted internal cards ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega {
+  background: rgba(248, 249, 251, 0.96) !important;
+  backdrop-filter: blur(18px) saturate(1.1);
+  border-bottom: 1px solid rgba(20, 22, 20, 0.14) !important;
+  box-shadow:
+    0 8px 20px -6px rgba(17, 20, 18, 0.12),
+    0 34px 70px -22px rgba(17, 20, 18, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Mega-Brands (Screenshot 1) — open grid of sculpted floating brand tiles */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brands {
+  gap: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 4px 2px 8px;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand {
+  position: relative;
+  border: 1px solid var(--dp-edge) !important;
+  background: var(--dp-surface) !important;
+  box-shadow: var(--dp-shadow-rest) !important;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.24s var(--dp-ease), box-shadow 0.26s var(--dp-ease), border-color 0.2s ease;
+  overflow: hidden;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  border-top: 2px solid var(--dp-accent);
+  border-right: 2px solid var(--dp-accent);
+  box-shadow: 2px -2px 10px rgba(240, 94, 14, 0.35);
+  opacity: 0;
+  transform: translate3d(3px, -3px, 0) scale(0.7);
+  transition: opacity 0.2s var(--dp-ease), transform 0.24s var(--dp-ease);
+  pointer-events: none;
+  z-index: 6;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand:hover {
+  transform: translate3d(0, -4px, 0);
+  border-color: var(--dp-edge-hover) !important;
+  box-shadow: var(--dp-shadow-hover) !important;
+  z-index: 3;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand-logo {
+  background: var(--dp-well) !important;
+  box-shadow: inset 0 1px 4px rgba(17, 20, 18, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.85) !important;
+  padding: 10px;
+  transition: transform 0.3s var(--dp-ease);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand:hover .mega-brand-logo img {
+  transform: scale(1.06);
+}
+
+/* Mega-Sectors / "За Кого" (Screenshot 3) — sculpted cards with arrow glide */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sectors {
+  gap: 14px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 4px 2px 8px;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sector {
+  position: relative;
+  border: 1px solid var(--dp-edge) !important;
+  background: var(--dp-surface) !important;
+  box-shadow: var(--dp-shadow-rest) !important;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.26s var(--dp-ease), box-shadow 0.28s var(--dp-ease), border-color 0.2s ease;
+  overflow: hidden;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sector::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  border-top: 2px solid var(--dp-accent);
+  border-right: 2px solid var(--dp-accent);
+  box-shadow: 2px -2px 12px rgba(240, 94, 14, 0.35);
+  opacity: 0;
+  transform: translate3d(4px, -4px, 0) scale(0.7);
+  transition: opacity 0.2s var(--dp-ease), transform 0.26s var(--dp-ease);
+  pointer-events: none;
+  z-index: 6;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sector:hover {
+  transform: translate3d(0, -5px, 0);
+  border-color: var(--dp-edge-hover) !important;
+  box-shadow: var(--dp-shadow-hover) !important;
+  z-index: 3;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sector:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sector i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  transition: transform 0.26s var(--dp-ease), background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-sector:hover i {
+  transform: translateX(5px);
+  background: #151515;
+  color: #fff;
+  box-shadow: 0 4px 10px -2px rgba(17, 20, 18, 0.28);
+}
+
+/* ── 9. Pure Text -> Morphing Floating Card on Hover (Screenshot 4) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list li {
+  border-bottom: 1px solid rgba(20, 22, 20, 0.08) !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list a {
+  position: relative;
+  padding: 11px 14px !important;
+  margin: 2px -8px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-decoration: none !important;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.24s var(--dp-ease),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.26s var(--dp-ease);
+}
+
+html .mega-list a:hover,
+html .mega-list a:focus-visible,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list a:hover,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list a:focus-visible {
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  text-decoration: none !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    0 14px 26px -10px rgba(15, 23, 42, 0.16) !important;
+  transform: translate3d(6px, -2px, 0) !important;
+  z-index: 4;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list a i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 3px 7px;
+  text-decoration: none !important;
+  font-style: normal;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.22s var(--dp-ease), box-shadow 0.22s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list a:hover i,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-list a:focus-visible i {
+  background: #151515;
+  color: #ffffff !important;
+  box-shadow: 0 3px 8px -2px rgba(240, 94, 14, 0.45);
+  transform: translateX(-2px);
+}
+
+/* Header nav links materialize subtly into ghost keycaps on hover */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-nav a {
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, box-shadow 0.2s var(--dp-ease), transform 0.2s var(--dp-ease), border-color 0.18s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-nav a:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border-color: rgba(20, 22, 20, 0.11);
+  box-shadow:
+    0 1px 2px rgba(17, 20, 18, 0.06),
+    0 6px 14px -6px rgba(17, 20, 18, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+}
+
+/* ── 10. Tactile Filter Tabs / Chips (Screenshot 2: News/Blog/Catalog) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.blog-cats button, .fchip, .chip, .pg-fbtn, .ff-opt, .af) {
+  border: 1px solid rgba(20, 22, 20, 0.16) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 100%) !important;
+  color: #151515 !important;
+  box-shadow:
+    0 1px 2px rgba(17, 20, 18, 0.07),
+    0 5px 12px -5px rgba(17, 20, 18, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.18s var(--dp-ease), box-shadow 0.22s var(--dp-ease), border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.blog-cats button, .fchip, .chip, .pg-fbtn, .ff-opt, .af):hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: rgba(20, 22, 20, 0.36) !important;
+  box-shadow:
+    0 3px 7px rgba(17, 20, 18, 0.1),
+    0 12px 20px -8px rgba(17, 20, 18, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 0 rgba(240, 94, 14, 0.55) !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.blog-cats button.on, .fchip.on, .chip.on, .chip[aria-pressed="true"], .pg-fbtn.on) {
+  background: linear-gradient(180deg, #242624 0%, #111211 100%) !important;
+  color: #ffffff !important;
+  border-color: #111211 !important;
+  box-shadow:
+    inset 0 2px 0 var(--dp-accent),
+    0 4px 10px -2px rgba(17, 20, 18, 0.28),
+    0 10px 22px -8px rgba(240, 94, 14, 0.22) !important;
+}
+
+/* Mega intro "all" link & footer/resource plain text links become mini-cards on hover */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-all {
+  padding: 6px 10px;
+  margin-left: -10px;
+  border: 1px solid transparent;
+  transition: transform 0.2s var(--dp-ease), box-shadow 0.22s var(--dp-ease), background 0.18s ease, border-color 0.18s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-all:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border-color: rgba(20, 22, 20, 0.14);
+  box-shadow:
+    inset 2px 0 0 var(--dp-accent),
+    0 4px 12px -4px rgba(17, 20, 18, 0.15);
+  transform: translateX(4px);
+}
+
+/* ── 11. Subpages (uslugi.html, about.html, news.html, blog.html, projects.html, catalog.html, product.html) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.svcc, .svc-navcard, .blog-card, .au-card, .brand-hub-card, .pd-rel-i, .sv-hero-im) {
+  position: relative;
+  border: 1px solid var(--dp-edge) !important;
+  background: var(--dp-surface) !important;
+  box-shadow: var(--dp-shadow-rest) !important;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.26s var(--dp-ease), box-shadow 0.28s var(--dp-ease), border-color 0.2s ease;
+  overflow: hidden;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.svcc, .blog-card, .au-card, .brand-hub-card, .pd-rel-i)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  border-top: 2px solid var(--dp-accent);
+  border-right: 2px solid var(--dp-accent);
+  box-shadow: 2px -2px 12px rgba(240, 94, 14, 0.35);
+  opacity: 0;
+  transform: translate3d(4px, -4px, 0) scale(0.72);
+  transition: opacity 0.2s var(--dp-ease), transform 0.26s var(--dp-ease);
+  pointer-events: none;
+  z-index: 6;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.svcc, .blog-card, .au-card, .brand-hub-card, .pd-rel-i):hover {
+  transform: translate3d(0, -5px, 0);
+  border-color: var(--dp-edge-hover) !important;
+  box-shadow: var(--dp-shadow-hover) !important;
+  z-index: 3;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.svcc, .blog-card, .au-card, .brand-hub-card, .pd-rel-i):is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.svcc img, .blog-card img, .brand-hub-card img, .pd-rel-i img) {
+  transition: transform 0.48s var(--dp-ease), filter 0.35s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.svcc:hover img, .blog-card:hover img, .brand-hub-card:hover img, .pd-rel-i:hover img) {
+  transform: scale(1.045);
+  filter: contrast(1.04) saturate(1.06);
+}
+
+/* Services sidebar links (pure text -> morphing floating card on hover) */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .svc-navcard {
+  padding: 18px !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .svc-navcard a:not(.svc-talk) {
+  position: relative;
+  display: block;
+  padding: 11px 14px !important;
+  margin: 4px 0;
+  border: 1px solid transparent;
+  background: transparent;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.22s var(--dp-ease), box-shadow 0.24s var(--dp-ease), background 0.18s ease, border-color 0.18s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .svc-navcard a:not(.svc-talk):hover {
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-color: rgba(20, 22, 20, 0.14) !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(17, 20, 18, 0.09),
+    0 12px 22px -10px rgba(17, 20, 18, 0.18) !important;
+  transform: translate3d(5px, -2px, 0);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .svc-navcard a.on:not(.svc-talk) {
+  background: linear-gradient(180deg, #242624 0%, #111211 100%) !important;
+  color: #ffffff !important;
+  border-color: #111211 !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    0 4px 12px -3px rgba(17, 20, 18, 0.28) !important;
+}
+
+/* Services primary CTA ("Нека поговорим →") bevel & glow */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .svc-talk {
+  background: linear-gradient(180deg, #ff7020 0%, #e05309 100%) !important;
+  border: 1px solid rgba(180, 62, 4, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 190, 0.65),
+    0 2px 6px rgba(240, 94, 14, 0.28),
+    0 12px 24px -8px rgba(240, 94, 14, 0.42) !important;
+  transition: transform 0.2s var(--dp-ease), box-shadow 0.22s var(--dp-ease), filter 0.2s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .svc-talk:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 210, 0.8),
+    0 6px 12px rgba(240, 94, 14, 0.34),
+    0 18px 30px -10px rgba(240, 94, 14, 0.48) !important;
+}
+
+@media (max-width: 720px) {
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-cats-grid,
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-series-grid,
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid.brands-mono,
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-proj-cards {
+    gap: 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.card, .dcard, .tcard, .pg-card, .proj-card, .home-cat-card, .home-series-card, .brand-tile, .home-process-grid li, .home-resources a, .btn.ghost),
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.card, .dcard, .tcard, .pg-card, .proj-card, .home-series-card, .brand-tile, .home-cat-card)::after,
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-sheen::before,
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-whisper,
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .dp-reveal {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+
+/* ── 12. Bulgaria Map Project List -> Morphing Sculpted Cards (Screenshot 1) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px !important;
+  padding: 12px !important;
+  background: var(--dp-canvas) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+/* Remove the old black tooltip box on map pins — replaced by the 3D photo-card */
+.home-map-pin > span {
+  display: none !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project] {
+  position: relative;
+  border: 1px solid var(--dp-edge) !important;
+  background: var(--dp-surface) !important;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 5px 12px -4px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  flex: 0 0 auto !important;
+  min-height: 76px !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.24s var(--dp-ease),
+    box-shadow 0.26s var(--dp-ease),
+    border-color 0.2s ease !important;
+  overflow: hidden;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project]:hover,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project]:focus-visible {
+  transform: translate3d(5px, -2px, 0) !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 10px rgba(15, 23, 42, 0.09),
+    0 16px 28px -12px rgba(15, 23, 42, 0.18) !important;
+  z-index: 3;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project] img {
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+  transition: transform 0.36s var(--dp-ease), filter 0.3s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project]:hover img {
+  transform: scale(1.06);
+  filter: contrast(1.05) saturate(1.08);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project] i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  transition: transform 0.24s var(--dp-ease), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .home-map-list button[data-map-project]:hover i {
+  transform: translateX(3px);
+  background: #151515;
+  color: #ffffff;
+  box-shadow: 0 3px 10px -2px rgba(240, 94, 14, 0.48);
+}
+
+/* Lit map pin synced from list hover */
+.home-map-pin.is-lit {
+  transform: translate(-50%, -50%) scale(1.18) !important;
+  box-shadow: 0 0 0 5px rgba(240, 94, 14, 0.35), 0 8px 20px rgba(15, 23, 42, 0.32) !important;
+  z-index: 15 !important;
+}
+
+/* ── 13. Original 3D Interactive Photo-Card Pop-Out Deck (Screenshot 2) ── */
+.home-map-canvas {
+  position: relative;
+}
+
+.bg-map-card3d {
+  position: absolute;
+  width: 268px;
+  z-index: 40;
+  perspective: 920px;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.9);
+  transition: opacity 0.26s var(--dp-ease, cubic-bezier(.22,1,.36,1)), transform 0.34s cubic-bezier(.22, 1.28, .36, 1);
+  pointer-events: auto;
+}
+
+.bg-map-card3d[hidden] {
+  display: none !important;
+}
+
+.bg-map-card3d.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.bg-map-card3d .bgc-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.14s ease-out;
+}
+
+/* Stacked deck silhouette cards peeking out for multi-project cities */
+.bg-map-card3d .bgc-stack {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #f8fafc 0%, #e5e9ef 100%);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  transition: transform 0.36s cubic-bezier(.22, 1, .36, 1), opacity 0.28s ease;
+  pointer-events: none;
+}
+
+.bg-map-card3d.is-stack .bgc-stack-1 {
+  opacity: 1;
+  transform: translate3d(7px, 7px, -18px) rotate(2.4deg);
+}
+
+.bg-map-card3d.is-stack .bgc-stack-2 {
+  opacity: 0.9;
+  transform: translate3d(13px, 13px, -36px) rotate(4.6deg);
+}
+
+.bg-map-card3d .bgc-face {
+  position: relative;
+  background: linear-gradient(160deg, #ffffff 0%, #f7f9fb 100%);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  padding: 9px 9px 11px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 6px 14px rgba(15, 23, 42, 0.14),
+    0 28px 54px -18px rgba(15, 23, 42, 0.34);
+  transform-style: preserve-3d;
+}
+
+.bg-map-card3d .bgc-face::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  border-top: 2.5px solid #f05e0e;
+  border-right: 2.5px solid #f05e0e;
+  pointer-events: none;
+}
+
+.bg-map-card3d .bgc-face.is-flip {
+  animation: bgcFlip 0.34s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes bgcFlip {
+  0% { transform: rotateY(-18deg) scale(0.96); opacity: 0.7; }
+  100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+}
+
+.bg-map-card3d .bgc-close {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: #151515;
+  color: #fff;
+  font: 700 15px/1 system-ui, sans-serif;
+  display: none;
+  place-items: center;
+  cursor: pointer;
+  z-index: 8;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
+}
+
+.bg-map-card3d.is-locked .bgc-close {
+  display: grid;
+}
+
+.bg-map-card3d .bgc-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #eef1f5 100%);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transform: translateZ(16px);
+}
+
+.bg-map-card3d .bgc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(.22, 1, .36, 1);
+}
+
+.bg-map-card3d:hover .bgc-img {
+  transform: scale(1.06);
+}
+
+.bg-map-card3d .bgc-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    220px circle at var(--gx, 32%) var(--gy, 22%),
+    rgba(255, 255, 255, 0.46),
+    rgba(255, 255, 255, 0.08) 44%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.bg-map-card3d .bgc-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font: 700 9.5px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-left: 2px solid #f05e0e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.bg-map-card3d .bgc-body {
+  padding: 10px 3px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateZ(12px);
+}
+
+.bg-map-card3d .bgc-title {
+  font: 700 13px/1.3 "Inter", system-ui, sans-serif;
+  color: #111827;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bg-map-card3d .bgc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bg-map-card3d .bgc-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bg-map-card3d .bgc-nav[hidden] {
+  display: none;
+}
+
+.bg-map-card3d .bgc-prev,
+.bg-map-card3d .bgc-next {
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%);
+  color: #0f172a;
+  font: 700 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.bg-map-card3d .bgc-prev:hover,
+.bg-map-card3d .bgc-next:hover {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: #fff;
+}
+
+.bg-map-card3d .bgc-count {
+  font: 600 10.5px/1 "Inter", system-ui, sans-serif;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  padding: 0 3px;
+}
+
+.bg-map-card3d .bgc-open {
+  margin-left: auto;
+  padding: 7px 11px;
+  border: 1px solid rgba(180, 62, 4, 0.45);
+  background: linear-gradient(180deg, #ff7020 0%, #e05309 100%);
+  color: #fff;
+  font: 700 10.5px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 210, 0.65), 0 4px 12px -4px rgba(240, 94, 14, 0.55);
+}
+
+.bg-map-card3d .bgc-open:hover {
+  filter: brightness(1.06);
+}
+
+
+/* ── 14. VM Header Dropdowns, Brand Grid (.hdr-brand), Aud Popover & All Subpage Cards (any size) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(.hdr-dd-panel, .aud-popover) {
+  background: rgba(248, 249, 251, 0.97) !important;
+  backdrop-filter: blur(18px) saturate(1.1);
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 22px -6px rgba(15, 23, 42, 0.14),
+    0 34px 70px -22px rgba(15, 23, 42, 0.28) !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-grid {
+  gap: 12px !important;
+  padding: 6px 2px !important;
+}
+
+/* Activate the ENTIRE card on hover regardless of size */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .hdr-brand,
+  .aud-pop-card,
+  .series-card,
+  .corp-card,
+  .corp-cat-card,
+  .mat-item,
+  .hub-card,
+  .hub-mini-card,
+  .svp-card,
+  .svp-mgr-card
+) {
+  position: relative;
+  border: 1px solid var(--dp-edge) !important;
+  background: var(--dp-surface) !important;
+  box-shadow: var(--dp-shadow-rest) !important;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.24s var(--dp-ease),
+    box-shadow 0.26s var(--dp-ease),
+    border-color 0.2s ease !important;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .hdr-brand,
+  .aud-pop-card,
+  .series-card,
+  .corp-card,
+  .corp-cat-card,
+  .mat-item,
+  .hub-card,
+  .hub-mini-card,
+  .svp-card,
+  .svp-mgr-card
+)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-top: 2px solid var(--dp-accent);
+  border-right: 2px solid var(--dp-accent);
+  box-shadow: 2px -2px 10px rgba(240, 94, 14, 0.35);
+  opacity: 0;
+  transform: translate3d(3px, -3px, 0) scale(0.72);
+  transition: opacity 0.2s var(--dp-ease), transform 0.24s var(--dp-ease);
+  pointer-events: none;
+  z-index: 6;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .hdr-brand,
+  .aud-pop-card,
+  .series-card,
+  .corp-card,
+  .corp-cat-card,
+  .mat-item,
+  .hub-card,
+  .hub-mini-card,
+  .svp-card,
+  .svp-mgr-card
+):is(:hover, :focus-within, :focus-visible) {
+  transform: translate3d(0, -4px, 0) !important;
+  border-color: var(--dp-edge-hover) !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 10px rgba(15, 23, 42, 0.09),
+    0 18px 34px -12px rgba(15, 23, 42, 0.2),
+    0 0 0 1px rgba(240, 94, 14, 0.22) !important;
+  z-index: 4;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) :is(
+  .hdr-brand,
+  .aud-pop-card,
+  .series-card,
+  .corp-card,
+  .corp-cat-card,
+  .mat-item,
+  .hub-card,
+  .hub-mini-card,
+  .svp-card,
+  .svp-mgr-card
+):is(:hover, :focus-within, :focus-visible)::after {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Make the entire .hdr-brand card fill cleanly with recessed logo podium + crisp ХЪБ pill */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 12px !important;
+  min-height: 76px;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-main {
+  flex: 1;
+  width: 100%;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-logo {
+  background: var(--dp-well) !important;
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.9) !important;
+  padding: 6px;
+  transition: transform 0.3s var(--dp-ease);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand:hover .hdr-brand-logo img {
+  transform: scale(1.06);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-hub {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 8px;
+  background: #151515;
+  color: #ffffff !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-decoration: none !important;
+  border-left: 2px solid var(--dp-accent);
+  transition: background 0.18s ease, transform 0.2s var(--dp-ease);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-hub:hover {
+  background: var(--dp-accent);
+  transform: translateX(3px);
+}
+
+/* Text-only rows inside new header dropdowns -> morphing floating cards on hover */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-dd-col li a {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px !important;
+  margin: 2px -6px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-decoration: none !important;
+  transition: transform 0.22s var(--dp-ease), box-shadow 0.24s var(--dp-ease), background 0.18s ease, border-color 0.18s ease;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-dd-col li a:hover,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-dd-col li a:focus-visible {
+  background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow:
+    inset 3px 0 0 var(--dp-accent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    0 12px 22px -10px rgba(15, 23, 42, 0.16) !important;
+  transform: translate3d(5px, -1px, 0) !important;
+}
+
+
+/* Remove ХЪБ badge everywhere in brand menus */
+.hdr-brand-hub { display: none !important; }
+
+/* ── 15. 2.1x Floating Magnifier Card for .series-card diagrams (InfraPLAY, etc.) ── */
+.dp-zoom-card {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  padding: 14px 14px 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 24px rgba(15, 23, 42, 0.16),
+    0 36px 76px -18px rgba(15, 23, 42, 0.36);
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 0.18s cubic-bezier(.22,1,.36,1), transform 0.24s cubic-bezier(.22,1.24,.36,1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dp-zoom-card::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0;
+  width: 28px; height: 28px;
+  border-top: 2.5px solid #f05e0e;
+  border-right: 2.5px solid #f05e0e;
+  pointer-events: none;
+}
+.dp-zoom-card.is-open {
+  opacity: 1;
+  transform: scale(1);
+}
+.dp-zoom-card[hidden] { display: none !important; }
+.dp-zoom-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+}
+.dp-zoom-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.dp-zoom-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  padding-top: 8px;
+}
+.dp-zoom-meta b {
+  font: 700 17px/1.25 "Inter", system-ui, sans-serif;
+  color: #0f172a;
+}
+.dp-zoom-meta span {
+  font: 600 12px/1 "Inter", system-ui, sans-serif;
+  color: #64748b;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+
+/* ── 16. Larger Brand Typography & Refined Interlocking EPDM Rubber-Tile Puzzle (v9) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brand-tile .bname {
+  font-size: 1.24rem !important;
+  font-weight: 780 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.2 !important;
+  color: #0f172a !important;
+}
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand b {
+  font-size: 1.02rem !important;
+  font-weight: 740 !important;
+}
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .mega-brand b {
+  font-size: 1.05rem !important;
+  font-weight: 750 !important;
+}
+
+/* Calm EPDM rubber-mat tray beneath brand tiles */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid.brands-mono {
+  gap: 14px !important;
+  padding: 16px !important;
+  border-radius: 10px;
+  background-color: #e5e8ee !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.075) 0.85px, transparent 0.85px) !important;
+  background-size: 10px 10px !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brand-tile {
+  border-radius: 7px !important;
+  border: 1px solid rgba(15, 23, 42, 0.13) !important;
+  background:
+    radial-gradient(rgba(15, 23, 42, 0.035) 0.8px, transparent 0.8px) 0 0 / 8px 8px,
+    linear-gradient(155deg, #ffffff 0%, #f8fafc 66%, #f1f5f9 100%) !important;
+  transition: transform 0.28s cubic-bezier(.22, 1, .36, 1), box-shadow 0.3s cubic-bezier(.22, 1, .36, 1), border-color 0.22s ease !important;
+}
+
+/* Disable instant CSS hover bounce on brands-grid tiles while flyer owns the motion */
+.brands-grid .brand-tile.is-detached,
+.brands-grid .brand-tile.is-detached:hover {
+  transform: none !important;
+  background:
+    radial-gradient(rgba(15, 23, 42, 0.13) 0.9px, transparent 0.9px) 0 0 / 7px 7px,
+    linear-gradient(145deg, #d5dae3 0%, #dfe4ec 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+  box-shadow:
+    inset 0 7px 18px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  outline: none !important;
+}
+.brands-grid .brand-tile.is-detached::after { opacity: 0 !important; }
+.brands-grid .brand-tile.is-detached > * {
+  opacity: 0.05 !important;
+  filter: grayscale(1);
+  transition: opacity 0.22s ease;
+}
+
+/* Subtle recessed EPDM socket SVG notch hint inside detached slot */
+.brands-grid .brand-tile.is-detached::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(240, 94, 14, 0.42);
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 1 !important;
+  background: none !important;
+}
+
+/* Tactile precision snap-back settle when the rubber piece seats firmly home */
+.brands-grid .brand-tile.is-snapping {
+  animation: dpPrecisionSnap 0.48s cubic-bezier(.22, 1.32, .36, 1) forwards !important;
+  z-index: 6;
+}
+@keyframes dpPrecisionSnap {
+  0%   { transform: scale(1.032) translateY(-2px); box-shadow: 0 14px 26px -8px rgba(15,23,42,.22), 0 0 0 2px rgba(240,94,14,.42); }
+  42%  { transform: scale(0.986) translateY(0.5px); box-shadow: inset 0 2px 7px rgba(15,23,42,.14), 0 0 0 4px rgba(240,94,14,.16); }
+  74%  { transform: scale(1.008) translateY(0); box-shadow: 0 6px 14px -6px rgba(15,23,42,.12), 0 0 0 1px rgba(240,94,14,.08); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Soft calm dim halo — zero harsh black flash, zero blur thrash */
+.dp-puzzle-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  background: rgba(15, 23, 42, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity;
+}
+.dp-puzzle-backdrop.is-open { opacity: 1; }
+.dp-puzzle-backdrop[hidden] { display: none !important; }
+
+/* GPU-composited floating EPDM puzzle tile with real interlocking SVG bevel contour */
+.dp-puzzle-flyer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 26px 28px 24px;
+  text-decoration: none;
+  color: #0f172a;
+  background: transparent;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: transform 0.48s cubic-bezier(.22, 1.08, .34, 1), opacity 0.24s ease;
+  cursor: pointer;
+}
+.dp-puzzle-flyer[hidden] { display: none !important; }
+
+/* Real vector interlocking rubber-tile silhouette (zero Mickey-Mouse circles!) */
+.dp-puzzle-flyer .dpf-svg {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 16px 28px rgba(15, 23, 42, 0.22)) drop-shadow(0 40px 72px rgba(15, 23, 42, 0.24));
+}
+.dp-puzzle-flyer .dpf-logo,
+.dp-puzzle-flyer .dpf-foot {
+  position: relative;
+  z-index: 2;
+}
+.dp-puzzle-flyer .dpf-logo {
+  flex: 1;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 22px;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f4f6f9 78%, #eaedf2 100%);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.95);
+}
+.dp-puzzle-flyer .dpf-logo img {
+  max-width: 82%;
+  max-height: 88px;
+  object-fit: contain;
+  display: block;
+}
+.dp-puzzle-flyer .dpf-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dp-puzzle-flyer .dpf-title {
+  font: 800 1.42rem/1.15 "Inter", system-ui, sans-serif;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  display: block;
+}
+.dp-puzzle-flyer .dpf-meta {
+  font: 600 0.74rem/1.3 "Inter", system-ui, sans-serif;
+  color: #475569;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 4px;
+  display: block;
+}
+.dp-puzzle-flyer .dpf-cta {
+  flex: none;
+  padding: 9px 14px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ff7020 0%, #e05309 100%);
+  color: #ffffff;
+  font: 700 11px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(180, 62, 4, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 210, 0.65), 0 6px 14px -4px rgba(240, 94, 14, 0.5);
+  white-space: nowrap;
+}
+
+/* ── 17. Sculpted Header Brand Logo Plaque (Volume, Space, Life & Confidence) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center;
+  flex: none;
+  padding: 8px 20px 8px 16px !important;
+  margin: 0 22px 0 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid rgba(15, 23, 42, 0.11) !important;
+  border-left: 3px solid rgba(240, 94, 14, 0.72) !important;
+  background:
+    linear-gradient(155deg, #ffffff 0%, #f8fafc 60%, #edf1f6 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 5px rgba(15, 23, 42, 0.08),
+    0 12px 26px -12px rgba(15, 23, 42, 0.18) !important;
+  overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.28s var(--dp-ease),
+    box-shadow 0.3s var(--dp-ease),
+    border-color 0.22s ease !important;
+}
+
+/* Top-right architectural registration corner */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--dp-accent);
+  border-right: 2px solid var(--dp-accent);
+  border-top-right-radius: 8px;
+  opacity: 0.45;
+  transition: opacity 0.24s ease, width 0.26s var(--dp-ease), height 0.26s var(--dp-ease);
+  pointer-events: none;
+}
+
+/* Alive diagonal specular light sweep across the plaque */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -70%;
+  width: 48%;
+  height: 180%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  transition: left 0.62s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo-img {
+  position: relative;
+  z-index: 1;
+  height: 40px !important;
+  max-height: 42px !important;
+  width: auto !important;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.16)) contrast(1.06);
+  transition: transform 0.32s var(--dp-ease), filter 0.3s ease !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo:hover,
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo:focus-visible {
+  transform: translate3d(0, -2px, 0) !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+  border-left-color: #f05e0e !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 5px 12px rgba(15, 23, 42, 0.12),
+    0 20px 36px -14px rgba(15, 23, 42, 0.24),
+    0 0 0 1px rgba(240, 94, 14, 0.2) !important;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo:hover::before {
+  left: 135%;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo:hover::after {
+  opacity: 1;
+  width: 18px;
+  height: 18px;
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo:hover .logo-img {
+  transform: scale(1.04);
+  filter: drop-shadow(0 5px 10px rgba(15, 23, 42, 0.24)) contrast(1.1);
+}
+
+@media (max-width: 720px) {
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo {
+    padding: 5px 11px 5px 9px !important;
+    margin-right: 8px !important;
+  }
+  :root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr .logo-img {
+    height: 31px !important;
+    max-height: 32px !important;
+  }
+}
+
+/* Subtle male/female interlocking contour visible on every resting rubber puzzle tile (v10) */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid .brand-tile:not(.is-detached)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160' preserveAspectRatio='none'%3E%3Cpath d='M8,8 L100,8 C106,8 108,2 120,2 C132,2 134,8 140,8 L232,8 L232,64 C232,69 238,71 238,80 C238,89 232,91 232,96 L232,152 L140,152 C134,152 132,146 120,146 C108,146 106,152 100,152 L8,152 L8,96 C8,91 14,89 14,80 C14,71 8,69 8,64 Z' fill='none' stroke='rgba(15,23,42,0.15)' stroke-width='1.15' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.22s ease;
+}
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid .brand-tile:not(.is-detached):hover::before {
+  opacity: 1;
+}
+/* Matching orange dashed interlocking contour inside the detached hollow socket */
+.brands-grid .brand-tile.is-detached::before {
+  border: 0 !important;
+  inset: 0 !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160' preserveAspectRatio='none'%3E%3Cpath d='M8,8 L100,8 C106,8 108,2 120,2 C132,2 134,8 140,8 L232,8 L232,64 C232,69 238,71 238,80 C238,89 232,91 232,96 L232,152 L140,152 C134,152 132,146 120,146 C108,146 106,152 100,152 L8,152 L8,96 C8,91 14,89 14,80 C14,71 8,69 8,64 Z' fill='none' stroke='rgba(240,94,14,0.55)' stroke-width='1.4' stroke-dasharray='5 4' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat !important;
+  opacity: 1 !important;
+}
+/* Keep the puzzle tray slightly tighter so adjacent male/female contours read cleanly together */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .brands-grid.brands-mono {
+  gap: 10px !important;
+}
+
+
+/* ── 18. Header Brands Dropdown (.hdr-brand-grid) — EPDM Rubber Puzzle Grid (v12) ── */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-grid {
+  gap: 8px !important;
+  padding: 12px !important;
+  border-radius: 9px;
+  background-color: #e5e8ee !important;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.075) 0.85px, transparent 0.85px) !important;
+  background-size: 9px 9px !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand {
+  border-radius: 6px !important;
+  background:
+    radial-gradient(rgba(15, 23, 42, 0.032) 0.75px, transparent 0.75px) 0 0 / 8px 8px,
+    linear-gradient(155deg, #ffffff 0%, #f8fafc 66%, #f1f5f9 100%) !important;
+  padding: 10px 10px !important;
+}
+
+/* Non-intrusive male/female interlocking contour on every dropdown brand tile */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' preserveAspectRatio='none'%3E%3Cpath d='M6,6 L104,6 C109,6 111,1 120,1 C129,1 131,6 136,6 L234,6 L234,36 C234,40 239,42 239,50 C239,58 234,60 234,64 L234,94 L136,94 C131,94 129,89 120,89 C111,89 109,94 104,94 L6,94 L6,64 C6,60 11,58 11,50 C11,42 6,40 6,36 Z' fill='none' stroke='rgba(15,23,42,0.16)' stroke-width='1.15' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.2s ease, background-image 0.2s ease;
+}
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand:is(:hover, :focus-within)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100' preserveAspectRatio='none'%3E%3Cpath d='M6,6 L104,6 C109,6 111,1 120,1 C129,1 131,6 136,6 L234,6 L234,36 C234,40 239,42 239,50 C239,58 234,60 234,64 L234,94 L136,94 C131,94 129,89 120,89 C111,89 109,94 104,94 L6,94 L6,64 C6,60 11,58 11,50 C11,42 6,40 6,36 Z' fill='none' stroke='rgba(240,94,14,0.60)' stroke-width='1.45' stroke-dasharray='5 3' stroke-linejoin='round'/%3E%3C/svg%3E");
+  opacity: 1;
+}
+
+/* Fix awkward single-letter wrap ("Conradi+Kaise / r") inside dropdown tiles */
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand b {
+  font-size: 0.92rem !important;
+  line-height: 1.2 !important;
+  overflow-wrap: break-word;
+}
+:root:not([data-concept="heritage"]):not([data-concept="precision"]):not([data-concept="kinetic"]) .hdr-brand-logo {
+  padding: 4px !important;
+}
