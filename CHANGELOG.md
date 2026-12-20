@@ -1,5 +1,13 @@
 # CHANGELOG — Infraconcept ISport Redesign
 
+## 2026-12-20 — Magnetic 3D Program Idle Mosaic & Latest 3D Configurator Sync (3-way parity)
+
+- **Idle EPDM / 3D Program magnetic puzzle (`assets/js/idle-mosaic.js?v=20261220im4`):** added across all 20 HTML pages. After ~1.8s idle over calm open light background, slices the 8 real 3D Program rubber figures (`img/p/*.webp`, edge flood-fill preserving white eyes/teeth, `source-atop` seam highlight) into interlocking jigsaw pieces pulled inward in accelerating magnetic waves (`1 → 1 → 2 → 2 → 3 → 4...`); smoothly dissolves on pointer move (`>10px`), click, scroll, or keypress.
+- **3D Studio buttons & latest configurator (`assets/configurator/*?v=20261220cfg3d`):**
+  - Replaced stale VM `shim.js` (`5.1 KB`) lacking `[data-open-cfg]` listener with latest `shim.js` handling `[data-open-cfg]`, `#diyOpenHero`, and `#cfg=...` deep-links — fixing hero link (`3D Студио`) and `Отвори 3D студио →`.
+  - Added `history.pushState` / `popstate` modal handling in `shim.js` so browser **Back** closes the 3D configurator cleanly instead of leaving the page back to `catalogs.html` / `catalog.html`.
+  - Synced latest `sports.js`, `sports-scene3d.js`, `sports-bounded-park.js`, `natural-layout.js`, `sports-scene-model.js`, `i18n-sports*.js`, `sports.css`, `theme.css`, `scene-style.js`, `scene-motion.js`, and missing Three.js JSM loaders (`GLTFLoader.js`, `BufferGeometryUtils.js`, `SkeletonUtils.js`); aligned `?v=20261220cfg3d` across `index.html` and `catalog.html`.
+
 ## 2026-12-13 — QA round 2: 7 operator screenshots (logo, panels, badge, footer, map, Innoflex, letter shapes)
 
 Each defect was reproduced on live before editing. Root cause first, then the fix:

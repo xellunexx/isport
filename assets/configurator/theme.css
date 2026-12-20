@@ -214,6 +214,149 @@ html[data-concept="kinetic"] .cfg .sp3d-surround-title{border-color:#121212;back
   html[data-concept] .cfg .sp3d-toolbar{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none}
   html[data-concept] .cfg .sp3d-surround{flex-basis:auto;flex:none}
   html[data-concept="kinetic"] .cfg .sp-qgrid-sport .sp-qc{min-height:138px;padding:14px}
+  .cfg .sp-selchip{flex-wrap:wrap;max-width:100%;border-radius:14px;padding:6px 10px}
+  .cfg .sp-selchip .nm{max-width:calc(100% - 92px)}
 }
 
-.cfg .sp3d-more-menu{background:rgba(15,23,42,.92)!important;border-color:rgba(148,163,184,.35)!important}
+/* ── Slice 2B: Expand Mode (Requirement A) — Full-window 3D stage + floating collapsible drawer ── */
+.cfg .cfg-box{transition:inset .28s var(--ease),border-radius .28s var(--ease),box-shadow .28s var(--ease)}
+.cfg .sp-expand-btn{flex:none;padding:6px 12px;font-size:var(--fs-caption);font-weight:var(--wt-semibold);white-space:nowrap}
+.cfg .sp-stage-bar{display:none}
+.cfg .sp-drawer-bar{display:none}
+
+.cfg.sp-stage-expanded .cfg-box{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;border-width:0!important;box-shadow:none!important;overflow:hidden!important}
+.cfg.sp-stage-expanded>.qv-x{top:10px!important;right:10px!important;left:auto!important;z-index:1005;box-shadow:0 4px 16px rgba(10,18,28,.22)}
+.cfg.sp-stage-expanded #cfgRoot{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;overflow:hidden!important}
+.cfg.sp-stage-expanded .page-inner.sp-page.sp-expanded{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;padding:0!important;overflow:hidden!important}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .page-head{display:none!important}
+.cfg.sp-stage-expanded .sp-page.sp-expanded #spError{position:absolute;top:64px;right:14px;z-index:26;max-width:420px;pointer-events:auto}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-wrap{
+  position:relative!important;display:block!important;width:100%!important;height:100%!important;flex:1;min-height:0;
+}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-viewer{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;z-index:1;
+}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-viewer-head{display:none!important}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-scene-host{
+  margin:0!important;border:0!important;border-radius:0!important;width:100%!important;height:100%!important;
+}
+html[data-concept] .cfg.sp-stage-expanded .sp3d-toolbar{
+  top:10px!important;left:auto!important;right:56px!important;
+  max-width:calc(100% - 420px)!important;flex-wrap:nowrap!important;justify-content:flex-end!important;
+  overflow:visible!important;gap:5px!important;
+}
+html[data-concept] .cfg.sp-stage-expanded .sp3d-more-menu{
+  background:rgba(255,255,255,.96)!important;border-color:var(--line2)!important;
+}
+html[data-concept] .cfg.sp-stage-expanded .sp3d-more-menu .sp3d-surround-title{
+  color:var(--dim)!important;
+}
+html[data-concept="precision"] .cfg.sp-stage-expanded .sp3d-more-menu{
+  background:rgba(14,38,56,.96)!important;border-color:rgba(80,212,199,.25)!important;
+}
+html[data-concept] .cfg.sp-stage-expanded .sp3d-btn{
+  backdrop-filter:none!important;background:rgba(255,255,255,.94)!important;color:#1b2024!important;
+}
+html[data-concept] .cfg.sp-stage-expanded .sp3d-btn.active{
+  background:var(--ink,#1b2024)!important;color:#fff!important;border-color:var(--ink,#1b2024)!important;
+}
+html[data-concept="precision"] .cfg.sp-stage-expanded .sp3d-btn{
+  background:rgba(14,38,56,.94)!important;color:#edf8f6!important;
+}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-stage-bar{
+  position:absolute;top:10px;left:12px;z-index:26;
+  display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:calc(100% - 76px);
+  padding:5px 7px;border-radius:var(--r-pill);
+  border:1px solid var(--line2);
+  background:var(--panel,#ffffff);
+  box-shadow:0 8px 26px rgba(15,23,42,.18);
+}
+.cfg.sp-stage-expanded .sp-stage-bar .btn{
+  padding:6px 11px;font-size:var(--fs-caption);font-weight:var(--wt-semibold);white-space:nowrap;
+}
+.cfg.sp-stage-expanded .sp-stage-drawer-btn{
+  background:var(--ink,#1e221b);color:var(--panel,#ffffff);border-color:var(--ink,#1e221b);
+}
+.cfg.sp-stage-expanded .sp-stage-cnt{
+  display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;
+  border-radius:99px;background:var(--acc,#f05e0e);color:#fff;font-size:11px;font-weight:800;
+}
+.cfg.sp-stage-expanded .sp-stage-meta{
+  display:none;padding:0 8px 0 4px;font-size:var(--fs-caption);color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;
+}
+@media(min-width:1520px){
+  .cfg.sp-stage-expanded .sp-stage-meta{display:inline-block}
+}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-config{
+  position:absolute!important;top:62px!important;left:12px!important;bottom:14px!important;
+  width:min(404px,33vw)!important;max-width:calc(100vw - 24px)!important;
+  height:auto!important;z-index:22;overflow:auto!important;padding:0 12px 20px!important;
+  border:1px solid var(--line2);border-radius:var(--r-xl);
+  background:var(--bg2,#faf8f3)!important;
+  box-shadow:0 18px 48px rgba(15,23,42,.24);
+  transition:transform .26s var(--ease),opacity .2s ease;
+}
+.cfg.sp-stage-expanded .sp-page.sp-expanded.sp-drawer-closed .sp-config{
+  transform:translateX(calc(-100% - 28px));opacity:0;pointer-events:none;
+}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-drawer-bar{
+  position:sticky;top:0;z-index:14;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 -12px 10px;padding:10px 14px;
+  border-bottom:1px solid var(--line2);
+  background:var(--panel,#ffffff);
+  cursor:pointer;
+}
+.cfg.sp-stage-expanded .sp-drawer-grip{display:none}
+.cfg.sp-stage-expanded .sp-drawer-title{
+  font-size:var(--fs-small);font-weight:var(--wt-bold);color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cfg.sp-stage-expanded .sp-drawer-close{
+  width:28px;height:28px;display:grid;place-items:center;flex:none;
+  border:1px solid var(--line2);border-radius:99px;background:var(--bg2,#faf8f3);color:var(--ink);
+  cursor:pointer;font-size:13px;line-height:1;
+}
+.cfg.sp-stage-expanded .sp-drawer-close:hover{border-color:var(--acc);color:var(--acc2)}
+.cfg.sp-stage-expanded .sp-page.sp-expanded .sp-card{
+  box-shadow:none;padding:14px;background:var(--panel,#ffffff);
+}
+
+/* Mobile Expand Mode (<= 860px): full-viewport 100dvh 3D stage + crisp zero-blur bottom sheet drawer */
+@media(max-width:860px){
+  html[data-concept] .cfg .sp3d-btn{backdrop-filter:none!important}
+  .cfg.sp-stage-expanded .sp-page.sp-expanded .sp-stage-bar{
+    top:10px;left:8px;right:54px;max-width:none;padding:4px 6px;gap:5px;
+    justify-content:flex-start;overflow-x:auto;scrollbar-width:none;
+  }
+  .cfg.sp-stage-expanded .sp-page.sp-expanded .sp-stage-bar::-webkit-scrollbar{display:none}
+  .cfg.sp-stage-expanded .sp-stage-bar .btn{
+    padding:5px 7px;font-size:10.5px;line-height:1.15;flex:none;
+    text-transform:none;letter-spacing:0;border-radius:99px;
+  }
+  .cfg.sp-stage-expanded .sp-stage-compact-btn{max-width:none;overflow:visible}
+  html[data-concept] .cfg.sp-stage-expanded .sp3d-toolbar{
+    top:58px!important;left:8px!important;right:8px!important;max-width:none!important;
+    flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;
+  }
+  .cfg.sp-stage-expanded .sp-page.sp-expanded .sp-config{
+    top:auto!important;left:0!important;right:0!important;bottom:0!important;
+    width:100%!important;max-width:100%!important;
+    height:44dvh!important;max-height:48dvh!important;
+    border-radius:18px 18px 0 0!important;border-bottom:0;border-left:0;border-right:0;
+    padding:0 12px 20px!important;
+  }
+  .cfg.sp-stage-expanded .sp-page.sp-expanded.sp-drawer-closed .sp-config{
+    transform:translateY(0)!important;height:46px!important;max-height:46px!important;
+    opacity:1!important;pointer-events:auto!important;overflow:hidden!important;padding-bottom:0!important;
+  }
+  .cfg.sp-stage-expanded .sp-page.sp-expanded.sp-drawer-closed .sp-steps,
+  .cfg.sp-stage-expanded .sp-page.sp-expanded.sp-drawer-closed .sp-panel{
+    display:none!important;
+  }
+  .cfg.sp-stage-expanded .sp-drawer-grip{
+    display:block;width:36px;height:4px;border-radius:99px;background:var(--line2);flex:none;
+  }
+}

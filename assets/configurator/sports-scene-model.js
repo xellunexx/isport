@@ -44,6 +44,11 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 import { SCENE_SPECS } from './sports-scene-specs.js';
+import {
+  computeNaturalLayout, derivePlanSeed, obbCorners, obbOverlap,
+  computeRoundedPlotContour, computeOrganicSurfacingBlobs,
+  computeSoftPondContour, computeCurvedPaths, pointDistToPaths
+} from './natural-layout.js';
 
 const TAU = Math.PI * 2;
 const HPI = Math.PI / 2;
@@ -458,106 +463,352 @@ function parkBenchObjects(out, count, hx, hz, specs, paved = false) {
   }
 }
 
-function parkObjects(out, cfg, L, W, specs) {
+function parkPondSpec(L, W, seed) {
+  if (L * W < 1500) return null;
+  const rnd = mulberry32((seed ^ 0x4f1bbcdc) >>> 0);
+  const Fx = L / 2, Fz = W / 2, min = Math.min(L, W);
+  const corner = Math.floor(rnd() * 4);
+  const sx = corner === 0 || corner === 2 ? -1 : 1;
+  const sz = corner < 2 ? 1 : -1;
+  return {
+    x: sx * Fx * (0.60 + rnd() * 0.08),
+    z: sz * Fz * (0.48 + rnd() * 0.10),
+    r: min * (0.068 + rnd() * 0.020)
+  };
+}
+
+function emitParkBench(out, x, z, rotY, idx, specs) {
+  const colors = specs.colors, bl = specs.site.benchLength;
+  const meta = { kind: 'bench', idx };
+  const c = Math.cos(rotY), s = Math.sin(rotY);
+  for (const dz of [-0.16, 0.16]) {
+    for (const dx of [-bl / 2 + 0.15, bl / 2 - 0.15]) {
+      const lx = dx * c + dz * s, lz = -dx * s + dz * c;
+      out.push({ type: 'box', pos: [x + lx, 0, z + lz], size: [0.06, 0.45, 0.06], rotY, color: colors.benchFrame, meta: { ...meta, part: 'leg' } });
+    }
+  }
+  out.push({ type: 'box', pos: [x, 0.45, z], size: [bl, 0.06, 0.45], rotY, color: colors.benchWood, meta: { ...meta, part: 'seat' } });
+  out.push({ type: 'box', pos: [x - 0.21 * s, 0.45, z - 0.21 * c], size: [bl, 0.42, 0.05], rotY, color: colors.benchWood, meta: { ...meta, part: 'back' } });
+}
+
+function parkObjects(out, cfg, L, W, specs, layoutCtx) {
   const colors = specs.colors, Fx = L / 2, Fz = W / 2, min = Math.min(L, W);
   const paved = cfg.surface === 'paving';
   const natural = cfg.surface === 'turf_natural';
-  const plazaR = min * 0.12 * (paved ? 1.6 : 1);
-  const loopR = min * 0.08, hx = Fx * 0.82, hz = Fz * 0.82;
-  const pathWidth = paved ? 3.2 : natural ? 1.8 : 2.2;
-  const pathColor = natural ? '#d8c9a3' : (cfg.colors && cfg.colors.surface === 'sand' ? '#d8c9a3' : (colors.paving || '#9aa3ad'));
-  const pathMeta = { kind: 'path' };
-  out.push({ type: 'cylinder', pos: [0, 0.01, 0], radius: plazaR, height: 0.02, color: pathColor, meta: { kind: 'plaza' } });
-  const straights = [
-    [[-hx + loopR, 0.012, -hz], [hx - loopR, 0.012, -hz]],
-    [[-hx + loopR, 0.012, hz], [hx - loopR, 0.012, hz]],
-    [[-hx, 0.012, -hz + loopR], [-hx, 0.012, hz - loopR]],
-    [[hx, 0.012, -hz + loopR], [hx, 0.012, hz - loopR]]
-  ];
-  for (const points of straights) out.push({ type: 'line', points, width: pathWidth, color: pathColor, meta: pathMeta });
-  for (const [x, z, a0, a1] of [
-    [hx - loopR, -hz + loopR, -HPI, 0],
-    [hx - loopR, hz - loopR, 0, HPI],
-    [-hx + loopR, hz - loopR, HPI, Math.PI],
-    [-hx + loopR, -hz + loopR, Math.PI, TAU - HPI]
-  ]) out.push({ type: 'arc', pos: [x, 0.012, z], radius: loopR, width: pathWidth, a0, a1, color: pathColor, meta: pathMeta });
-  const diagLen = Math.max(0, Math.hypot(hx - loopR, hz - loopR) - plazaR);
-  for (const s of [-1, 1]) {
-    const ex = s * (hx - loopR), ez = s * (hz - loopR);
-    const q = Math.hypot(ex, ez) || 1;
-    out.push({ type: 'line', points: [[s * plazaR * ex / q, 0.012, s * plazaR * ez / q], [ex, 0.012, ez]], width: pathWidth, color: pathColor, meta: pathMeta });
-  }
-
-  const seed = Math.round(L * 100) * 7919 + Math.round(W * 100);
+  const pathColor = natural
+    ? '#ddd2ba'
+    : (cfg.colors && cfg.colors.surface === 'sand' ? '#d8c9a3' : '#b7b3a8');
+  const seed = (layoutCtx && layoutCtx.seed) || derivePlanSeed({
+    sport: cfg.sport || 'open_park', l: L, w: W, surface: cfg.surface,
+    items: cfg.equipment, variant: cfg.layoutVariant || 0
+  });
   const random = mulberry32(seed);
-  const treeN = clamp(Math.round(L * W / 110 * (paved ? 0.7 : 1)), 8, 60);
-  const pond = L * W >= 1500 ? { x: -Fx * 0.45, z: Fz * 0.35, r: min * 0.09 } : null;
-  const distLoop = (x, z) => Math.min(Math.abs(Math.abs(x) - hx), Math.abs(Math.abs(z) - hz));
-  const trees = [];
-  let attempts = 0;
-  while (trees.length < treeN && attempts++ < treeN * 1000) {
-    const outer = random() < 0.6;
-    let x, z;
-    if (outer && random() < 0.5) {
-      x = (random() < 0.5 ? -1 : 1) * (hx + random() * Math.max(0.1, Fx - hx));
-      z = (random() * 2 - 1) * Fz;
-    } else if (outer) {
-      z = (random() < 0.5 ? -1 : 1) * (hz + random() * Math.max(0.1, Fz - hz));
-      x = (random() * 2 - 1) * Fx;
-    } else {
-      x = (random() * 2 - 1) * Fx; z = (random() * 2 - 1) * Fz;
-    }
-    if (Math.abs(x) > Fx || Math.abs(z) > Fz || distLoop(x, z) < 2.6 ||
-        Math.hypot(x, z) < plazaR + 1.5 ||
-        trees.some(t => Math.hypot(t.pos[0] - x, t.pos[2] - z) < 2.5) ||
-        (pond && Math.hypot(x - pond.x, z - pond.z) < pond.r + 1)) continue;
-    trees.push({ type: 'tree', pos: [x, 0, z], height: 4 + random() * 3, crown: 1.6 + random() * 1.2,
-      variant: random() < 0.28 ? 'conifer' : 'round', color: colors.trees[Math.min(colors.trees.length - 1, random() < 0.1 ? 3 : Math.floor(random() * 3))], meta: { kind: 'tree' } });
-  }
-  out.push(...trees);
-  if (paved) {
-    const padW = Math.min(8, Math.max(5, L * 0.14));
-    const padD = Math.min(6, Math.max(4, W * 0.15));
-    const pads = Math.max(2, Math.min(4, Math.round(L / 24)));
-    for (let i = 0; i < pads; i++) {
-      const x = (i - (pads - 1) / 2) * Math.min(12, L * 0.18);
-      const z = i % 2 === 0 ? W * 0.28 : -W * 0.28;
-      out.push({ type: 'box', pos: [x, 0.025, z], size: [padW, 0.05, padD], color: pathColor, meta: { kind: 'pad', idx: i } });
-    }
-  }
-  const ex = cfg.extras || {};
-  parkBenchObjects(out, num(ex.benches, 0) > 0 ? ex.benches : 6, hx, hz, specs, paved);
+  const layout = (layoutCtx && layoutCtx.layout) || null;
+  const eqPlacements = (layout && layout.placements) ? layout.placements.filter((p) => p && !p.underlay) : [];
+  const clusters = (layout && layout.clusters) ? layout.clusters : [];
+  const pond = (layoutCtx && layoutCtx.pond !== undefined) ? layoutCtx.pond : parkPondSpec(L, W, seed);
 
-  const perimeter = 4 * (hx + hz - 2 * loopR) + 2 * Math.PI * loopR;
-  const poleN = Math.min(Math.max(0, Math.round(num(cfg.lighting && cfg.lighting.poles, 0))) * 2, Math.max(1, Math.round(perimeter / 14)));
-  const pointOnLoop = (t) => {
-    const total = perimeter, d = ((t % total) + total) % total;
-    const segs = [
-      [2 * (hx - loopR), (u) => [-hx + loopR + u, -hz]],
-      [Math.PI * loopR, (u) => [hx - loopR + loopR * Math.cos(u / loopR), -hz + loopR + loopR * Math.sin(u / loopR)]],
-      [2 * (hz - loopR), (u) => [hx, -hz + loopR + u]],
-      [Math.PI * loopR, (u) => [hx - loopR + loopR * Math.cos(u / loopR), hz - loopR + loopR * Math.sin(u / loopR)]],
-      [2 * (hx - loopR), (u) => [hx - loopR - u, hz]],
-      [Math.PI * loopR, (u) => [-hx + loopR + loopR * Math.cos(Math.PI + u / loopR), hz - loopR + loopR * Math.sin(Math.PI + u / loopR)]],
-      [2 * (hz - loopR), (u) => [-hx, hz - loopR - u]],
-      [Math.PI * loopR, (u) => [-hx + loopR + loopR * Math.cos(Math.PI + u / loopR), -hz + loopR + loopR * Math.sin(Math.PI + u / loopR)]]
-    ];
-    let left = d;
-    for (const [len, fn] of segs) { if (left <= len) return fn(left); left -= len; }
-    return [-hx + loopR, -hz];
+  const insideAnySafetyZone = (x, z, pad = 1.1) => {
+    if (!eqPlacements.length) return false;
+    const probe = obbCorners(x, z, pad, pad, 0);
+    for (let i = 0; i < eqPlacements.length; i++) {
+      if (obbOverlap(probe, eqPlacements[i].corners, 0.28)) return true;
+    }
+    return false;
   };
-  for (let i = 0; i < poleN; i++) {
-    const [x, z] = pointOnLoop((i + 0.5) * perimeter / poleN);
-    out.push({ type: 'cylinder', pos: [x, 0, z], radius: 0.08, height: 4, color: colors.poleMast, meta: { kind: 'pole', idx: i, part: 'mast' } });
-    out.push({ type: 'cylinder', pos: [x, 4, z], radius: 0.3, height: 0.12, color: colors.lamp, meta: { kind: 'pole', idx: i, part: 'lamp' } });
+
+  // 1) Flowing organic safety-surfacing islands wrapping each active equipment cluster
+  const blobs = computeOrganicSurfacingBlobs(eqPlacements, clusters, { L, W, seed });
+  const insideAnyBlob = (x, z, pad = 0.8) => {
+    for (let i = 0; i < blobs.length; i++) {
+      if (Math.hypot(x - blobs[i].cx, z - blobs[i].cz) < blobs[i].radius + pad) return true;
+    }
+    return false;
+  };
+
+  // 2) Curved variable-width paths connecting entrances, promenade & clusters + organic planting beds
+  // If any organic safety-surfacing island's hull expanded over the pond, keep the pond strictly clear
+  const pondClear = pond && !insideAnySafetyZone(pond.x, pond.z, pond.r * 1.35) && !insideAnyBlob(pond.x, pond.z, pond.r * 0.6)
+    ? pond : null;
+  const pathNet = computeCurvedPaths(L, W, layout || { seed, placements: eqPlacements, clusters }, {
+    seed, blobs, pond: pondClear, paved
+  });
+  const pondSpec = pondClear ? computeSoftPondContour(pondClear, seed) : null;
+
+  // Emit curved paths (with real 3D raised thickness & soft edge blend in renderer)
+  for (const p of pathNet.paths) {
+    out.push({
+      type: 'ribbon',
+      points: p.points,
+      closed: !!p.closed,
+      y: 0.008,
+      thickness: paved ? 0.055 : 0.042,
+      color: pathColor,
+      paved,
+      meta: { kind: 'path-ribbon', pathId: p.id }
+    });
   }
-  const flowers = ['#e0457b', '#f2c14e', '#c084fc', '#f97316'];
-  for (let i = 0; i < 4; i++) {
-    const a = i * HPI, x = Math.cos(a) * plazaR, z = Math.sin(a) * plazaR;
-    out.push({ type: 'cylinder', pos: [x, 0, z], radius: 1.1, height: 0.3, color: '#6b4a2b', meta: { kind: 'flowerbed' } });
-    out.push({ type: 'cylinder', pos: [x, 0.3, z], radius: 1.0, height: 0.12, color: flowers[i], meta: { kind: 'flowerbed' } });
+  // Organic widened gathering plaza where paths meet
+  if (pathNet.node && pathNet.node.contour && pathNet.node.contour.length >= 6) {
+    out.push({
+      type: 'blob',
+      contour: pathNet.node.contour,
+      y: 0.007,
+      thickness: paved ? 0.055 : 0.042,
+      color: pathColor,
+      paved,
+      meta: { kind: 'plaza-organic' }
+    });
   }
-  if (pond) out.push({ type: 'cylinder', pos: [pond.x, 0.008, pond.z], radius: pond.r, height: 0.016, color: '#5aa9d6', opacity: 0.9, meta: { kind: 'water' } });
+
+  // Emit raised beveled organic EPDM/sand safety-surfacing islands under equipment groups
+  for (const b of blobs) {
+    out.push({
+      type: 'blob',
+      contour: b.contour,
+      y: 0.012,
+      thickness: 0.052,
+      color: b.color,
+      rimColor: b.rimColor,
+      meta: { kind: 'safety-pad', clusterId: b.id, group: b.group }
+    });
+  }
+
+  // Emit natural kidney-shaped pond with organic pebble bank
+  if (pondSpec) {
+    out.push({
+      type: 'blob',
+      contour: pondSpec.contour,
+      bankContour: pondSpec.bankContour,
+      pos: [pondSpec.cx, 0.008, pondSpec.cz],
+      radius: pondSpec.r,
+      y: 0.008,
+      thickness: 0.04,
+      color: '#4e8ca8',
+      opacity: 0.92,
+      meta: { kind: 'water-organic' }
+    });
+  }
+
+  // Emit asymmetric organic planting beds nestled into path bends (replaces 4-planter ring)
+  for (const bed of (pathNet.beds || [])) {
+    out.push({
+      type: 'blob',
+      contour: bed.contour,
+      pos: [bed.cx, 0.01, bed.cz],
+      y: 0.01,
+      thickness: 0.14,
+      color: bed.color,
+      meta: { kind: 'flowerbed-organic', bedId: bed.id }
+    });
+  }
+
+  // 3) Gentle sculptural grassy meadow berms in unused outer park pockets (real ground relief!)
+  const berms = [];
+  const bermTarget = L * W >= 1200 ? 4 : 2;
+  let bermTry = 0;
+  while (berms.length < bermTarget && bermTry++ < 120) {
+    const sideX = random() < 0.5 ? -1 : 1;
+    const sideZ = random() < 0.5 ? -1 : 1;
+    const bx = sideX * (Fx * (0.45 + random() * 0.36));
+    const bz = sideZ * (Fz * (0.35 + random() * 0.44));
+    const rx = 3.2 + random() * 2.8, rz = 2.4 + random() * 2.2;
+    const rMax = Math.max(rx, rz);
+    if (Math.abs(bx) + rx > Fx - 1.2 || Math.abs(bz) + rz > Fz - 1.2) continue;
+    if (insideAnySafetyZone(bx, bz, rMax + 0.8)) continue;
+    if (insideAnyBlob(bx, bz, rMax * 0.7)) continue;
+    if (pointDistToPaths(bx, bz, pathNet.paths) < rMax * 0.65) continue;
+    if (pond && Math.hypot(bx - pond.x, bz - pond.z) < pond.r * 1.4 + rMax) continue;
+    if (berms.some((m) => Math.hypot(m.pos[0] - bx, m.pos[2] - bz) < rMax + Math.max(m.rx, m.rz) + 1.5)) continue;
+    berms.push({
+      type: 'berm',
+      pos: [+bx.toFixed(2), 0, +bz.toFixed(2)],
+      rx: +rx.toFixed(2),
+      rz: +rz.toFixed(2),
+      h: +(0.52 + random() * 0.48).toFixed(2),
+      rotY: +(random() * TAU).toFixed(3),
+      color: random() < 0.5 ? '#7c9361' : '#738b59',
+      meta: { kind: 'berm' }
+    });
+  }
+  out.push(...berms);
+
+  // 4) Botanical tree groves & layered companion shrubs (5 silhouettes, clustered with reason,
+  //    strictly clear of EN 1176 safety zones, surfacing islands, curved paths & pond)
+  const treeN = clamp(Math.round(L * W / 115 * (paved ? 0.72 : 1)), 10, 38);
+  const coniferColors = ['#2f5838', '#396640', '#274d33'];
+  const broadleafColors = ['#4d6f3f', '#5c7e49', '#6e8d55', '#42643a'];
+  const birchColors = ['#7b9a57', '#6a8b4d', '#86a261'];
+  const accentColors = ['#c99246', '#bb7846', '#67884e'];
+  const speciesOrder = ['broadleaf', 'birch', 'conifer', 'ornamental', 'pine'];
+  const trees = [];
+  const shrubs = [];
+  const treeClear = (x, z, minSep = 2.9) => {
+    if (Math.abs(x) > Fx - 2.0 || Math.abs(z) > Fz - 2.0) return false;
+    if (pointDistToPaths(x, z, pathNet.paths) < 1.85) return false;
+    if (insideAnySafetyZone(x, z, 1.95) || insideAnyBlob(x, z, 1.25)) return false;
+    if (pondClear && Math.hypot(x - pondClear.x, z - pondClear.z) < pondClear.r * 1.38 + 1.5) return false;
+    if (trees.some((t) => Math.hypot(t.pos[0] - x, t.pos[2] - z) < minSep)) return false;
+    return true;
+  };
+  const pickTreeColor = (variant) => {
+    if (variant === 'conifer' || variant === 'pine') return coniferColors[Math.floor(random() * coniferColors.length)];
+    if (variant === 'birch') return birchColors[Math.floor(random() * birchColors.length)];
+    if (variant === 'ornamental') return accentColors[random() < 0.42 ? Math.floor(random() * 2) : 2];
+    return broadleafColors[Math.floor(random() * broadleafColors.length)];
+  };
+
+  // Seed 4–6 natural groves around perimeter & berm shoulders
+  const groveCount = L * W >= 1400 ? 6 : 4;
+  const groveCenters = [];
+  for (let g = 0; g < groveCount; g++) {
+    let gx = 0, gz = 0, ok = false;
+    for (let tr = 0; tr < 45; tr++) {
+      const a = ((g + 0.25 + random() * 0.55) / groveCount) * TAU + (seed % 17) * 0.19;
+      const band = 0.68 + random() * 0.22;
+      gx = Math.cos(a) * Fx * band;
+      gz = Math.sin(a) * Fz * band;
+      if (treeClear(gx, gz, 3.6) && !groveCenters.some(c => Math.hypot(c[0] - gx, c[1] - gz) < 7.5)) {
+        ok = true; break;
+      }
+    }
+    if (!ok) continue;
+    groveCenters.push([gx, gz]);
+    const mainVar = speciesOrder[(g + (seed % 5)) % speciesOrder.length];
+    // Tall grove anchor tree
+    trees.push({
+      type: 'tree', pos: [+gx.toFixed(2), 0, +gz.toFixed(2)],
+      height: +(5.4 + random() * 2.6).toFixed(2), crown: +(1.85 + random() * 0.95).toFixed(2),
+      variant: mainVar, color: pickTreeColor(mainVar),
+      lean: +((random() - 0.5) * 0.14).toFixed(3),
+      meta: { kind: 'tree', grove: g }
+    });
+    // 2–4 varied companion trees around the anchor
+    const members = 2 + Math.floor(random() * 3);
+    for (let m = 0; m < members && trees.length < treeN; m++) {
+      for (let tr = 0; tr < 24; tr++) {
+        const a = random() * TAU;
+        const d = 2.8 + random() * 3.8;
+        const tx = gx + Math.cos(a) * d, tz = gz + Math.sin(a) * d;
+        if (!treeClear(tx, tz, 2.7)) continue;
+        const v = random() < 0.52 ? mainVar : speciesOrder[Math.floor(random() * speciesOrder.length)];
+        trees.push({
+          type: 'tree', pos: [+tx.toFixed(2), 0, +tz.toFixed(2)],
+          height: +(3.6 + random() * 3.0).toFixed(2), crown: +(1.25 + random() * 0.95).toFixed(2),
+          variant: v, color: pickTreeColor(v),
+          lean: +((random() - 0.5) * 0.16).toFixed(3),
+          meta: { kind: 'tree', grove: g }
+        });
+        break;
+      }
+    }
+    // Companion shrub & ground-cover drift tucked around the grove roots & edges
+    const shrubCount = 2 + Math.floor(random() * 3);
+    for (let s = 0; s < shrubCount; s++) {
+      for (let tr = 0; tr < 18; tr++) {
+        const sa = random() * TAU;
+        const sd = 1.6 + random() * 3.2;
+        const sx = gx + Math.cos(sa) * sd, sz = gz + Math.sin(sa) * sd;
+        if (Math.abs(sx) > Fx - 1.5 || Math.abs(sz) > Fz - 1.5) continue;
+        if (pointDistToPaths(sx, sz, pathNet.paths) < 1.15) continue;
+        if (insideAnySafetyZone(sx, sz, 1.0) || insideAnyBlob(sx, sz, 0.7)) continue;
+        if (pondClear && Math.hypot(sx - pondClear.x, sz - pondClear.z) < pondClear.r * 1.3 + 0.9) continue;
+        shrubs.push({
+          type: 'shrub', pos: [+sx.toFixed(2), 0, +sz.toFixed(2)],
+          scale: +(0.65 + random() * 0.55).toFixed(2),
+          color: broadleafColors[Math.floor(random() * broadleafColors.length)],
+          bloom: random() < 0.28 ? (random() < 0.5 ? '#d97682' : '#e4ba5d') : null,
+          meta: { kind: 'shrub', grove: g }
+        });
+        break;
+      }
+    }
+  }
+
+  // Fill remaining accent specimen trees in open outer lawn pockets
+  let attempts = 0;
+  while (trees.length < Math.min(treeN, 26) && attempts++ < 400) {
+    const a = random() * TAU;
+    const band = 0.72 + random() * 0.22;
+    const x = Math.cos(a) * Fx * band, z = Math.sin(a) * Fz * band;
+    if (!treeClear(x, z, 3.2)) continue;
+    const v = speciesOrder[Math.floor(random() * speciesOrder.length)];
+    trees.push({
+      type: 'tree', pos: [+x.toFixed(2), 0, +z.toFixed(2)],
+      height: +(4.0 + random() * 3.2).toFixed(2), crown: +(1.35 + random() * 1.0).toFixed(2),
+      variant: v, color: pickTreeColor(v),
+      lean: +((random() - 0.5) * 0.14).toFixed(3),
+      meta: { kind: 'tree' }
+    });
+  }
+  // Low edge shrub accents beside path curves & berms
+  for (const bm of berms) {
+    for (let k = 0; k < 2; k++) {
+      const a = random() * TAU;
+      const sx = bm.pos[0] + Math.cos(a) * (bm.rx * 0.75);
+      const sz = bm.pos[2] + Math.sin(a) * (bm.rz * 0.75);
+      if (Math.abs(sx) > Fx - 1.4 || Math.abs(sz) > Fz - 1.4) continue;
+      if (pointDistToPaths(sx, sz, pathNet.paths) < 1.1 || insideAnySafetyZone(sx, sz, 1.0) || insideAnyBlob(sx, sz, 0.7)) continue;
+      shrubs.push({
+        type: 'shrub', pos: [+sx.toFixed(2), 0, +sz.toFixed(2)],
+        scale: +(0.6 + random() * 0.45).toFixed(2),
+        color: broadleafColors[Math.floor(random() * broadleafColors.length)],
+        bloom: random() < 0.35 ? '#e4ba5d' : null,
+        meta: { kind: 'shrub' }
+      });
+    }
+  }
+  out.push(...trees, ...shrubs);
+
+  // 5) Park benches placed along the curved promenade facing inward toward the play zones
+  const ex = cfg.extras || {};
+  const benchTarget = num(ex.benches, 0) > 0 ? Math.min(12, Math.round(num(ex.benches, 0))) : 5;
+  const loopPts = pathNet.paths[0] ? pathNet.paths[0].points : [];
+  if (loopPts.length >= 8) {
+    const placedBenches = [];
+    for (let bi = 0; bi < benchTarget; bi++) {
+      const baseIdx = Math.floor(((bi + 0.35 + random() * 0.3) / benchTarget) * loopPts.length) % loopPts.length;
+      const p0 = loopPts[baseIdx], p1 = loopPts[(baseIdx + 1) % loopPts.length];
+      const tx = p1[0] - p0[0], tz = p1[1] - p0[1], tl = Math.hypot(tx, tz) || 1;
+      // Normal pointing outward from center so bench sits just outside promenade edge facing inward
+      let nx = -tz / tl, nz = tx / tl;
+      if (nx * p0[0] + nz * p0[1] < 0) { nx = -nx; nz = -nz; }
+      const off = (p0[2] || 1.0) + 0.95;
+      const bx = p0[0] + nx * off, bz = p0[1] + nz * off;
+      if (Math.abs(bx) > Fx - 1.4 || Math.abs(bz) > Fz - 1.4) continue;
+      if (insideAnySafetyZone(bx, bz, 1.3) || insideAnyBlob(bx, bz, 0.7)) continue;
+      if (pond && Math.hypot(bx - pond.x, bz - pond.z) < pond.r * 1.4 + 1.2) continue;
+      if (placedBenches.some((pb) => Math.hypot(pb[0] - bx, pb[1] - bz) < 4.5)) continue;
+      const target = clusters.length ? clusters[bi % clusters.length] : { cx: 0, cz: 0 };
+      const rotY = Math.atan2(target.cx - bx, target.cz - bz);
+      emitParkBench(out, bx, bz, rotY, bi, specs);
+      placedBenches.push([bx, bz]);
+    }
+  }
+
+  // 6) Lamps placed near curved path bends, entrances & gathering node (not uniform intervals)
+  const poleN = Math.min(Math.max(0, Math.round(num(cfg.lighting && cfg.lighting.poles, 0))) * 2, 12);
+  if (poleN > 0 && loopPts.length >= 8) {
+    const placedLamps = [];
+    for (let i = 0; i < poleN; i++) {
+      const jitter = (random() - 0.5) * 0.35;
+      const idx = Math.floor((((i + 0.5 + jitter) / poleN + 1) % 1) * loopPts.length) % loopPts.length;
+      const p0 = loopPts[idx], p1 = loopPts[(idx + 1) % loopPts.length];
+      const tx = p1[0] - p0[0], tz = p1[1] - p0[1], tl = Math.hypot(tx, tz) || 1;
+      let nx = -tz / tl, nz = tx / tl;
+      if (nx * p0[0] + nz * p0[1] < 0) { nx = -nx; nz = -nz; }
+      const off = (p0[2] || 1.0) + 0.65;
+      const lx = p0[0] + nx * off, lz = p0[1] + nz * off;
+      if (Math.abs(lx) > Fx - 1.0 || Math.abs(lz) > Fz - 1.0) continue;
+      if (insideAnySafetyZone(lx, lz, 0.9) || insideAnyBlob(lx, lz, 0.5)) continue;
+      if (placedLamps.some((pl) => Math.hypot(pl[0] - lx, pl[1] - lz) < 6.0)) continue;
+      out.push({ type: 'cylinder', pos: [lx, 0, lz], radius: 0.08, height: 3.9, color: colors.poleMast, meta: { kind: 'pole', idx: i, part: 'mast' } });
+      out.push({ type: 'cylinder', pos: [lx, 3.9, lz], radius: 0.28, height: 0.12, color: colors.lamp, meta: { kind: 'pole', idx: i, part: 'lamp' } });
+      placedLamps.push([lx, lz]);
+    }
+  }
+
+  return { blobs, pathNet, pondSpec };
 }
 
 function standObjects(out, count, Fx, specs) {
@@ -575,13 +826,106 @@ function standObjects(out, count, Fx, specs) {
   }
 }
 
-/* deterministic first-fit along the free perimeter (south row, then north);
-   pinned entries bypass the cursor and land exactly at their pin (verbatim —
-   outside the field is allowed) */
+/* Landscape-designer organic placement for open parks (via natural-layout.js),
+   or deterministic perimeter placement for regulation sports courts.
+   Pinned entries ALWAYS land verbatim at their pin. */
 function equipmentObjects(out, items, Fx, Fz, specs, options) {
   const colors = specs.colors;
   const park = options && options.park;
-  const L = options && options.L || Fx * 2, W = options && options.W || Fz * 2;
+  const L = (options && options.L) || Fx * 2, W = (options && options.W) || Fz * 2;
+
+  if (park) {
+    // Expand items into unit records for the shared landscape-designer layout engine
+    const expanded = [];
+    for (const it of items) {
+      const fp = parseFootprint(it && it.dims, it && it.purp);
+      if (!fp) continue;
+      const qty = clamp(Math.round(num(it.qty, 1)), 1, 8);
+      const zone = parseZone(it.zone != null ? it.zone : it.zone_m2);
+      const img = typeof it.img === 'string' && it.img ? it.img : null;
+      const imgT = typeof it.imgT === 'string' && it.imgT ? it.imgT : null;
+      const pin = pinOf(it);
+      for (let q = 0; q < qty; q++) {
+        let unitPin = null;
+        if (pin) {
+          unitPin = [pin[0] + q * (fp.w + 1.0), pin[1]];
+          if (pin[2] != null) unitPin[2] = pin[2];
+          if (pin[3] != null) unitPin[3] = pin[3];
+          if (pin[4] != null) unitPin[4] = pin[4];
+          if (pin[5] != null) unitPin[5] = pin[5];
+        }
+        expanded.push({
+          it, fp, zone, img, imgT, q,
+          id: it.id != null ? String(it.id) : null,
+          name: it.name || null,
+          purp: it.purp || null,
+          cat: it.cat || null,
+          age: Array.isArray(it.age) ? it.age : null,
+          w: fp.w, d: fp.d, h: fp.h,
+          pin: unitPin
+        });
+      }
+    }
+
+    const obstacles = [];
+    if (options && options.pond) {
+      obstacles.push({ x: options.pond.x, z: options.pond.z, r: options.pond.r + 2.2 });
+    }
+    const layout = computeNaturalLayout(expanded, {
+      L, W,
+      seed: options && options.seed,
+      sport: (options && options.sport) || 'open_park',
+      surface: options && options.surface,
+      variant: (options && options.variant) || 0,
+      strictEn1176: true,
+      margin: (L >= 30 && W >= 24) ? 4.2 : 1.4,
+      obstacles
+    });
+
+    let placed = 0;
+    expanded.forEach((u, idx) => {
+      const pl = layout.placements[idx];
+      if (!pl) return;
+      const x = pl.x, z = pl.z;
+      const y = (u.pin && u.pin[3] != null) ? u.pin[3] : 0;
+      const rotY = (u.pin && u.pin[2] != null) ? u.pin[2] : pl.rotY;
+      const tiltX = (u.pin && u.pin[4] != null) ? u.pin[4] : null;
+      const tiltZ = (u.pin && u.pin[5] != null) ? u.pin[5] : null;
+      const pinned = !!u.pin;
+
+      const metaE = {
+        kind: 'equipment',
+        id: u.id, name: u.name, purp: u.purp, cat: u.cat,
+        dims: u.it.dims != null ? String(u.it.dims) : null,
+        zone: u.zone || 0,
+        idx: placed, unit: placed, q: u.q,
+        clusterId: pl.clusterId, focal: !!pl.focal
+      };
+      if (pinned) metaE.pinned = true;
+      const rotProp = {
+        ...(rotY != null ? { rotY } : {}),
+        ...(tiltX != null ? { tiltX } : {}),
+        ...(tiltZ != null ? { tiltZ } : {})
+      };
+      if (u.zone) {
+        out.push({
+          type: 'cylinder', pos: [x, y + 0.005, z],
+          radius: Math.sqrt(u.zone / Math.PI), height: 0.01,
+          color: specs.colors.halo, opacity: 0.16, ...rotProp,
+          meta: { kind: 'halo', zone: u.zone, idx: placed, unit: placed, eqId: metaE.id, pinned }
+        });
+      }
+      if (u.img) {
+        out.push({ type: 'box', pos: [x, y, z], size: [u.fp.w, 0.05, u.fp.d], color: colors.equipment[placed % colors.equipment.length], ...rotProp, meta: { ...metaE, part: 'base' } });
+        out.push({ type: 'billboard', pos: [x, y + 0.05, z], size: [Math.min(u.fp.w, u.fp.h), u.fp.h], img: u.img, imgT: u.imgT, ...rotProp, meta: { ...metaE, part: 'photo', fp: u.fp } });
+      } else {
+        out.push({ type: 'box', pos: [x, y, z], size: [u.fp.w, u.fp.h, u.fp.d], color: colors.equipment[placed % colors.equipment.length], ...rotProp, meta: metaE });
+      }
+      placed++;
+    });
+    return { placed, layout };
+  }
+
   let cursor = { x: -Fx + 0.4, row: 0 };
   let placed = 0;
   for (const it of items) {
@@ -603,34 +947,15 @@ function equipmentObjects(out, items, Fx, Fz, specs, options) {
         if (pin[5] != null) tiltZ = pin[5];
         pinned = true;
       } else {
-        if (park) {
-          const rowStart = -Fx * 0.6, rowEnd = Fx * 0.6;
-          let found = false;
-          for (let guard = 0; guard < 64 && !found; guard++) {
-            if (cursor.x < rowStart) cursor.x = rowStart;
-            if (cursor.x + fp.w / 2 > rowEnd) {
-              if (cursor.row === 1) break;
-              cursor = { x: rowStart, row: 1 };
-            }
-            const candidateX = cursor.x + fp.w / 2;
-            const candidateZ = cursor.row === 0 ? W * 0.28 : -W * 0.28;
-            const pond = L * W >= 1500 ? { x: -Fx * 0.45, z: Fz * 0.35, r: Math.min(L, W) * 0.09 } : null;
-            cursor.x += fp.w + 1.0;
-            if (pond && Math.hypot(candidateX - pond.x, candidateZ - pond.z) < pond.r + Math.max(fp.w, fp.d) / 2) continue;
-            x = candidateX; z = candidateZ; found = true;
-          }
-          if (!found) break;
-        } else if (cursor.x + fp.w / 2 > Fx - 0.4) {
+        if (cursor.x + fp.w / 2 > Fx - 0.4) {
           if (cursor.row === 1) break;
           cursor = { x: -Fx + 0.4, row: 1 };
           if (cursor.x + fp.w / 2 > Fx - 0.4) break;
         }
-        if (!park) {
-          x = cursor.x + fp.w / 2;
-          const zS = Fz + 0.7 + fp.d / 2;
-          z = cursor.row === 0 ? zS : -zS;
-          cursor.x += fp.w + 1.0;
-        }
+        x = cursor.x + fp.w / 2;
+        const zS = Fz + 0.7 + fp.d / 2;
+        z = cursor.row === 0 ? zS : -zS;
+        cursor.x += fp.w + 1.0;
       }
       const metaE = { kind: 'equipment', id: it.id != null ? String(it.id) : null, name: it.name || null, purp: it.purp || null, cat: it.cat || null, dims: it.dims != null ? String(it.dims) : null, idx: placed, unit: placed, q };
       if (pinned) metaE.pinned = true;
@@ -648,7 +973,7 @@ function equipmentObjects(out, items, Fx, Fz, specs, options) {
       placed++;
     }
   }
-  return placed;
+  return { placed, layout: null };
 }
 
 /* street workout pad: two anchor rows; catalog equipment claims slots first.
@@ -785,7 +1110,22 @@ export function buildSceneModel(config, specs) {
 
   const isPark = sp && sp.kind === 'park';
   const surfaceId = isPark ? 'lawn' : (cfg.surface || (sp && specs.surfaceOf && specs.surfaceOf[cfg.sport]) || null);
-  surfaceObjects(out, surfaceId, isPark ? 'green' : (cfg.colors && cfg.colors.surface), L, W, specs);
+  const plotContour = isPark ? computeRoundedPlotContour(L, W, Math.min(L, W) * 0.14) : null;
+  if (isPark) {
+    const surf = specs.surfaces && specs.surfaces.lawn;
+    const variant = surf && surf.variants ? surf.variants[0] : { key: 'green', base: '#6f9c57' };
+    out.push({
+      type: 'blob',
+      contour: plotContour,
+      y: -0.004,
+      thickness: 0.032,
+      color: variant.base || '#6f9c57',
+      material: { kind: 'lawn', spec: surf, variant },
+      meta: { kind: 'field-organic', surface: 'lawn', variant: variant.key, isPark: true }
+    });
+  } else {
+    surfaceObjects(out, surfaceId, cfg.colors && cfg.colors.surface, L, W, specs);
+  }
 
   const equip = [];
   if (sp) {
@@ -812,15 +1152,40 @@ export function buildSceneModel(config, specs) {
 
   const { Fx, Fz } = fenceObjects(out, cfg, L, W, specs);
 
-  /* site slab: soft uniform ground pad under the whole facility — the facility
-     doesn't float on page background; fence/pole shadows land on it */
-  out.push({ type: 'plane', pos: [0, -0.02, 0], size: [2 * (Fx + 4.4), 2 * (Fz + 4.4)], color: specs.colors.siteSlab || '#e6ebf0', meta: { kind: 'site-ground' } });
+  /* site slab: soft uniform ground pad under sports courts — skipped for open_park
+     so the rounded organic park lawn blends softly into the surrounding bounded park */
+  if (!isPark) {
+    out.push({ type: 'plane', pos: [0, -0.02, 0], size: [2 * (Fx + 4.4), 2 * (Fz + 4.4)], color: specs.colors.siteSlab || '#e6ebf0', meta: { kind: 'site-ground' } });
+  }
+
+  const planSeed = derivePlanSeed({
+    sport: cfg.sport || 'open_park',
+    l: L, w: W,
+    surface: cfg.surface || surfaceId,
+    items: cfg.equipment,
+    variant: cfg.layoutVariant || 0
+  });
+  let naturalLayout = null;
+  let organicData = null;
 
   if (sp && sp.base === 'park') {
-    parkObjects(out, cfg, L, W, specs);
-    equipmentObjects(out, Array.isArray(cfg.equipment) ? cfg.equipment : [], Fx, Fz, specs, { park: true, L, W });
+    const pond = parkPondSpec(L, W, planSeed);
+    const eqRes = equipmentObjects(out, Array.isArray(cfg.equipment) ? cfg.equipment : [], Fx, Fz, specs, {
+      park: true, L, W, seed: planSeed, sport: cfg.sport, surface: cfg.surface, variant: cfg.layoutVariant || 0, pond
+    });
+    naturalLayout = eqRes.layout;
+    const pOut = parkObjects(out, cfg, L, W, specs, { seed: planSeed, pond, layout: naturalLayout });
+    organicData = { plotContour, ...pOut };
   } else if (sp && sp.base === 'workout') {
-    workoutObjects(out, cfg, sp, L, W, specs);
+    const eqList = Array.isArray(cfg.equipment) ? cfg.equipment : [];
+    if (eqList.length) {
+      const eqRes = equipmentObjects(out, eqList, Fx, Fz, specs, {
+        park: true, L, W, seed: planSeed, sport: cfg.sport, surface: cfg.surface, variant: cfg.layoutVariant || 0, pond: null
+      });
+      naturalLayout = eqRes.layout;
+    } else {
+      workoutObjects(out, cfg, sp, L, W, specs);
+    }
   } else {
     equipmentObjects(out, Array.isArray(cfg.equipment) ? cfg.equipment : [], Fx, Fz, specs, { L, W });
   }
@@ -833,5 +1198,8 @@ export function buildSceneModel(config, specs) {
 
   dimObjects(out, L, W, Fx, Fz, specs);
 
+  out.planSeed = planSeed;
+  out.layout = naturalLayout;
+  out.organic = organicData;
   return out;
 }
